@@ -20,6 +20,20 @@ button{font:inherit;color:inherit}
 .bar{width:136px;height:9px;border-radius:5px;background:rgba(0,0,0,.6);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3b3b,#ff8a6e);transform-origin:left;transition:transform .25s}
 #arb[hidden]{display:none}
+#needs{display:flex;gap:6px}
+.nb{display:flex;align-items:center;gap:3px;font-size:12px}.nb span{width:34px;height:7px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.nb i{display:block;height:100%;width:100%;transform-origin:left;transition:transform .3s}#nF i{background:#ffb347}#nS i{background:#4aa8ff}#nE i{background:#5ee38a}
+.nb.low{animation:blink 1s steps(2) infinite}.nb.low span{border-color:#ff4a4a}
+#bag{pointer-events:auto;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px 11px 2px 8px;min-height:30px;cursor:pointer;font:700 16px 'Barlow Condensed',sans-serif;color:#fff}
+#bX{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:8px;padding:10px 22px;border-radius:30px;border:2px solid #5ee38a;background:rgba(18,40,26,.85);color:#fff;font:800 20px 'Barlow Condensed',sans-serif;letter-spacing:.05em;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
+#bX[hidden]{display:none}#bX small{font-size:12px;opacity:.6;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:0 4px}body:not(.desk) #bX small{display:none}
+#fade{position:fixed;inset:0;background:#07050b;color:#ffd23f;display:flex;align-items:center;justify-content:center;font:400 34px 'Bebas Neue',sans-serif;letter-spacing:.06em;opacity:0;pointer-events:none;transition:opacity .45s;z-index:50}
+#fade.on{opacity:1}
+.shopl{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin:8px 0}
+.shopr{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.shopr .ic{font-size:24px;width:30px;text-align:center}.shopr .nm{flex:1;display:flex;flex-direction:column;line-height:1.15}.shopr small{opacity:.7;font-size:12px}
+.shopr .btn{padding:6px 12px;min-width:70px;font-size:15px}
+.needs3{display:flex;gap:14px;margin:4px 0 2px;font-size:14px}
 #arb i{background:linear-gradient(90deg,#3d8cff,#a9d4ff)}
 #wpn,#radio{pointer-events:auto;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px 11px 2px 7px;min-height:34px;cursor:pointer;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
 #wpn svg{color:var(--hot)}

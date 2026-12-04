@@ -16,7 +16,7 @@ function playerFoot(dt){const p=P.ped;
   if(p.st==='down'){p.t-=dt;pedMove(p,p.vx,p.vy,dt);const kk=Math.exp(-5*dt);p.vx*=kk;p.vy*=kk;if(p.t<=0)p.st='walk';return;}
   const k=IN.keys;let mx=IN.jx,my=IN.jy,m=IN.jm;
   if(k.up||k.down||k.left||k.right){mx=(k.right?1:0)-(k.left?1:0);my=(k.down?1:0)-(k.up?1:0);m=Math.hypot(mx,my)?1:0;if(m){const l=Math.hypot(mx,my);mx/=l;my/=l;}if(k.walk)m=.5;}
-  const sp=m<.08?0:m>.72?195:60+150*m;
+  if(VT.sitP)m=m<.3?0:m;const sp=(m<.08?0:m>.72?195:60+150*m)*speedMul();
   if(sp>0){p.a=Math.atan2(my,mx);const l=Math.hypot(mx,my)||1;pedMove(p,mx/l*sp,my/l*sp,dt);}
   p.moving=sp>0;p.ph+=dt*sp*.1;
   P.fireT-=dt;if(p.aimT>0){p.aimT-=dt;p.aim=true;}else p.aim=false;
@@ -72,7 +72,7 @@ function respawn(site,fee,kind){addMoney(-fee,true);S.st[kind]++;
   if(P.car){P.car.drv=null;P.car=null;}P.ped.inB=null;clearWanted();
   for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.type==='police'&&c.ai&&c.ai.mode!=='traffic')removeCar(c);}
   for(let i=peds.length-1;i>=0;i--)if(peds[i].kind==='cop')removePed(peds[i]);
-  for(const k in P.ammo)P.ammo[k]=0;P.weap='pugni';P.hp=100;P.armor=0;P.pkg=false;
+  for(const k in P.ammo)P.ammo[k]=0;P.weap='pugni';P.hp=100;P.armor=0;P.pkg=false;VT.fish=null;VT.sitP=null;if(S.need){S.need.f=Math.max(S.need.f,60);S.need.s=Math.max(S.need.s,60);S.need.e=Math.max(S.need.e,50);}
   const p=P.ped;p.x=site.x;p.y=site.y+T*1.3;p.st='walk';p.inCar=false;p.a=Math.PI/2;cam.x=p.x;cam.y=p.y;
   P.dead=0;MODE='play';bigOff();updButtons();hudWeapon();radioOff();save();}
 function addMoney(n,quiet){S.money=Math.max(0,Math.round(S.money+n));hudMoney(n);if(n>0&&!quiet)sfxCash();}
@@ -82,7 +82,7 @@ function camUpd(dt){let f,vx=0,vy=0;
   const look=P.car||MODE==='title'?.55:0,lx=clamp(vx*look,-320,320),ly=clamp(vy*look,-320,320);
   cam.lx+=(lx-cam.lx)*Math.min(1,dt*2.2);cam.ly+=(ly-cam.ly)*Math.min(1,dt*2.2);
   const tx=f.x+cam.lx,ty=f.y+cam.ly;cam.x+=(tx-cam.x)*Math.min(1,dt*5);cam.y+=(ty-cam.y)*Math.min(1,dt*5);
-  const sp=Math.hypot(vx,vy),zt=Z0*(1-.3*Math.min(1,sp/460));ZOOM+=(zt-ZOOM)*Math.min(1,dt*1.5);
+  const sp=Math.hypot(vx,vy),zin=MODE!=='title'&&!P.car&&P.ped&&P.ped.inB!=null?1.75:!P.car&&MODE==='play'?1.12:1,zt=Z0*zin*(1-.3*Math.min(1,sp/460));ZOOM+=(zt-ZOOM)*Math.min(1,dt*1.5);
   cam.shake=Math.max(0,cam.shake-dt*40);}
 function shakeCam(n){cam.shake=Math.min(30,Math.max(cam.shake,n));}
 let attract=null;

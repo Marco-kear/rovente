@@ -1,10 +1,11 @@
 {
- "v": "3.0",
+ "v": "4.0",
  "notes": [
-  "La polizia si può seminare: ti vede solo con la visuale libera, ti cerca dove ti ha visto l’ultima volta e le stelle lampeggiano; resta nascosto qualche secondo e le perdi. Testimoni che chiamano il 112",
-  "Mappa grande il doppio: oltre il canale ci sono la Zona Industriale, Borgo Nuovo, l’Aeroporto e la Marina, con tutti i ponti aperti da subito",
-  "Si entra a piedi in tutti gli edifici: bar, ristoranti, supermercati, negozi, ospedali, commissariati, hotel, banca, cinema, Duomo, uffici, case, fabbriche. Si compra, ci si cura, si dorme, si rapina",
-  "Le persone vivono la città: vanno al bar, al ristorante e a fare la spesa (ed escono con le buste), aspettano l’autobus e ci salgono, parcheggiano e ripartono, si siedono sulle panchine, chiacchierano, telefonano e si fermano a guardare gli incidenti",
-  "Gli autobus si fermano alle fermate: la gente scende e sale"
+  "Mappa dieci volte più grande: oltre i ponti ci sono campagna con cascine e campi, i paesi di Borgoalto, Valfiorita e Nevalta, i Monti della Brina con neve, boschi e seggiovie, il Lago Specchio col campeggio, i Colli del Sole con le pale eoliche e un castello, la costa con spiagge, scogliere, un faro e Marina Chiara con la ruota panoramica",
+  "Vita di tutti i giorni: fame, sete ed energia; si mangia e si beve nei locali o dallo zaino, si dorme a casa propria o in hotel",
+  "Zaino e oggetti: cibo, bevande, bende, torcia, canna da pesca, ombrello, scarpe da corsa, giacca per non farsi riconoscere, telefono per chiamare il taxi, giornale, gratta e vinci e zaini più capienti",
+  "Case da comprare (cartello VENDESI) con letto e deposito; lavori a turni in uffici, negozi, ristoranti, fabbriche e cascine; conto in banca; pesca",
+  "Interni ridisegnati: finestre, quadri, tappeti, pavimenti diversi e arredi dettagliati per ogni tipo di locale; ogni edificio ha un nome e un aspetto tutto suo",
+  "Animali: mucche al pascolo, pecore in montagna, gabbiani sulla costa e anatre sul lago; trattori e camper sulle strade di campagna"
  ]
 }

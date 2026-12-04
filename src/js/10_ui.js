@@ -40,7 +40,7 @@ function radarDraw(){const sz=122,px=Math.round(sz*DPR);if(rc.width!==px){rc.wid
   BR.forEach((b,k)=>{if(bridgeLocked(k)){rx.fillStyle='#ff4a4a';rx.fillRect(sz/2+(b.bx-tx)*K,sz/2+(b.y-ty)*K,K,K*2);}});
   const dot=(x,y,col,r,edge)=>{let dx=(x/T-tx)*K,dy=(y/T-ty)*K;const d=Math.hypot(dx,dy),lim=sz/2-6;if(d>lim){if(!edge)return;dx*=lim/d;dy*=lim/d;}
     rx.fillStyle=col;rx.beginPath();rx.arc(sz/2+dx,sz/2+dy,r,0,TAU);rx.fill();rx.strokeStyle='rgba(0,0,0,.6)';rx.lineWidth=1;rx.stroke();};
-  if(MODE==='play'){for(const k in SITES){const s=SITES[k];if(s.k==='paint')dot(s.x,s.y,'#ff9a2e',3);else if(s.k==='gun')dot(s.x,s.y,'#ff4a4a',3);}
+  if(MODE==='play'){radarExtra(dot);for(const k in SITES){const s=SITES[k];if(s.k==='paint')dot(s.x,s.y,'#ff9a2e',3);else if(s.k==='gun')dot(s.x,s.y,'#ff4a4a',3);}
     for(const c of cars){if(c.type==='police'&&c.ai&&c.ai.mode==='chase'&&!c.dead)dot(c.x,c.y,(gt*4|0)%2?'#ff3b3b':'#3b8bff',3);}
     for(const t of TG){if(t.kind==='cp2')continue;dot(t.x,t.y,t.col,t.kind==='contact'?5:4.5,true);}}
   rx.restore();
@@ -76,17 +76,27 @@ function pauseModal(){if(MODE!=='play')return;sfxDoor();
   <button class="btn sec wide" id="pS" type="button">Impostazioni</button>
   <button class="btn sec wide" id="pH" type="button">Comandi</button></div><p class="sub" style="margin-top:10px">La partita si salva da sola.</p>`);
   $('pR').onclick=closeModal;$('pM').onclick=mapModal;$('pJ').onclick=statsModal;$('pS').onclick=settingsModal;$('pH').onclick=()=>helpModal(pauseModal);}
-function mapModal(){openModal(`<div class="mapw"><canvas id="mapc"></canvas><div class="mapside"><h2>Città Rovente</h2><div class="legend"><span><i style="background:#fff"></i>Tu</span><span><i style="background:#ffd23f"></i>Obiettivo</span><span><i style="background:#ff9a2e"></i>Carrozzeria</span><span><i style="background:#ff4a4a"></i>Armeria</span><span><i style="background:#e8edf2"></i>Ospedale</span><span><i style="background:#3b6fd6"></i>Polizia</span></div><button class="btn wide" id="mX" type="button">Chiudi</button></div></div>`,{wide:true,onClose:()=>{}});
+let MAPV=null;
+function mapModal(){openModal(`<div class="mapw"><div id="mapbox" style="position:relative;overflow:hidden;touch-action:none;border-radius:10px"><canvas id="mapc" style="display:block"></canvas>
+  <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button class="btn sec" id="mZi" type="button" style="padding:4px 12px">+</button><button class="btn sec" id="mZo" type="button" style="padding:4px 12px">−</button><button class="btn sec" id="mZc" type="button" style="padding:4px 8px">◎</button></div></div>
+  <div class="mapside"><h2>Città Rovente e dintorni</h2><div class="legend"><span><i style="background:#fff"></i>Tu</span><span><i style="background:#ffd23f"></i>Obiettivo</span><span><i style="background:#ff9a2e"></i>Carrozzeria</span><span><i style="background:#ff4a4a"></i>Armeria</span><span><i style="background:#e8edf2"></i>Ospedale</span><span><i style="background:#3b6fd6"></i>Polizia</span><span><i style="background:#5ee38a"></i>Casa tua</span></div><button class="btn wide" id="mX" type="button">Chiudi</button></div></div>`,{wide:true,onClose:()=>{}});
   $('mX').onclick=()=>{closeModal();pauseModal();};
   const land=innerWidth>innerHeight,cw=$('mdc').clientWidth-36,aw=land?cw-190:cw,ah=land?innerHeight-70:innerHeight-300;
-  const K=Math.max(1.5,Math.min(aw/MW,ah/MH)),w=Math.round(MW*K),h=Math.round(MH*K);const c=$('mapc');c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
-  g.imageSmoothingEnabled=false;g.drawImage(mini,0,0,MW*K,MH*K);
-  DIST.forEach((D,d)=>{
-    const nm=D.n.toUpperCase();g.font=`400 ${Math.max(9,Math.min(K*4.2,(D.x1-D.x0)*K/(nm.length*.48)))}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';const ly=Math.max(20,K*3.6);const ly2=D.y0>100?(D.y0+3)*K+6:ly;g.strokeText(D.n.toUpperCase(),(D.x0+D.x1)/2*K,ly2);g.fillStyle=D.col;g.fillText(D.n.toUpperCase(),(D.x0+D.x1)/2*K,ly2);});
-  const dot=(x,y,col,r)=>{g.fillStyle=col;g.beginPath();g.arc(x/T*K,y/T*K,r,0,TAU);g.fill();g.strokeStyle='#000';g.lineWidth=1.2;g.stroke();};
-  for(const k in SITES){const s=SITES[k];const col={paint:'#ff9a2e',gun:'#ff4a4a',hospital:'#e8edf2',police:'#3b6fd6'}[s.k];if(col)dot(s.x,s.y,col,Math.max(3.5,K*.9));}
-  for(const t of TG){if(t.kind==='cp2')continue;dot(t.x,t.y,t.col,Math.max(5,K*1.2));if(t.kind==='contact'){g.fillStyle='#1a0d06';g.font=`400 ${Math.max(9,K*1.6)}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t.lab,t.x/T*K,t.y/T*K+1);g.textBaseline='alphabetic';}}
-  const f=focus();g.save();g.translate(f.x/T*K,f.y/T*K);g.rotate(P.car?P.car.a:P.ped.a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(9,0);g.lineTo(-6,-6);g.lineTo(-2,0);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore();}
+  const w=Math.round(Math.max(200,aw)),h=Math.round(Math.max(200,ah)),c=$('mapc');c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);
+  const fit=Math.min(w/MW,h/MH),f=focus();if(!MAPV)MAPV={k:fit,cx:f.x/T,cy:f.y/T};MAPV.k=Math.max(fit,Math.min(MAPV.k,12));
+  const draw=()=>{const g=c.getContext('2d'),K=MAPV.k;MAPV.cx=clamp(MAPV.cx,w/2/K,Math.max(w/2/K,MW-w/2/K));MAPV.cy=clamp(MAPV.cy,h/2/K,Math.max(h/2/K,MH-h/2/K));
+    const ox=MW*K<w?(w-MW*K)/2:w/2-MAPV.cx*K,oy=MH*K<h?(h-MH*K)/2:h/2-MAPV.cy*K,X=x=>ox+x/T*K,Y=y=>oy+y/T*K;
+    g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#1d4864';g.fillRect(0,0,w,h);g.imageSmoothingEnabled=K<2;g.drawImage(mini,ox,oy,MW*K,MH*K);
+    DIST.forEach(D=>{const nm=D.n.toUpperCase(),fs=Math.min(26,(D.x1-D.x0)*K/(nm.length*.55));if(fs<9)return;g.font=`400 ${fs}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';
+      const lx=ox+(D.x0+D.x1)/2*K,ly=oy+(D.town?D.y0-1:D.y0+5)*K+fs*.4;g.strokeText(nm,lx,ly);g.fillStyle=D.col;g.fillText(nm,lx,ly);});
+    const dot=(x,y,col,r)=>{g.fillStyle=col;g.beginPath();g.arc(X(x),Y(y),r,0,TAU);g.fill();g.strokeStyle='#000';g.lineWidth=1.2;g.stroke();};
+    for(const k in SITES){const s=SITES[k];const col={paint:'#ff9a2e',gun:'#ff4a4a',hospital:'#e8edf2',police:'#3b6fd6'}[s.k];if(col)dot(s.x,s.y,col,Math.max(3,Math.min(7,K*.9)));}
+    if(typeof homeMarks==='function')for(const m of homeMarks())dot(m.x,m.y,'#5ee38a',Math.max(3.5,Math.min(7,K)));
+    for(const t of TG){if(t.kind==='cp2')continue;dot(t.x,t.y,t.col,Math.max(5,Math.min(9,K*1.2)));if(t.kind==='contact'&&K>1.2){g.fillStyle='#1a0d06';g.font=`400 ${Math.max(9,Math.min(14,K*1.6))}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t.lab,X(t.x),Y(t.y)+1);g.textBaseline='alphabetic';}}
+    const ff=focus();g.save();g.translate(X(ff.x),Y(ff.y));g.rotate(P.car?P.car.a:P.ped.a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(9,0);g.lineTo(-6,-6);g.lineTo(-2,0);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore();};
+  draw();const zoom=f2=>{MAPV.k=Math.max(fit,Math.min(12,MAPV.k*f2));draw();};$('mZi').onclick=()=>zoom(1.6);$('mZo').onclick=()=>zoom(1/1.6);$('mZc').onclick=()=>{const q=focus();MAPV.cx=q.x/T;MAPV.cy=q.y/T;MAPV.k=Math.max(MAPV.k,4);draw();};
+  let drag=null;c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(!drag)return;MAPV.cx-=(e.clientX-drag.x)/MAPV.k;MAPV.cy-=(e.clientY-drag.y)/MAPV.k;drag={x:e.clientX,y:e.clientY};draw();};c.onpointerup=()=>{drag=null;};
+  c.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.25:.8);};}
 function statsModal(){const st=S.st,nc=pickups.filter(p=>p.kind==='case').length,tot=MIS.reduce((a,m)=>a+m.length,0);
   const ml=MIS.map((list,d)=>{const c=CONTACTS[CBYD[d]];return`<div style="font-weight:800;color:${c.col};margin-top:6px">${esc(c.n)} · ${esc(DIST[d].n)}</div>`+list.map((m,i)=>{const cls=d>S.unlock?'lock':i<S.mi[d]?'ok':i===S.mi[d]?'cur':'';return`<div class="${cls}"><i></i>${esc(m.t)}${d>S.unlock?' (prima finisci i lavori precedenti)':''}</div>`;}).join('');}).join('');
   const hh=Math.floor(st.time/3600),mm=Math.floor(st.time%3600/60);
@@ -118,13 +128,14 @@ function helpModal(back){const touch=!document.body.classList.contains('desk');
   openModal(`<h2>Comandi</h2>${touch?`<div class="keys"><kbd>Joystick</kbd><span>a sinistra: cammini; in auto punti la direzione (o sterzi, in modalità Volante)</span>
   <kbd>ENTRA / ESCI</kbd><span>sali sull'auto più vicina, anche se c'è qualcuno al volante</span><kbd>SPARA / PUGNO</kbd><span>a piedi; mira da sola sul bersaglio più vicino</span>
   <kbd>FRENO</kbd><span>in auto: freno a mano per le derapate</span><kbd>Arma e radio</kbd><span>toccale in alto a sinistra per cambiarle</span></div>`:''}
-  <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
+  <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>X</kbd><span>azione: compra, dormi, bevi, pesca</span><kbd>I</kbd><span>zaino</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
   <p class="sub"><b>Polizia.</b> Gli agenti ti vedono solo se hanno la visuale libera. Quando ti perdono di vista le stelle lampeggiano e vanno a cercarti dove ti hanno visto l'ultima volta: gira dietro agli edifici o entra in un locale e resta nascosto qualche secondo, e le stelle spariscono. Un reato senza testimoni resta impunito; se un passante ti vede, chiama la polizia (e se lo fermi prima, niente stelle). La carrozzeria ripara l'auto e ti toglie la polizia di dosso.</p>
+  <p class="sub"><b>Vita di tutti i giorni.</b> Sotto la salute ci sono fame, sete ed energia: scendono col tempo, e se fame o sete arrivano a zero perdi salute. Mangi e bevi nei bar, nei ristoranti e nei negozi (o con quello che hai nello zaino), alle fontane bevi gratis, dormi a casa tua o in hotel. Quando puoi fare qualcosa compare un pulsante verde in basso. Lo zaino (in alto a sinistra) tiene gli oggetti: zaini più grandi nei negozi di sport. Hai già una casa vicino al Bar del Molo; le altre case con il cartello VENDESI si possono comprare. Nei locali puoi anche lavorare a turni, in banca versare i soldi, con la canna pescare vicino all'acqua e col telefono chiamare un taxi.</p>
   <p class="sub"><b>Edifici.</b> A piedi puoi entrare da ogni porta: bar e ristoranti (salute), supermercati e negozi, ospedale (cure), hotel (dormi fino al mattino e la polizia ti perde), armeria, banca, uffici, case. Fermati sul cerchio verde davanti al bancone per comprare; con un'arma in mano puoi tentare una rapina.</p>
   <button class="btn wide" id="hX" type="button">Ho capito</button>`);$('hX').onclick=()=>{closeModal();if(back)back();};}
-function introModal(){openModal(`<div class="who"><div class="av" style="background:#ff9a2e">V</div><div><b>Benvenuto a Città Rovente</b><span>sei quartieri e un canale: porto, centro, colline e, a sud, zona industriale, Borgo Nuovo, aeroporto e marina</span></div></div>
+function introModal(){openModal(`<div class="who"><div class="av" style="background:#ff9a2e">V</div><div><b>Benvenuto a Città Rovente</b><span>una città, tre paesi, campagna, montagna, lago e mare</span></div></div>
   <p class="quote">Sei arrivato con il traghetto della sera, senza un soldo. Qui chi ha un'auto veloce e pochi scrupoli fa strada.</p>
-  <p>Raggiungi il cerchio arancione con la <b>V</b>, davanti al Bar del Molo: la Volpe ha un lavoro per te. Segui la freccia sul bordo dello schermo e il radar.</p>
+  <p>Raggiungi il cerchio arancione con la <b>V</b>, davanti al Bar del Molo: la Volpe ha un lavoro per te. Segui la freccia sul bordo dello schermo e il radar. Tieni d'occhio fame, sete ed energia sotto la salute: hai una piccola casa vicino al bar, segnata in verde sulla mappa.</p>
   <button class="btn wide" id="iGo" type="button">Si parte</button>`,{onClose:()=>{}});$('iGo').onclick=()=>{closeModal();S.intro=1;save();};}
 function endingModal(){const st=S.st;openModal(`<h2>Città Rovente è tua</h2><p class="quote">«Ha fatto un bel lavoro. La barca è sua, se la vuole. Ma qualcosa mi dice che resterà.» Il Dottore</p>
   <p>Hai finito tutti i lavori. La città resta aperta: cerca le valigette che mancano, fai corse in taxi o semina la polizia per sport.</p>
@@ -156,12 +167,13 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='3.0',GAME_NEWS=[
-  'La polizia si può seminare: ti vede solo con la visuale libera, ti cerca dove ti ha visto l’ultima volta e le stelle lampeggiano; resta nascosto qualche secondo e le perdi. Testimoni che chiamano il 112',
-  'Mappa grande il doppio: oltre il canale ci sono la Zona Industriale, Borgo Nuovo, l’Aeroporto e la Marina, con tutti i ponti aperti da subito',
-  'Si entra a piedi in tutti gli edifici: bar, ristoranti, supermercati, negozi, ospedali, commissariati, hotel, banca, cinema, Duomo, uffici, case, fabbriche. Si compra, ci si cura, si dorme, si rapina',
-  'Le persone vivono la città: vanno al bar, al ristorante e a fare la spesa (ed escono con le buste), aspettano l’autobus e ci salgono, parcheggiano e ripartono, si siedono sulle panchine, chiacchierano, telefonano e si fermano a guardare gli incidenti',
-  'Gli autobus si fermano alle fermate: la gente scende e sale'];
+const GAME_VER='4.0',GAME_NEWS=[
+  'Mappa dieci volte più grande: oltre i ponti ci sono campagna con cascine e campi, i paesi di Borgoalto, Valfiorita e Nevalta, i Monti della Brina con neve, boschi e seggiovie, il Lago Specchio col campeggio, i Colli del Sole con le pale eoliche e un castello, la costa con spiagge, scogliere, un faro e Marina Chiara con la ruota panoramica',
+  'Vita di tutti i giorni: fame, sete ed energia; si mangia e si beve nei locali o dallo zaino, si dorme a casa propria o in hotel',
+  'Zaino e oggetti: cibo, bevande, bende, torcia, canna da pesca, ombrello, scarpe da corsa, giacca per non farsi riconoscere, telefono per chiamare il taxi, giornale, gratta e vinci e zaini più capienti',
+  'Case da comprare (cartello VENDESI) con letto e deposito; lavori a turni in uffici, negozi, ristoranti, fabbriche e cascine; conto in banca; pesca',
+  'Interni ridisegnati: finestre, quadri, tappeti, pavimenti diversi e arredi dettagliati per ogni tipo di locale; ogni edificio ha un nome e un aspetto tutto suo',
+  'Animali: mucche al pascolo, pecore in montagna, gabbiani sulla costa e anatre sul lago; trattori e camper sulle strade di campagna'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;

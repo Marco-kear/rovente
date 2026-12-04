@@ -1,6 +1,6 @@
 # Città Rovente
 
-Gioco d'azione per smartphone e computer in una città aperta vista dall'alto. Sei appena sbarcato a Città Rovente senza un soldo: rubi auto, fai lavori sporchi per tre contatti, semini la polizia e ti apri la strada in una città di sei quartieri, dove ogni edificio si può visitare e ogni passante ha la sua giornata.
+Gioco d'azione per smartphone e computer in una città aperta vista dall'alto. Sei appena sbarcato a Città Rovente senza un soldo: rubi auto, fai lavori sporchi per tre contatti, semini la polizia e ti apri la strada. Intanto devi anche vivere: mangiare, bere, dormire, comprare le cose che ti servono e portarle nello zaino. Oltre la città ci sono campagna, paesi, montagna, un lago e il mare: la mappa è dieci volte la città.
 
 Nome, città, personaggi, storia, grafica e musica sono originali. Nelle impostazioni si possono togliere il ciclo giorno/notte e la pioggia, e scegliere la grafica leggera per i telefoni meno potenti.
 
@@ -10,9 +10,9 @@ Nome, città, personaggi, storia, grafica e musica sono originali. Nelle imposta
 - **iPhone e iPad:** aprilo in Safari, tocca *Condividi* e poi *Aggiungi alla schermata Home*. Si apre a schermo intero e funziona anche offline. Si gioca meglio col telefono in orizzontale.
 - **Android:** https://marco-kear.github.io/rovente/android/ (download diretto dell'APK, sempre in orizzontale). In alternativa aprilo in Chrome e scegli *Installa app* dal menu.
 
-## Cosa c'è nel gioco (versione 3.0)
+## Cosa c'è nel gioco (versione 4.0)
 
-- **Sei quartieri**, tutti aperti da subito. A nord del canale, divisi dal fiume:
+- **La città**, sei quartieri tutti aperti da subito. A nord del canale, divisi dal fiume:
   - **il Porto**: magazzini, container con la gru a portale, navi ormeggiate, il faro, il rottamaio con la pressa;
   - **il Centro**: grattacieli in prospettiva con insegne al neon, Duomo con la cupola, Piazza Grande con la fontana, mercato, cantiere con la gru a torre;
   - **le Colline**: villette con piscina, vigneti, stadio, parco del lago e spiaggia con gli ombrelloni.
@@ -21,7 +21,18 @@ Nome, città, personaggi, storia, grafica e musica sono originali. Nelle imposta
   - **la Zona Industriale**: fonderia con le ciminiere fumanti, silos, magazzini;
   - **Borgo Nuovo**: palazzine con i negozi al piano terra, il supermercato, il Cinema Astra, il parco;
   - **l'Aeroporto e la Marina**: pista con gli aerei, terminal, barche ormeggiate.
-- **Tutti gli edifici si visitano** entrando a piedi dalle porte: bar, ristoranti, supermercati, negozi, ospedali, commissariati, hotel, banca, cinema, Duomo, palestra, uffici, case, magazzini e fabbriche, ognuno arredato a modo suo e con il suo personale. Al bancone si compra (il cibo cura, all'ospedale ti medicano, in hotel dormi fino al mattino e la polizia ti perde); con un'arma in mano si tenta una rapina.
+- **L'entroterra**, oltre i ponti (la mappa intera è 512 × 640 caselle, dieci volte la città):
+  - **Campagna di Levante**: campi di grano, ortaggi, girasoli, mais e terra arata divisi da siepi, vigneti, pascoli con le mucche, cascine con fienile, silo e trattore, strade bianche;
+  - **Borgoalto e Valfiorita**: paesi con la piazza, la chiesa col campanile, la fontana, il mercato e i negozi;
+  - **Monti della Brina**: rilievi ombreggiati, rocce e neve, boschi di pini e abeti, lago di montagna, chalet, il Rifugio della Brina, il paese di **Nevalta** con le seggiovie e le pecore al pascolo;
+  - **Bosco del Lago**: il Lago Specchio con la spiaggia, il pontile, le barche, il campeggio e un lungo ponte, il fiume che scende dai monti fino al mare;
+  - **Colli del Sole**: lavanda e girasoli, pale eoliche che girano, il Castello di Roccasole;
+  - **Costa dei Gabbiani**: uliveti e cipressi, spiagge con ombrelloni e lidi, scogliere, il Faro dei Gabbiani e **Marina Chiara** con la ruota panoramica e le palme;
+  - statali con i ponti, distributori, il Motel Luna, gabbiani sulla costa e anatre sul lago.
+- **Vita di tutti i giorni**: fame, sete ed energia scendono col tempo (più in fretta se corri o fa caldo). Si mangia e si beve nei bar, nei ristoranti, nei forni, nelle gelaterie e nei supermercati, oppure con quello che hai nello zaino; alle fontane si beve gratis; si dorme a casa o in hotel. Con fame o sete a zero perdi salute, senza energia vai piano.
+- **Zaino e oggetti**: si parte con le tasche (4 oggetti), poi zainetto, zaino e zaino da montagna. Cibo e bevande, bende e kit di pronto soccorso, torcia per la notte, canna da pesca, ombrello, scarpe da corsa, giacca nuova (se la polizia ti cerca senza vederti, non ti riconosce), telefono per chiamare un taxi che ti porta dove vuoi, giornale che segnala tre valigette, gratta e vinci, fiori da regalare.
+- **Case e lavoro**: si parte con una casa vicino al Bar del Molo; le altre con il cartello VENDESI si comprano. In casa si dorme fino al mattino e si lasciano le cose nel deposito. Nei locali si lavora a turni di quattro ore (impiegato, cassiere, cameriere, barista, operaio, magazziniere, bracciante, meccanico, receptionist); in banca si versano i soldi; il pesce pescato si vende a ristoranti e supermercati; in palestra ci si allena per correre più veloci.
+- **Tutti gli edifici si visitano** entrando a piedi dalle porte: bar, ristoranti, supermercati, negozi di ogni tipo (abbigliamento, elettronica, ferramenta, libreria, fiorista, calzature, giocattoli, farmacia, forno, gelateria, sport, edicola), ospedali, commissariati con le celle, hotel, banca col caveau, cinema, chiese, palestra, uffici, case, cascine, fienili con le mucche, magazzini, fabbriche, officine e il castello. Ogni locale ha un nome che non si ripete, colori suoi, finestre, quadri, tappeti e arredi disegnati in dettaglio; dentro la visuale si avvicina. Al bancone compare COMPRA; con un'arma in mano si tenta una rapina.
 - **Giorno e notte** (un giorno dura 12 minuti): di sera si accendono fari, lampioni, finestre e insegne. **Pioggia e temporali**: strade più scivolose, lampi e tuoni, ombrelli aperti.
 - **24 lavori** per tre contatti (la Volpe, Nina Turbo, il Dottore): furti su ordinazione, consegne a tempo, la pressa del rottamaio, pedinamenti senza farsi vedere, un furgone che esplode se rallenti, inseguimenti, buste di soldi da raccogliere, salti dalle rampe, corse clandestine, una rapina, soccorsi in ambulanza e la fuga finale.
 - **Feriti e soccorsi**: chi viene investito o colpito resta a terra e sanguina. Arriva l'ambulanza e i soccorritori lo rianimano; per chi non ce l'ha fatta arriva il carro funebre; le auto in fiamme le spengono i pompieri.
@@ -35,7 +46,7 @@ Nome, città, personaggi, storia, grafica e musica sono originali. Nelle imposta
 ## Comandi
 
 - **Touch:** joystick a sinistra (compare dove appoggi il pollice). In auto, nella modalità *Direzione* punti il joystick dove vuoi andare; nella modalità *Volante* il joystick sterza e a destra compaiono GAS, RETRO e FRENO. A destra ENTRA/ESCI e SPARA (a piedi) o FRENO A MANO (in auto). Si cambia nelle Impostazioni.
-- **Tastiera:** WASD o frecce, Spazio freno a mano, E o Invio per entrare e uscire, F o Ctrl per sparare, Q cambia arma, R cambia stazione, M mappa, P o Esc pausa.
+- **Tastiera:** WASD o frecce, Spazio freno a mano, E o Invio per entrare e uscire, F o Ctrl per sparare, X per l'azione (compra, dormi, bevi, pesca, ripara), I per lo zaino, Q cambia arma, R cambia stazione, M mappa (si ingrandisce con + e − e si trascina), P o Esc pausa.
 
 La partita si salva da sola nel browser del dispositivo.
 
@@ -43,7 +54,7 @@ La partita si salva da sola nel browser del dispositivo.
 
 | Percorso | Contenuto |
 |---|---|
-| `src/` | sorgenti: `page.html`, `style.css` e il codice in `src/js/` (città, disegno, auto e persone, traffico e polizia, giocatore, missioni, audio, interfaccia, luci, soccorsi, interni degli edifici, vita delle persone, avvio) |
+| `src/` | sorgenti: `page.html`, `style.css` e il codice in `src/js/` (città, entroterra, disegno, auto e persone, traffico e polizia, giocatore, missioni, audio, interfaccia, luci, soccorsi, interni e arredi, vita delle persone, bisogni e oggetti, animali, avvio) |
 | `build.py` | unisce i sorgenti in `index.html` |
 | `index.html` | il gioco: un unico file HTML con canvas e JavaScript |
 | `pwa/` | crea la versione web installabile: caratteri in locale, icona, manifest e service worker |

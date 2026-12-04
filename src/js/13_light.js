@@ -29,7 +29,7 @@ function lightPass(){if(NA<=.01)return;const k=.5,w=Math.ceil(W*k),h=Math.ceil(H
     for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)for(const p of propIdx[cy*CXN+cx]){if(p.st)continue;if(p.t==='lamp')L(p.x+Math.cos(p.a)*16,p.y+Math.sin(p.a)*16,150,.85);else if(p.t==='sem')L(p.x,p.y,40,.5);else if(p.t==='stop')L(p.x,p.y,60,.6);}
     for(const o of OVL){if(o.t==='flood')L(o.x+(o.x<(o.cx||o.x)?1:1)*0,o.y,420,.8);else if(o.t==='canopy')L(o.cx,o.cy,190,.9);else if(o.t==='ship')L(o.x,o.y,120,.5);}
     for(const b of blds)if(b.st==='special'&&inView(b.cx,b.cy,300))L(b.cx,b.y1+20,160,.6);
-    if(P.ped&&!P.car)L(P.ped.x,P.ped.y,70,.5);
+    if(P.ped&&!P.car){L(P.ped.x,P.ped.y,70,.5);if(invHas('torcia'))L(P.ped.x+Math.cos(P.ped.a)*110,P.ped.y+Math.sin(P.ped.a)*110,190,.85);}
     if(curI)for(const i of curI.tiles)L((i%MW+.5)*T,((i/MW|0)+.5)*T,72,1);
     for(const o of DOORS)if(inView(o.ox,o.oy,80))L(o.ox,o.oy,46,.45);
     for(const c of cars){if(c.dead||!c.drv||!inView(c.x,c.y,320))continue;const ca=Math.cos(c.a),sa=Math.sin(c.a),fx=c.x+ca*c.t.l/2,fy=c.y+sa*c.t.l/2,len=(c.t.bike?240:300)*z;

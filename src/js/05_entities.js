@@ -21,12 +21,12 @@ function circleWorld(x,y,r){let px=0,py=0,pen=0,nx=0,ny=0,hit=false;cwStamp++;la
       const sl=SOLT.get(ii);if(sl)for(const id of sl){const so=solids[id];if(so.off||so._st===cwStamp)continue;so._st=cwStamp;const qx=x+px,qy=y+py;let dx=qx-so.x,dy=qy-so.y,d=Math.hypot(dx,dy);const rr2=r+so.r;
         if(d<rr2&&d>1e-3){dx/=d;dy/=d;const p=rr2-d;px+=dx*p;py+=dy*p;if(p>pen){pen=p;nx=dx;ny=dy;}hit=true;lastSolid=so;}}}}
   return hit?{dx:px,dy:py,nx,ny,pen}:null;}
-const ROUGH={[G]:1,[TR]:1,[DT]:1,[SD]:1,[VN]:1};
+const ROUGH={[G]:1,[TR]:1,[DT]:1,[SD]:1,[VN]:1,[FL]:1,[RK]:1,[NV]:1};
 function carStep(c,dt){const t=c.t,ca=Math.cos(c.a),sa=Math.sin(c.a);
   if(c.crush!=null){c.vx=c.vy=0;return;}
   if(c.z>0){c.vz-=700*dt;c.z+=c.vz*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.spin*dt*.3;carWorld(c);if(c.z<=0)carLand(c);return;}
   let vf=c.vx*ca+c.vy*sa,vr=-c.vx*sa+c.vy*ca;
-  const tt=map[ti(Math.floor(c.x/T),Math.floor(c.y/T))],rough=ROUGH[tt]&&!t.off,wet=ENV.rain>.3?.8:1;
+  const tt=map[ti(Math.floor(c.x/T),Math.floor(c.y/T))],rough=ROUGH[tt]&&!t.off,wet=(ENV.rain>.3?.8:1)*(tt===NV?.55:1);
   if(c.dead||!c.drv){vf*=Math.exp(-(c.dead?3.5:2.4)*dt);vr*=Math.exp(-6*dt);c.steer=0;c.hb=false;}
   else{const thr=c.thr,top=t.top*(c.topK||1)*(rough?.7:1);
     if(thr>0){if(vf<0)vf+=Math.min(-vf,650*thr*dt);else if(vf<top)vf+=t.acc*thr*dt*(1-vf/top*.5);}
@@ -109,7 +109,11 @@ function mkPed(x,y,kind){const p={id:pedId++,x,y,a:R()*TAU,vx:0,vy:0,kind,st:'wa
   shirt:pick(SHIRTS),pants:pick(PANTS),hair:pick(HAIR),skin:pick(SKIN),gx:null,gy:null,moving:true,fx:0,fy:0,shootT:0};
   if(kind==='cop'){p.shirt='#25407a';p.pants='#1b2440';p.hair='#1b2440';}
   if(kind==='civ'){const d=Math.max(0,distAt(x,y)),r=R();
-    if(d===0&&r<.3){p.sub='work';p.shirt='#ff8c1a';p.pants='#2c3e50';}
+    const tt=map[ti(Math.floor(x/T),Math.floor(y/T))];
+    if(tt===SD&&r<.7){p.sub='swim';p.shirt=pick(['#ff3d7f','#4aa8ff','#ffd23f','#5ee38a','#ff7a1a']);p.pants=p.shirt;p.sp=rnd(28,40);}
+    else if((d===D_MONTI||d===D_NEV||d===D_BOSCO)&&r<.45){p.sub='hike';p.shirt=pick(['#d6453a','#2f7fbf','#f2c230','#3fa35a']);p.pants='#4a4f57';p.bpk=pick(['#3a6ea5','#d6453a','#5a6b3a']);}
+    else if((d===D_CAMP||d===D_COLLI||d===D_COSTA)&&r<.4){p.sub='farm';p.hat='#d9b54c';p.shirt=pick(['#5a7fa5','#8a5a3a','#6b8a4a']);p.pants='#3a4a6a';p.sp=rnd(30,44);}
+    else if(d===0&&r<.3){p.sub='work';p.shirt='#ff8c1a';p.pants='#2c3e50';}
     else if(d===1&&r<.22){p.sub='man';p.shirt=pick(['#2b2f3a','#3a3f4a','#4a3a30']);p.pants=p.shirt;p.sp=rnd(55,70);}
     else if(r<.36&&d>0){p.sub='tour';p.hat=pick(['#f2c230','#ff7a1a','#e8e2d8','#4aa8ff']);p.sp=rnd(32,45);}
     else if(r<.48){p.sub='old';p.hair='#d8d8d8';p.sp=rnd(24,34);}

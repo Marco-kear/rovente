@@ -13,12 +13,15 @@
 <body>
 <canvas id="cv"></canvas>
 <div id="fx"></div>
+<div id="fade"></div>
 <div id="hud" hidden>
   <div id="hl">
     <div id="money" class="num">$ 0</div>
     <div class="bar" id="hpb" aria-label="Salute"><i></i></div>
     <div class="bar" id="arb" aria-label="Giubbotto"><i></i></div>
+    <div id="needs"><div class="nb" id="nF" title="Fame"><b>🍽️</b><span><i></i></span></div><div class="nb" id="nS" title="Sete"><b>💧</b><span><i></i></span></div><div class="nb" id="nE" title="Energia"><b>⚡</b><span><i></i></span></div></div>
     <button id="wpn" type="button" aria-label="Cambia arma"><svg viewBox="0 0 24 24" width="22" height="22" id="wpnI"></svg><span id="wpnN">Pugni</span></button>
+    <button id="bag" type="button" aria-label="Zaino">🎒 <span id="bagN">0/4</span></button>
     <button id="radio" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4 9h16v11H4zM6 7l11-4 .6 1.6L10.5 7zM8 12.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm6 .5h4v1.5h-4zm0 3h4v1.5h-4z"/></svg><span id="radioN"></span></button>
   </div>
   <div id="hr">
@@ -32,6 +35,7 @@
   <div id="speed" class="num" hidden></div>
   <div id="toast"></div>
   <div id="big"><div id="bigT" class="num"></div><div id="bigS"></div></div>
+  <button id="bX" type="button" hidden><span id="bXt">USA</span><small>X</small></button>
   <div id="ctrl">
     <div id="jz"></div>
     <div id="jb"><div id="jk"></div></div>
