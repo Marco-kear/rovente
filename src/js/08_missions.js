@@ -69,7 +69,7 @@ function missionCleanup(){if(!MS)return;for(const c of cars)if(c.mis===MS){c.mis
 function missionPass(){const m=MS.m,d=MS.d;missionCleanup();MS=null;siteIn=siteInside();setObj('');showTimer(null);P.pkg=false;
   S.mi[d]++;S.st.miss++;addMoney(m.rew);big('MISSIONE COMPIUTA','#ffd23f','+ $ '+fmt(m.rew));sfxWin();
   if(S.mi[d]>=MIS[d].length){
-    if(d<2&&S.unlock<d+1){S.unlock=d+1;clearChunks();renderMini();setTimeout(()=>{toast(d===0?'Il ponte per il Centro è aperto! Nina Turbo ti aspetta al Garage Neon.':'I ponti per le Colline sono aperti! Il Dottore ti aspetta nella sua villa.',5000);sfxMission();},3200);}
+    if(d<2&&S.unlock<d+1){S.unlock=d+1;setTimeout(()=>{toast(d===0?'Nina Turbo ti aspetta al Garage Neon, in Centro.':'Il Dottore ti aspetta nella sua villa sulle Colline.',5000);sfxMission();},3200);}
     if(d===2&&!S.done){S.done=1;setTimeout(endingModal,3600);}}
   save();}
 function missionFail(why,silent){if(!MS)return;missionCleanup();MS=null;setObj('');showTimer(null);P.pkg=false;if(!silent){big('MISSIONE FALLITA','#ff4a4a',why);sfxFail();}else toast('Missione fallita: '+why.toLowerCase(),3000);}
@@ -174,7 +174,7 @@ const STEP={
       for(const it of st.items){if(it.got){n++;continue;}TG.push({x:it.x,y:it.y,kind:'pkg',col:'#5ee38a'});if(D2(f.x,f.y,it.x,it.y)<50*50){it.got=true;n++;sfxCash();floatText(it.x,it.y-20,'Busta!','#5ee38a');}}
       objHint=`${s.msg}: ${n} su ${st.items.length}`;return n>=st.items.length?1:0;}},
   jump:{init(s,st){st.base=jumpCount;},upd(s,st){if(jumpCount>st.base)return 1;const f=focus();let best=null,bd=1e18;
-      for(const r of RAMPS){if(r.d>S.unlock)continue;const d=D2(r.x,r.y,f.x,f.y);if(d<bd){bd=d;best=r;}}if(best)tg(best.x-Math.cos(best.a)*T*3,best.y-Math.sin(best.a)*T*3,'ring');
+      for(const r of RAMPS){const d=D2(r.x,r.y,f.x,f.y);if(d<bd){bd=d;best=r;}}if(best)tg(best.x-Math.cos(best.a)*T*3,best.y-Math.sin(best.a)*T*3,'ring');
       if(!P.car)objHint="Ti serve un'auto";return 0;}},
   rescue:{init(s,st){st.base=job.amb.done;job.amb.cool=1;},upd(s,st){if(!P.car||P.car.type!=='ambul'){objHint="Torna sull'ambulanza";return 0;}
       const n=job.amb.done-st.base;objHint=`${s.msg}: ${n} su ${s.n}`;return n>=s.n?1:0;}},
@@ -191,7 +191,7 @@ function aiRace(c,dt){const ai=c.ai;if(ai.hold||ai.k>=ai.pts.length){c.thr=0;c.h
 /* ---------------- TAXI ---------------- */
 const taxi={st:'idle',ped:null,dest:null,t:0,cool:3,done:0,d0:0};
 function sidewalkSpot(rmin,rmax){const f=focus();for(let k=0;k<60;k++){const a=R()*TAU,r=rnd(rmin,rmax),x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,tx=Math.floor(x/T),ty=Math.floor(y/T);
-  if(!inMap(tx,ty)||map[ti(tx,ty)]!==SW)continue;const d=tdis[ti(tx,ty)];if(d>S.unlock)continue;
+  if(!inMap(tx,ty)||map[ti(tx,ty)]!==SW)continue;
   let road=false;for(const[dx,dy]of D4)if(isRoad(tx+dx,ty+dy))road=true;if(!road)continue;return{x:(tx+.5)*T,y:(ty+.5)*T};}return null;}
 function taxiUpd(dt){const inTaxi=P.car&&P.car.type==='taxi'&&MODE==='play';
   const allowed=inTaxi&&(!MS||MS.m.steps[MS.si].t==='fare');
@@ -207,7 +207,7 @@ function taxiUpd(dt){const inTaxi=P.car&&P.car.type==='taxi'&&MODE==='play';
 function taxiLost(msg){if(taxi.ped&&!taxi.ped.gone){taxi.ped.kind='civ';taxi.ped.st='flee';taxi.ped.t=2;taxi.ped.fx=taxi.ped.x;taxi.ped.fy=taxi.ped.y+1;}taxi.ped=null;taxi.st='idle';taxi.cool=4;if(!MS){showTimer(null);setObj('');}if(msg)toast(msg,2000);}
 /* ---------------- LUOGHI: contatti, carrozzeria, armeria ---------------- */
 let siteIn=null;
-function siteInside(){const f=focus();for(const k in SITES){const s=SITES[k];if(s.d>S.unlock)continue;if(s.k!=='contact'&&s.k!=='paint'&&s.k!=='gun')continue;if(D2(f.x,f.y,s.x,s.y)<s.r*s.r)return s;}return null;}
+function siteInside(){const f=focus();for(const k in SITES){const s=SITES[k];if(s.k==='contact'&&s.d>S.unlock)continue;if(s.k!=='contact'&&s.k!=='paint'&&s.k!=='gun')continue;if(D2(f.x,f.y,s.x,s.y)<s.r*s.r)return s;}return null;}
 function sitesUpd(){const inside=siteInside();if(inside!==siteIn){siteIn=inside;if(inside)enterSite(inside);}}
 function enterSite(s){
   if(s.k==='contact'){const c=CONTACTS[s.key];if(MS){toast(c.n+': «Prima finisci quello che stai facendo.»',2200);return;}

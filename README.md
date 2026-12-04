@@ -1,6 +1,6 @@
 # Città Rovente
 
-Gioco d'azione per smartphone e computer in una città aperta vista dall'alto. Sei appena sbarcato a Città Rovente senza un soldo: rubi auto, fai lavori sporchi per tre contatti, semini la polizia e ti apri la strada dal porto fino alle colline.
+Gioco d'azione per smartphone e computer in una città aperta vista dall'alto. Sei appena sbarcato a Città Rovente senza un soldo: rubi auto, fai lavori sporchi per tre contatti, semini la polizia e ti apri la strada in una città di sei quartieri, dove ogni edificio si può visitare e ogni passante ha la sua giornata.
 
 Nome, città, personaggi, storia, grafica e musica sono originali. Nelle impostazioni si possono togliere il ciclo giorno/notte e la pioggia, e scegliere la grafica leggera per i telefoni meno potenti.
 
@@ -10,18 +10,24 @@ Nome, città, personaggi, storia, grafica e musica sono originali. Nelle imposta
 - **iPhone e iPad:** aprilo in Safari, tocca *Condividi* e poi *Aggiungi alla schermata Home*. Si apre a schermo intero e funziona anche offline. Si gioca meglio col telefono in orizzontale.
 - **Android:** https://marco-kear.github.io/rovente/android/ (download diretto dell'APK, sempre in orizzontale). In alternativa aprilo in Chrome e scegli *Installa app* dal menu.
 
-## Cosa c'è nel gioco (versione 2.0)
+## Cosa c'è nel gioco (versione 3.0)
 
-- **Tre quartieri** divisi dal fiume e collegati dai ponti, che si aprono man mano che finisci i lavori:
+- **Sei quartieri**, tutti aperti da subito. A nord del canale, divisi dal fiume:
   - **il Porto**: magazzini, container con la gru a portale, navi ormeggiate, il faro, il rottamaio con la pressa;
   - **il Centro**: grattacieli in prospettiva con insegne al neon, Duomo con la cupola, Piazza Grande con la fontana, mercato, cantiere con la gru a torre;
   - **le Colline**: villette con piscina, vigneti, stadio, parco del lago e spiaggia con gli ombrelloni.
+
+  A sud del canale, oltre i ponti:
+  - **la Zona Industriale**: fonderia con le ciminiere fumanti, silos, magazzini;
+  - **Borgo Nuovo**: palazzine con i negozi al piano terra, il supermercato, il Cinema Astra, il parco;
+  - **l'Aeroporto e la Marina**: pista con gli aerei, terminal, barche ormeggiate.
+- **Tutti gli edifici si visitano** entrando a piedi dalle porte: bar, ristoranti, supermercati, negozi, ospedali, commissariati, hotel, banca, cinema, Duomo, palestra, uffici, case, magazzini e fabbriche, ognuno arredato a modo suo e con il suo personale. Al bancone si compra (il cibo cura, all'ospedale ti medicano, in hotel dormi fino al mattino e la polizia ti perde); con un'arma in mano si tenta una rapina.
 - **Giorno e notte** (un giorno dura 12 minuti): di sera si accendono fari, lampioni, finestre e insegne. **Pioggia e temporali**: strade più scivolose, lampi e tuoni, ombrelli aperti.
 - **24 lavori** per tre contatti (la Volpe, Nina Turbo, il Dottore): furti su ordinazione, consegne a tempo, la pressa del rottamaio, pedinamenti senza farsi vedere, un furgone che esplode se rallenti, inseguimenti, buste di soldi da raccogliere, salti dalle rampe, corse clandestine, una rapina, soccorsi in ambulanza e la fuga finale.
 - **Feriti e soccorsi**: chi viene investito o colpito resta a terra e sanguina. Arriva l'ambulanza e i soccorritori lo rianimano; per chi non ce l'ha fatta arriva il carro funebre; le auto in fiamme le spengono i pompieri.
 - **Mezzi**: 19 modelli tra auto, furgoni, camion, autobus, moto, limousine, fuoristrada, taxi, furgone dei gelati con la sua musichetta, ambulanza, carro funebre, autopompa, pattuglia e blindato della polizia. Derapate, sgommate, fumo e fuoco; rampe per i salti (con premio la prima volta); fuori strada si va più piano, tranne col fuoristrada.
-- **Città viva**: traffico che tiene la destra e si ferma ai semafori, autobus, pedoni di ogni tipo (operai al porto, impiegati, turisti, anziani, chi fa jogging) che scappano quando succede qualcosa; lampioni, idranti (con lo spruzzo d'acqua), panchine e cestini da abbattere; distributori di benzina che esplodono.
-- **Polizia** da una a cinque stelle: pattuglie che ti chiudono, agenti a piedi, posti di blocco dalla terza stella, blindati ed elicottero con il faro dalla quarta. La carrozzeria ripara l'auto e ti toglie la polizia di dosso.
+- **Città viva**: traffico che tiene la destra e si ferma ai semafori; pedoni di ogni tipo (operai al porto, impiegati, turisti, anziani, chi fa jogging) con le loro giornate: vanno al bar, al ristorante e a fare la spesa (ed escono con le buste), tornano a casa, aspettano l'autobus alla fermata e ci salgono, parcheggiano l'auto e proseguono a piedi, riprendono l'auto parcheggiata, si siedono sulle panchine, chiacchierano, telefonano, si fermano a guardare gli incidenti e chiamano la polizia se ti vedono. Gli autobus si fermano alle fermate. Lampioni, idranti (con lo spruzzo d'acqua), panchine e cestini da abbattere; distributori di benzina che esplodono.
+- **Polizia** da una a cinque stelle, che si può seminare: gli agenti ti vedono solo se hanno la visuale libera; quando ti perdono di vista le stelle lampeggiano e ti cercano dove ti hanno visto l'ultima volta, e se resti nascosto qualche secondo (dietro gli edifici o dentro un locale) le perdi tutte. Un reato senza testimoni resta impunito. Pattuglie che ti chiudono, agenti a piedi, posti di blocco dalla terza stella, blindati ed elicottero con il faro dalla quarta. La carrozzeria ripara l'auto e ti toglie la polizia di dosso.
 - **Armi**: pugni, pistola, mitraglietta, fucile a pompa e granate, con mira automatica.
 - **Lavori extra**: taxi, ambulanza (porti i feriti all'ospedale) e vigilante con l'auto della polizia.
 - **Altro**: armerie, 24 valigette nascoste, radio con tre stazioni di musica generata al momento, radar, mappa, orologio, tachimetro, statistiche.
@@ -37,7 +43,7 @@ La partita si salva da sola nel browser del dispositivo.
 
 | Percorso | Contenuto |
 |---|---|
-| `src/` | sorgenti: `page.html`, `style.css` e il codice in `src/js/` (città, disegno, auto e persone, traffico e polizia, giocatore, missioni, audio, interfaccia, avvio) |
+| `src/` | sorgenti: `page.html`, `style.css` e il codice in `src/js/` (città, disegno, auto e persone, traffico e polizia, giocatore, missioni, audio, interfaccia, luci, soccorsi, interni degli edifici, vita delle persone, avvio) |
 | `build.py` | unisce i sorgenti in `index.html` |
 | `index.html` | il gioco: un unico file HTML con canvas e JavaScript |
 | `pwa/` | crea la versione web installabile: caratteri in locale, icona, manifest e service worker |

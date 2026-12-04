@@ -24,7 +24,8 @@ function obstacleAhead(c,look,skipDown){const ca=Math.cos(c.a),sa=Math.sin(c.a),
   for(const p of peds)if(!(skipDown&&isDown(p)))test(p.x,p.y,6,6,p);
   if(P.ped&&!P.car&&!P.dead)test(P.ped.x,P.ped.y,6,6,P.ped);
   return obj?{g:best,o:obj}:null;}
-function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T);let gx,gy,vmax=ai.cruise*(ai.panic>0?1.45:1);
+function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T);
+  if(ai.search){if(WL.lvl<=0){ai.search=false;c.siren=false;}else if(copSees(c.x,c.y,520)){chaseAI(c);return;}}let gx,gy,vmax=ai.cruise*(ai.panic>0?1.45:1);
   ai.panic=Math.max(0,ai.panic-dt);
   if(ai.plan.length){const w=ai.plan[0];gx=w.x;gy=w.y;vmax=Math.min(vmax,w.v);
     if(ai.C&&!ai.inX&&Math.abs(c.x-ai.C.x)<T*1.05&&Math.abs(c.y-ai.C.y)<T*1.05)ai.inX=true;
@@ -43,24 +44,42 @@ function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T)
   const ob=obstacleAhead(c,40+Math.abs(c.vf)*.5);
   if(ob){const os=ob.o.vx!=null?Math.hypot(ob.o.vx,ob.o.vy):0;vmax=Math.min(vmax,Math.max(0,(ob.g-14)*1.6),ob.g<55?os:9e9);
     if(ob.g<45&&(ob.o===P.car||ob.o===P.ped)){ai.blk=(ai.blk||0)+dt;if(ai.blk>1.4&&gt-(ai.hornT||0)>3){ai.hornT=gt;sfxHorn(c.x,c.y);}}}else ai.blk=0;
+  if(c.type==='bus'&&c.drv==='ai')vmax=busStop(c,dt,tx,ty,vmax);else if(parkCheck(c,dt))return;
   steerTo(c,gx,gy,2.6);
   const vf=c.vf;c.hb=false;
   if(vmax<4&&vf<20){c.thr=0;c.hb=true;}else c.thr=clamp((vmax-vf)/45,-1,1);
   if(c.thr>.3&&Math.abs(vf)<6&&!ob){ai.stuck+=dt;if(ai.stuck>2.2){ai.rev=.9;ai.stuck=0;}}else ai.stuck=Math.max(0,ai.stuck-dt);
   if(ai.rev>0){ai.rev-=dt;c.thr=-1;c.steer=-c.steer;}}
 /* ---------------- RICERCATO: livello da 0 a 5 ---------------- */
-const WL={heat:0,lvl:0,evade:0,seen:0};
-const WANT_N=[0,2,3,4,6,8];
+const WL={heat:0,lvl:0,unseen:0,lx:0,ly:0,rep:null,seenT:0};
+const WANT_N=[0,1,2,3,4,5];
 const isCop=c=>c.type==='police'||c.type==='blindato';
-function policeNear(x,y,r){for(const c of cars)if(isCop(c)&&c.drv&&!c.dead&&D2(c.x,c.y,x,y)<r*r)return true;for(const p of peds)if(p.kind==='cop'&&!isDown(p)&&D2(p.x,p.y,x,y)<r*r)return true;if(HELI&&HELI.sees&&D2(HELI.x,HELI.y,x,y)<r*r)return true;return false;}
-function crime(amt,x,y,always){if(MODE!=='play'||P.dead)return;const seen=always||policeNear(x,y,900)||R()<.3;if(!seen)return;
-  const before=WL.lvl;WL.heat=Math.min(5.99,WL.heat+amt);WL.lvl=Math.floor(WL.heat);WL.evade=0;if(WL.lvl>before){hudStars(true);if(before===0)toast('La polizia ti cerca!',1800);}}
-function setWanted(n){WL.heat=Math.max(WL.heat,n+.3);WL.lvl=Math.floor(WL.heat);WL.evade=0;hudStars(true);}
-function clearWanted(){WL.heat=0;WL.lvl=0;WL.evade=0;hudStars(false);for(const c of cars)if(c.ai&&c.ai.mode==='chase')policeCalm(c);for(const p of peds)if(p.kind==='cop'&&p.st==='chase'){p.st='walk';p.gx=null;}}
+function playerHidden(){return!P.car&&P.ped&&P.ped.inB!=null;}
+/* la polizia ti vede solo da vicino e con la visuale libera (dentro un edificio non ti vede) */
+function copSees(x,y,r){if(!inView(x,y,700)&&D2(x,y,cam.x,cam.y)>r*r*4)return false;const f=focus();const d=Math.hypot(f.x-x,f.y-y);if(playerHidden())return d<700&&intAt(x,y)===INTS[P.ped.inB]||d<40;if(d>r)return false;if(intAt(x,y))return false;return d<110||los(x,y,f.x,f.y);}
+function anyCopSees(){for(const c of cars)if(isCop(c)&&c.drv&&!c.dead&&c.drv!=='P'&&copSees(c.x,c.y,c.ai&&c.ai.mode==='chase'?560:440))return true;
+  for(const p of peds)if(p.kind==='cop'&&!isDown(p)&&copSees(p.x,p.y,380))return true;
+  if(HELI&&!HELI.leave&&!playerHidden()){const f=focus();if(D2(HELI.x,HELI.y,f.x,f.y)<330*330)return true;}return false;}
+function policeNear(x,y,r){for(const c of cars)if(isCop(c)&&c.drv&&c.drv!=='P'&&!c.dead&&D2(c.x,c.y,x,y)<r*r&&los(c.x,c.y,x,y))return true;for(const p of peds)if(p.kind==='cop'&&!isDown(p)&&D2(p.x,p.y,x,y)<r*r&&los(p.x,p.y,x,y))return true;return false;}
+/* reato: conta solo se lo vede un poliziotto o se un testimone riesce a chiamare */
+function crime(amt,x,y,always){if(MODE!=='play'||P.dead)return;
+  if(always||policeNear(x,y,650)){addHeat(amt,x,y);return;}
+  if(WL.rep){WL.rep.amt+=amt;return;}
+  const cI=intAt(x,y),cid=cI?cI.id:null;let best=null,bd=460*460;for(const p of peds){if(p.kind!=='civ'||isDown(p)||(p.inB==null?null:p.inB)!==cid||p.st==='call')continue;const d=D2(p.x,p.y,x,y);if(d<bd&&los(p.x,p.y,x,y)){bd=d;best=p;}}
+  if(!best)return;if(best.goal)lifeEnd(best);WL.rep={p:best,amt,x,y,t:gt+3.2};best.st='call';best.t=3.2;best.fx=x;best.fy=y;say(best,pick(['Pronto, polizia?!','Pronto? Venite subito!','Chiamo il 112!']),3);}
+function reportUpd(){const r=WL.rep;if(!r)return;if(r.p.gone||isDown(r.p)||r.p.st!=='call'){WL.rep=null;if(!r.p.gone&&isDown(r.p))toast('Il testimone non ha fatto in tempo a chiamare',1600);return;}
+  if(gt>=r.t){WL.rep=null;r.p.st='flee';r.p.t=3;addHeat(r.amt,r.x,r.y);}}
+function addHeat(amt,x,y){const before=WL.lvl;WL.heat=Math.min(5.99,WL.heat+amt);WL.lvl=Math.floor(WL.heat);
+  if(WL.lvl>0){const f=focus(),I=playerHidden()?INTS[P.ped.inB]:null,o=I&&I.doors[0];WL.lx=o?o.ox:f.x;WL.ly=o?o.oy:f.y;WL.unseen=0;fieldT=0;}
+  if(WL.lvl>before){hudStars(true);if(before===0)toast('La polizia ti cerca! Fatti perdere di vista',2000);}}
+function setWanted(n){WL.heat=Math.max(WL.heat,n+.3);WL.lvl=Math.floor(WL.heat);const f=focus(),I=playerHidden()?INTS[P.ped.inB]:null,o=I&&I.doors[0];WL.lx=o?o.ox:f.x;WL.ly=o?o.oy:f.y;WL.unseen=0;fieldT=0;hudStars(true);}
+function clearWanted(){WL.heat=0;WL.lvl=0;WL.unseen=0;WL.rep=null;hudStars(false);for(const c of cars)if(c.ai&&(c.ai.mode==='chase'||c.ai.mode==='block'||c.ai.search))policeCalm(c);for(const p of peds)if(p.kind==='cop'&&p.st==='chase'){p.st='walk';p.gx=null;}}
 function policeCalm(c){const tx=Math.floor(c.x/T),ty=Math.floor(c.y/T),ld=inMap(tx,ty)?laneDirAt(tx,ty):-1;trafficAI(c,ld>=0?ld:Math.round(((c.a%TAU)+TAU)%TAU/(Math.PI/2))%4,rnd(150,190));c.siren=false;}
-function wantedUpd(dt){if(WL.lvl<=0)return;const p=focus();
-  if(policeNear(p.x,p.y,780)){WL.evade=0;WL.seen=gt;}else{WL.evade+=dt;if(WL.evade>6+WL.lvl*1.6){WL.evade=0;WL.lvl--;WL.heat=WL.lvl;
-    if(WL.lvl<=0){clearWanted();toast('Hai seminato la polizia',1800);S.st.fuga++;}else hudStars(true);}}}
+const ESC_T=l=>6+l*2.2;
+function wantedUpd(dt){reportUpd();if(WL.lvl<=0)return;const f=focus();
+  if(anyCopSees()){WL.unseen=0;const I=playerHidden()?INTS[P.ped.inB]:null,o=I&&I.doors[0];WL.lx=o?o.ox:f.x;WL.ly=o?o.oy:f.y;}else WL.unseen+=dt;
+  const blink=WL.unseen>1;if(blink!==WL.blink){WL.blink=blink;hudStars(blink);hudSearch();}
+  if(WL.unseen>ESC_T(WL.lvl)){clearWanted();toast('Li hai seminati!',2000);S.st.fuga++;sfxCp();hudSearch();}}
 /* mappa delle distanze verso il giocatore (per gli inseguimenti) */
 const FD=new Uint16Array(NTILE),FQ=new Int32Array(NTILE);let fieldT=0,fieldFor=-1;
 const passField=(x,y)=>!solidCar(x,y)&&map[ti(x,y)]!==TR;
@@ -76,29 +95,32 @@ function fieldStep(F,x,y,n){let tx=Math.floor(x/T),ty=Math.floor(y/T);if(!inMap(
       if(nd<bd){if(dx&&dy&&(F[ti(tx+dx,ty)]===65535||F[ti(tx,ty+dy)]===65535))continue;bd=nd;bx=nx;by=ny;}}
     if(bx===tx&&by===ty)break;tx=bx;ty=by;}
   return{x:(tx+.5)*T,y:(ty+.5)*T};}
-function los(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/24);for(let k=1;k<n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;if(map[ti(Math.floor(x/T),Math.floor(y/T))]===BL)return false;}return true;}
+function los(ax,ay,bx,by){const IA=intAt(ax,ay),IB=intAt(bx,by);if(IA||IB)return IA===IB;const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/24);for(let k=1;k<n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;if(map[ti(Math.floor(x/T),Math.floor(y/T))]===BL)return false;}return true;}
 function focus(){if(MODE==='title'&&attract)return attract;if(P.car)return P.car;return P.ped;}
 function chaseAI(c){c.ai={mode:'chase',stuck:0,rev:0,cop:null,dep:0};c.drv='ai';c.siren=true;}
-function aiChase(c,dt){const ai=c.ai,f=focus(),px=f.x,py=f.y,pvx=P.car?P.car.vx:0,pvy=P.car?P.car.vy:0;
-  const d=Math.hypot(px-c.x,py-c.y);let gx,gy;
-  if(d<560&&los(c.x,c.y,px,py)){gx=px+pvx*.35;gy=py+pvy*.35;}else{const s=fieldStep(FD,c.x,c.y,3);if(s){gx=s.x;gy=s.y;}else{gx=px;gy=py;}}
+function aiChase(c,dt){const ai=c.ai,f=focus(),pvx=P.car?P.car.vx:0,pvy=P.car?P.car.vy:0;
+  const d=Math.hypot(f.x-c.x,f.y-c.y),sees=copSees(c.x,c.y,560);let gx,gy;
+  if(sees){gx=f.x+pvx*.35;gy=f.y+pvy*.35;}
+  else{const dl=Math.hypot(WL.lx-c.x,WL.ly-c.y);if(dl<170&&WL.unseen>1){policeCalm(c);c.siren=true;c.ai.search=true;c.ai.cruise=rnd(210,260);return;}
+    const s=fieldStep(FD,c.x,c.y,3);if(s){gx=s.x;gy=s.y;}else{gx=WL.lx;gy=WL.ly;}}
   const ad=Math.abs(steerTo(c,gx,gy,2.8)),vf=c.vf;
   c.thr=ad>1.25&&vf>170?-.7:1;c.hb=ad>1.1&&vf>230;
-  c.topK=WL.lvl>=4?1.08:1;
-  if(P.car&&!P.dead&&d<105&&cspd(P.car)<70){c.thr=vf>25?-1:0;c.hb=false;}
-  if(!P.car&&!P.dead&&d<190){c.thr=vf>25?-1:0;c.hb=false;if(!ai.cop&&vf<60&&gt-ai.dep>2){ai.dep=gt;const cp=mkPed(c.x,c.y,'cop');const ca=Math.cos(c.a),sa=Math.sin(c.a);cp.x=c.x+sa*(c.t.w/2+10);cp.y=c.y-ca*(c.t.w/2+10);
-    if(circleWorld(cp.x,cp.y,7)){cp.x=c.x-sa*(c.t.w/2+10);cp.y=c.y+ca*(c.t.w/2+10);}cp.st='chase';cp.copCar=c;ai.cop=cp;}}
+  c.topK=WL.lvl>=4?1:.94;
+  if(sees&&P.car&&!P.dead&&d<105&&cspd(P.car)<70){c.thr=vf>25?-1:0;c.hb=false;}
+  if(sees&&!P.car&&!P.dead&&d<190){c.thr=vf>25?-1:0;c.hb=false;if(!ai.cop&&vf<60&&gt-ai.dep>2){ai.dep=gt;const cp=mkPed(c.x,c.y,'cop');const ca=Math.cos(c.a),sa=Math.sin(c.a);cp.x=c.x+sa*(c.t.w/2+10);cp.y=c.y-ca*(c.t.w/2+10);
+    if(circleWorld(cp.x,cp.y,7,1)){cp.x=c.x-sa*(c.t.w/2+10);cp.y=c.y+ca*(c.t.w/2+10);}cp.st='chase';cp.copCar=c;ai.cop=cp;}}
   if(ai.cop&&(ai.cop.gone||ai.cop.st!=='chase'))ai.cop=null;
   if(c.thr>0&&cspd(c)<18){ai.stuck+=dt;if(ai.stuck>1.1){ai.rev=.85;ai.stuck=0;}}else ai.stuck=Math.max(0,ai.stuck-dt*.5);
   if(ai.rev>0){ai.rev-=dt;c.thr=-1;c.steer=-c.steer;c.hb=false;}}
 function copChase(p,dt){if(WL.lvl<=0||P.dead){p.st='walk';p.gx=null;return;}
-  const f=focus(),d=Math.hypot(f.x-p.x,f.y-p.y);let gx=f.x,gy=f.y;
-  if(!(d<300&&los(p.x,p.y,f.x,f.y))){const s=fieldStep(FD,p.x,p.y,2);if(s){gx=s.x;gy=s.y;}}
+  const f=focus(),d=Math.hypot(f.x-p.x,f.y-p.y),sees=copSees(p.x,p.y,380);let gx=f.x,gy=f.y;
+  if(!sees){gx=WL.lx;gy=WL.ly;if(Math.hypot(gx-p.x,gy-p.y)<40){p.moving=false;p.a+=dt;return;}const s=fieldStep(FD,p.x,p.y,2);if(s){gx=s.x;gy=s.y;}}
+  else if(!(d<300&&los(p.x,p.y,f.x,f.y))){const s=fieldStep(FD,p.x,p.y,2);if(s){gx=s.x;gy=s.y;}}
   const a=Math.atan2(gy-p.y,gx-p.x);p.a=a;p.aim=false;
-  if(WL.lvl>=3&&d<330&&d>40&&los(p.x,p.y,f.x,f.y)){p.shootT-=dt;p.aim=true;if(p.shootT<=0){p.shootT=rnd(.8,1.3);const aa=Math.atan2(f.y-p.y,f.x-p.x)+rnd(-.12,.12);shoot(p.x+Math.cos(aa)*10,p.y+Math.sin(aa)*10,aa,{dmg:7,spd:1100},'cop');}
+  if(sees&&WL.lvl>=3&&d<330&&d>40&&los(p.x,p.y,f.x,f.y)){p.shootT-=dt;p.aim=true;if(p.shootT<=0){p.shootT=rnd(1,1.5);const aa=Math.atan2(f.y-p.y,f.x-p.x)+rnd(-.15,.15);shoot(p.x+Math.cos(aa)*10,p.y+Math.sin(aa)*10,aa,{dmg:6,spd:1100},'cop');}
     if(d<200){p.moving=false;return;}}
-  const sp=WL.lvl>=4?178:165;pedMove(p,Math.cos(a)*sp,Math.sin(a)*sp,dt);p.ph+=dt*16;
-  if(!P.car&&!P.dead&&d<17&&P.ped.st!=='down')busted();
+  const sp=WL.lvl>=4?172:158;pedMove(p,Math.cos(a)*sp,Math.sin(a)*sp,dt);p.ph+=dt*16;
+  if(!P.car&&!P.dead&&d<17&&P.ped.st!=='down'&&sees)busted();
   if(P.car&&d<60&&cspd(P.car)<25){P.bustT+=dt*1.5;}}
 /* ---------------- GESTIONE: compaiono e spariscono attorno al giocatore ---------------- */
 function spawnRoadSpot(rmin,rmax,ok){const f=focus();for(let k=0;k<30;k++){const a=R()*TAU,r=rnd(rmin,rmax),x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,tx=Math.floor(x/T),ty=Math.floor(y/T);
@@ -113,12 +135,14 @@ function spawnTraffic(){const f=focus(),d=Math.max(0,distAt(f.x,f.y)),D=DIST[d];
   let type=pick(TRAF[d]);if(R()<.07)type='police';
   const c=mkCar(type,s.x,s.y,s.dir*Math.PI/2);trafficAI(c,s.dir);const v=rnd(60,130);c.vx=Math.cos(c.a)*v;c.vy=Math.sin(c.a)*v;
   if(type==='police'&&WL.lvl>0)chaseAI(c);}
-function spawnPolice(){if(WL.lvl<=0)return;const f=focus();let n=0;for(const c of cars)if(isCop(c)&&c.ai&&c.ai.mode==='chase')n++;
-  for(const c of cars)if(isCop(c)&&c.ai&&c.ai.mode==='traffic'&&!c.dead&&D2(c.x,c.y,f.x,f.y)<1300*1300){chaseAI(c);n++;}
-  if(n>=WANT_N[WL.lvl])return;const s=spawnRoadSpot(850,1300);if(!s)return;
+function spawnPolice(){if(WL.lvl<=0)return;const f=focus();let n=0;for(const c of cars)if(isCop(c)&&c.ai&&(c.ai.mode==='chase'||c.ai.search))n++;
+  if(WL.unseen>.5)return;
+  for(const c of cars)if(isCop(c)&&c.ai&&c.ai.mode==='traffic'&&!c.dead&&c.drv!=='P'&&n<WANT_N[WL.lvl]+1&&copSees(c.x,c.y,520)){chaseAI(c);n++;}
+  if(n>=WANT_N[WL.lvl]||gt<(WL.spT||0))return;const s=spawnRoadSpot(850,1300);if(!s)return;WL.spT=gt+rnd(1.5,3);
   const c=mkCar(WL.lvl>=4&&R()<.4?'blindato':'police',s.x,s.y,s.dir*Math.PI/2);chaseAI(c);c.a=Math.atan2(f.y-s.y,f.x-s.x);}
-function spawnPeds(){const f=focus(),d=Math.max(0,distAt(f.x,f.y));let n=0;for(const p of peds)if(p.kind==='civ'&&D2(p.x,p.y,f.x,f.y)<1200*1200)n++;
+function spawnPeds(){const f=focus(),d=Math.max(0,distAt(f.x,f.y));let n=0;for(const p of peds)if(p.kind==='civ'&&p.inB==null&&!p.staff&&D2(p.x,p.y,f.x,f.y)<1200*1200)n++;
   if(n>=Math.round(DIST[d].peds*(1-ENV.dark*.5)*(1-ENV.rain*.3)))return;
+  if(R()<.35&&spawnFromDoor(f))return;
   for(let k=0;k<20;k++){const a=R()*TAU,r=rnd(520,1050),x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,tx=Math.floor(x/T),ty=Math.floor(y/T);
     if(!inMap(tx,ty)||map[ti(tx,ty)]!==SW)continue;const px=(tx+.5)*T+rnd(-14,14),py=(ty+.5)*T+rnd(-14,14);if(inView(px,py,40))continue;mkPed(px,py,'civ');return;}}
 function slotsUpd(){const f=focus();
@@ -131,4 +155,4 @@ function despawn(){const f=focus();
     const lim=c.keep?2600:c.dead?1800:c.type==='police'&&c.ai&&c.ai.mode==='chase'?2300:1650;
     if(d>lim*lim&&!inView(c.x,c.y,100)){removeCar(c);continue;}
     if(c.ai&&c.ai.mode==='traffic'&&c.ai.lost>4&&!inView(c.x,c.y,80))removeCar(c);}
-  for(let i=peds.length-1;i>=0;i--){const p=peds[i];if(p.mis||p===taxi.ped)continue;if(D2(p.x,p.y,f.x,f.y)>1500*1500&&!inView(p.x,p.y,60))removePed(p);}}
+  for(let i=peds.length-1;i>=0;i--){const p=peds[i];if(p.mis||p===taxi.ped||(curI&&p.inB===curI.id))continue;if(D2(p.x,p.y,f.x,f.y)>1500*1500&&!inView(p.x,p.y,60))removePed(p);else if(p.inB!=null&&p.staff&&(!curI||curI.id!==p.inB)&&gt-(INTS[p.inB].popT||0)>90)removePed(p);}}

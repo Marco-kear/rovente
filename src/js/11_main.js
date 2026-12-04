@@ -13,10 +13,11 @@ function drawCar(c){const s=carSprite(c.type,c.col,c.dead),z=c.z||0,sc=1+z/320;l
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(2,-1.5,1.8,0,TAU);ctx.fill();ctx.fillStyle=pp?pp.skin:'#e2a57e';ctx.beginPath();ctx.arc(8,-5,2.2,0,TAU);ctx.arc(8,5,2.2,0,TAU);ctx.fill();}
   ctx.restore();ctx.globalAlpha=1;}
 function drawParts(top){for(const p of parts){if(!inView(p.x,p.y,60))continue;const k=p.t/p.life;
-  if(top!==(p.ty==='text')||p.ty==='fire'||p.ty==='flash')continue;
+  if(top!==(p.ty==='text'||p.ty==='hsmoke')||p.ty==='fire'||p.ty==='flash')continue;
   if(p.ty==='smoke'){ctx.fillStyle=`rgba(60,58,62,${(p.a0||.45)*(1-k)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.fill();}
   else if(p.ty==='water'){ctx.fillStyle=`rgba(190,230,255,${.75*(1-k)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(1+k),0,TAU);ctx.fill();}
   else if(p.ty==='blood'){ctx.fillStyle=`rgba(130,8,14,${1-k*.5})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.fill();}
+  else if(p.ty==='hsmoke'){ctx.fillStyle=`rgba(90,88,92,${.4*(1-k)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.fill();}
   else if(p.ty==='ring2'){ctx.strokeStyle=`rgba(210,230,255,${.5*(1-k)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.stroke();}
   else if(p.ty==='ring'){ctx.strokeStyle=`rgba(255,200,120,${1-k})`;ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.stroke();}
   else if(p.ty==='spark'){ctx.strokeStyle=`rgba(255,220,120,${1-k})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);ctx.stroke();}
@@ -25,7 +26,7 @@ function drawParts(top){for(const p of parts){if(!inView(p.x,p.y,60))continue;co
 function drawBullets(){ctx.lineCap='round';for(const b of buls){ctx.strokeStyle='rgba(255,236,160,.95)';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(b.px,b.py);ctx.lineTo(b.x,b.y);ctx.stroke();}ctx.lineCap='butt';}
 function ringAt(x,y,r,col,a){ctx.strokeStyle=rgba(col,a);ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.fillStyle=rgba(col,a*.18);ctx.fill();}
 function drawGroundMarks(){const pul=.5+.5*Math.sin(gt*4);
-  for(const k in SITES){const s=SITES[k];if(s.d>S.unlock||!inView(s.x,s.y,80))continue;
+  for(const k in SITES){const s=SITES[k];if(!inView(s.x,s.y,80))continue;
     if(s.k==='paint'||s.k==='gun'){const col=s.k==='paint'?'#ff9a2e':'#ff4a4a';ctx.setLineDash([10,8]);ringAt(s.x,s.y,40,col,.6);ctx.setLineDash([]);
       ctx.fillStyle=rgba(col,.9);ctx.font="800 15px 'Barlow Condensed',sans-serif";ctx.textAlign='center';ctx.fillText(s.k==='paint'?'CARROZZERIA':'ARMERIA',s.x,s.y+5);}}
   for(const t of TG){if(!inView(t.x,t.y,140))continue;
@@ -59,19 +60,20 @@ function drawEdgeArrow(){let best=null,bd=1e18;const f=focus();
   ctx.font="400 18px 'Bebas Neue',sans-serif";ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';const txt=Math.round(Math.sqrt(bd)/8)+' m';const tx=x-Math.cos(a)*30,ty=y-Math.sin(a)*30+6;ctx.strokeText(txt,tx,ty);ctx.fillStyle='#fff';ctx.fillText(txt,tx,ty);}
 let lastRdt=.016;
 function render(){frameNo++;ckBudget=frameNo<4?60:3;setView();
-  drawGround();drawSkids();drawRamps();drawGroundMarks();drawGroundProps();drawPickups();
-  drawBlood();for(const p of peds)if(isDown(p)&&inView(p.x,p.y,30))drawPed(p);
+  drawGround();drawRunway();drawSkids();drawRamps();drawGroundMarks();drawGroundProps();drawDoors();if(curI)drawInterior(curI);drawPickups();
+  drawBlood();for(const p of peds)if(isDown(p)&&pedVis(p)&&inView(p.x,p.y,30))drawPed(p);
   if(P.ped&&!P.ped.inCar&&MODE!=='title'&&P.ped.st==='down')drawPed(P.ped);
   drawSolids();
   for(const c of cars)if(!(c.z>0)&&inView(c.x,c.y,60))drawCar(c);
-  for(const p of peds)if(!isDown(p)&&inView(p.x,p.y,30))drawPed(p);
+  for(const p of peds)if(!isDown(p)&&pedVis(p)&&inView(p.x,p.y,30))drawPed(p);
   if(P.ped&&!P.ped.inCar&&MODE!=='title'&&P.ped.st!=='down')drawPed(P.ped);
   for(const c of cars)if(c.z>0&&inView(c.x,c.y,90))drawCar(c);
   drawBullets();drawGren();drawParts(false);drawTrees();drawTallProps();
   lightPass();glowPass();
-  for(const b of visibleBlds())drawBld(b);
-  drawBarriers();drawHeli();drawFloatMarks();drawParts(true);
-  rainPass(lastRdt);screenFx();
+  for(const b of visibleBlds())if(!curI||b.int!==curI.id)drawBld(b);
+  if(curI)dimOutside(curI);
+  drawBarriers();drawHeli();drawFloatMarks();drawParts(true);drawBubbles();
+  if(!curI)rainPass(lastRdt);screenFx();
   ctx.setTransform(DPR,0,0,DPR,0,0);if(MODE==='play')drawEdgeArrow();
   if(MODE!=='title'||attract)radarDraw();}
 /* ---------------- AGGIORNAMENTO DEL MONDO ---------------- */
@@ -84,14 +86,14 @@ function update(dt){gt+=dt;
   if(MODE==='dead'&&P.car){P.car.thr=0;P.car.hb=true;P.car.steer=0;}
   if(MODE==='play'&&!P.dead){if(P.car){if(FREEZE){P.car.thr=0;P.car.hb=true;P.car.steer=0;IN.bPress=false;}else playerDrive(P.car,dt);}else playerFoot(dt);}
   if(MODE==='title'&&(!attract||attract.gone||attract.dead||!attract.ai)){attract=null;for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&!c.dead){attract=c;break;}}
-  for(const c of cars){if(c===P.car||c.dead||!c.ai)continue;const m=c.ai.mode;if(m==='traffic')aiTraffic(c,dt);else if(m==='chase')aiChase(c,dt);else if(m==='race')aiRace(c,dt);else if(m==='ems')aiEms(c,dt);else if(m==='block')aiBlock(c,dt);else if(m==='goto')aiGoto(c,dt);}
+  for(const c of cars){if(c===P.car||c.dead||!c.ai)continue;const m=c.ai.mode;if(m==='traffic')aiTraffic(c,dt);else if(m==='chase')aiChase(c,dt);else if(m==='race')aiRace(c,dt);else if(m==='ems')aiEms(c,dt);else if(m==='block')aiBlock(c,dt);else if(m==='goto')aiGoto(c,dt);else if(m==='park')aiPark(c,dt);else if(m==='leave')aiLeave(c,dt);}
   const n=dt>.025?3:2,h=dt/n;for(let s=0;s<n;s++){for(const c of cars)carStep(c,h);carPairs();}
   carPeds();for(const c of cars){carFx(c,dt);skidCar(c);rampCheck(c);carProps(c);}
   for(let i=peds.length-1;i>=0;i--){const p=peds[i];if(p)pedUpd(p,dt);}
-  bulUpd(dt);partsUpd(dt);grenUpd(dt);bloodUpd(dt);envUpd(dt);propsUpd(dt);emsUpd(dt);heliUpd(dt);
+  lifeWorld(dt);bulUpd(dt);partsUpd(dt);grenUpd(dt);bloodUpd(dt);envUpd(dt);propsUpd(dt);emsUpd(dt);heliUpd(dt);
   mgrT-=dt;if(mgrT<=0){mgrT=.25;spawnTraffic();spawnPeds();slotsUpd();despawn();if(MODE==='play')spawnPolice();}
-  if(MODE==='play'){fieldT-=dt;if(WL.lvl>0&&fieldT<=0){fieldT=.4;const f=focus();bfs(FD,Math.floor(f.x/T),Math.floor(f.y/T),46);}
-    wantedUpd(dt);bustCheck(dt);missionUpd(dt);taxiUpd(dt);jobsUpd(dt);roadblockUpd(dt);sitesUpd();pickupsUpd();hudEnv();
+  if(MODE==='play'){fieldT-=dt;if(WL.lvl>0&&fieldT<=0){fieldT=.4;bfs(FD,Math.floor(WL.lx/T),Math.floor(WL.ly/T),46);}
+    wantedUpd(dt);interiorUpd(dt);bustCheck(dt);missionUpd(dt);taxiUpd(dt);jobsUpd(dt);roadblockUpd(dt);sitesUpd();pickupsUpd();hudEnv();
     S.st.time+=dt;if(P.car)S.st.km+=cspd(P.car)*dt/8000;
     saveT-=dt;if(saveT<=0){saveT=15;save();}}
   if(P.car){P.ped.x=P.car.x;P.ped.y=P.car.y;}
@@ -115,7 +117,7 @@ document.addEventListener('visibilitychange',()=>{try{if(AC){if(document.hidden)
 addEventListener('pagehide',save);
 function startPlay(){initAudio();$('title').hidden=true;$('hud').hidden=false;MODE='play';attract=null;
   for(let i=cars.length-1;i>=0;i--)removeCar(cars[i]);peds.length=0;
-  const p=P.ped;let pos=S.pos,ok=false;if(pos){const tx=Math.floor(pos[0]/T),ty=Math.floor(pos[1]/T);ok=inMap(tx,ty)&&!solidCar(tx,ty)&&map[ti(tx,ty)]!==TR&&distAt(pos[0],pos[1])<=S.unlock;}
+  const p=P.ped;p.inB=null;let pos=S.pos,ok=false;if(pos){const tx=Math.floor(pos[0]/T),ty=Math.floor(pos[1]/T);ok=inMap(tx,ty)&&!solidCar(tx,ty)&&map[ti(tx,ty)]!==TR&&map[ti(tx,ty)]!==BL&&map[ti(tx,ty)]!==WA;}
   if(ok){p.x=pos[0];p.y=pos[1];}else{const s=SITES.volpe;p.x=s.x+T*1.2;p.y=s.y+T*2.2;}
   P.hp=S.hp||100;P.armor=S.armor||0;P.ammo={pistola:S.ammo.pistola|0,mitra:S.ammo.mitra|0,fucile:S.ammo.fucile|0,granate:S.ammo.granate|0};ENV.tod=S.tod!=null?S.tod:18.2;P.weap=S.weap&&(S.weap==='pugni'||P.ammo[S.weap]>0)?S.weap:'pugni';
   cam.x=p.x;cam.y=p.y;ZOOM=Z0;rad.st=S.set.radio|0;S.started=1;
@@ -139,5 +141,5 @@ function boot(){S=loadSave();ENV.tod=S.tod!=null?S.tod:18.2;genWorld();P.ped=new
     ema=ema*.95+ft*.05;if(ema>26&&QDPR>1){slow+=ft;if(slow>4000){QDPR=Math.max(1,QDPR-.5);resize();slow=0;}}else slow=0;
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
-  window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,MIS,startMission:(d,i)=>startMission(d,i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS};}
+  window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,MIS,startMission:(d,i)=>startMission(d,i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden};}
 

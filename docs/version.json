@@ -1,11 +1,10 @@
 {
- "v": "2.0",
+ "v": "3.0",
  "notes": [
-  "Chi viene investito o colpito resta a terra sanguinante: arriva l’ambulanza a rianimarlo, oppure il carro funebre; i pompieri spengono le auto in fiamme",
-  "Giorno e notte con fari, lampioni, finestre accese e insegne al neon; pioggia e temporali",
-  "Luoghi nuovi: Duomo, mercato, cantiere con la gru, stadio, vigneti, spiaggia, navi e gru al porto, rottamaio con la pressa, distributori che esplodono",
-  "Mezzi nuovi: autobus, moto, limousine, fuoristrada, furgone dei gelati, ambulanza, carro funebre, autopompa, blindato della polizia",
-  "9 missioni nuove (pedinamenti, furgone bomba, inseguimenti, buste da raccogliere, pressa, salti, soccorsi) e lavori extra in ambulanza e da vigilante",
-  "Semafori, lampioni e idranti da abbattere, rampe per i salti, fucile e granate, posti di blocco ed elicottero della polizia"
+  "La polizia si può seminare: ti vede solo con la visuale libera, ti cerca dove ti ha visto l’ultima volta e le stelle lampeggiano; resta nascosto qualche secondo e le perdi. Testimoni che chiamano il 112",
+  "Mappa grande il doppio: oltre il canale ci sono la Zona Industriale, Borgo Nuovo, l’Aeroporto e la Marina, con tutti i ponti aperti da subito",
+  "Si entra a piedi in tutti gli edifici: bar, ristoranti, supermercati, negozi, ospedali, commissariati, hotel, banca, cinema, Duomo, uffici, case, fabbriche. Si compra, ci si cura, si dorme, si rapina",
+  "Le persone vivono la città: vanno al bar, al ristorante e a fare la spesa (ed escono con le buste), aspettano l’autobus e ci salgono, parcheggiano e ripartono, si siedono sulle panchine, chiacchierano, telefonano e si fermano a guardare gli incidenti",
+  "Gli autobus si fermano alle fermate: la gente scende e sale"
  ]
 }

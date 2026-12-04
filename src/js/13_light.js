@@ -30,6 +30,8 @@ function lightPass(){if(NA<=.01)return;const k=.5,w=Math.ceil(W*k),h=Math.ceil(H
     for(const o of OVL){if(o.t==='flood')L(o.x+(o.x<(o.cx||o.x)?1:1)*0,o.y,420,.8);else if(o.t==='canopy')L(o.cx,o.cy,190,.9);else if(o.t==='ship')L(o.x,o.y,120,.5);}
     for(const b of blds)if(b.st==='special'&&inView(b.cx,b.cy,300))L(b.cx,b.y1+20,160,.6);
     if(P.ped&&!P.car)L(P.ped.x,P.ped.y,70,.5);
+    if(curI)for(const i of curI.tiles)L((i%MW+.5)*T,((i/MW|0)+.5)*T,72,1);
+    for(const o of DOORS)if(inView(o.ox,o.oy,80))L(o.ox,o.oy,46,.45);
     for(const c of cars){if(c.dead||!c.drv||!inView(c.x,c.y,320))continue;const ca=Math.cos(c.a),sa=Math.sin(c.a),fx=c.x+ca*c.t.l/2,fy=c.y+sa*c.t.l/2,len=(c.t.bike?240:300)*z;
       lg.globalAlpha=.9;lg.save();lg.translate(sx(fx),sy(fy));lg.rotate(c.a);lg.drawImage(CONE,0,-len*.32,len,len*.64);lg.restore();L(c.x,c.y,c.t.l*.9,.35);}}
   for(const p of parts){if(p.ty==='fire')L(p.x,p.y,p.s*5,.5);else if(p.ty==='flash')L(p.x,p.y,p.s*2.5,.9);}

@@ -61,7 +61,7 @@ function knockPlayer(vx,vy){const p=P.ped;if(P.car)return;p.st='down';p.t=1.1;p.
 function hurtPlayer(d){if(P.dead||MODE!=='play')return;if(P.armor>0){const a=Math.min(P.armor,d*.7);P.armor-=a;d-=a;}P.hp-=d;
   const fx=$('fx');fx.classList.add('hit');setTimeout(()=>fx.classList.remove('hit'),90);vib(30);
   if(P.hp<=0){P.hp=0;wasted('Sei finito a terra');}}
-function nearestSite(kind){const f=focus();let best=null,bd=1e18;for(const k in SITES){const s=SITES[k];if(s.k!==kind||s.d>S.unlock)continue;const d=D2(s.x,s.y,f.x,f.y);if(d<bd){bd=d;best=s;}}return best;}
+function nearestSite(kind){const f=focus();let best=null,bd=1e18;for(const k in SITES){const s=SITES[k];if(s.k!==kind)continue;const d=D2(s.x,s.y,f.x,f.y);if(d<bd){bd=d;best=s;}}return best;}
 function wasted(why){if(P.dead)return;P.dead=1;MODE='dead';const fee=Math.min(S.money,800);
   big('OSPEDALE','#ff4a4a',`${why}. Spese mediche: $ ${fmt(fee)}`);sfxDown();missionFail('Sei finito in ospedale',true);
   setTimeout(()=>respawn(nearestSite('hospital'),fee,'osp'),3200);}
@@ -69,7 +69,7 @@ function busted(){if(P.dead)return;P.dead=1;MODE='dead';const fee=Math.min(S.mon
   big('ARRESTATO','#4aa8ff',`Multa e avvocato: $ ${fmt(fee)}. Le armi restano alla polizia.`);sfxDown();missionFail('Ti hanno arrestato',true);
   setTimeout(()=>respawn(nearestSite('police'),fee,'arr'),3200);}
 function respawn(site,fee,kind){addMoney(-fee,true);S.st[kind]++;
-  if(P.car){P.car.drv=null;P.car=null;}clearWanted();
+  if(P.car){P.car.drv=null;P.car=null;}P.ped.inB=null;clearWanted();
   for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.type==='police'&&c.ai&&c.ai.mode!=='traffic')removeCar(c);}
   for(let i=peds.length-1;i>=0;i--)if(peds[i].kind==='cop')removePed(peds[i]);
   for(const k in P.ammo)P.ammo[k]=0;P.weap='pugni';P.hp=100;P.armor=0;P.pkg=false;

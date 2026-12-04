@@ -30,6 +30,8 @@ button{font:inherit;color:inherit}
 #radar{width:122px;height:122px;border-radius:50%;display:block;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 0 0 4.5px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.5)}
 #pause{pointer-events:auto;position:absolute;left:-46px;top:0;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #stars{display:flex;gap:2px;height:22px}
+#srch{font-weight:800;font-size:15px;color:#ffd23f;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:2px 9px;animation:blink 1s steps(2) infinite}
+#srch[hidden]{display:none}
 #clock{display:flex;align-items:center;gap:5px;font-size:20px;color:#ffe9c8;text-shadow:0 2px 0 #000;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1px 9px 0 7px}
 #clock svg{color:#ffd23f}
 #speed{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);font-size:24px;color:#fff;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.8);pointer-events:none}

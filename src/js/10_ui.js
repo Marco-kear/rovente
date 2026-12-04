@@ -14,7 +14,8 @@ function hudBars(){const h=Math.round(P.hp),a=Math.round(P.armor);if(hudCache.h!
   if(hudCache.a!==a){hudCache.a=a;$('arb').hidden=a<=0;$('arb').firstChild.style.transform=`scaleX(${a/100})`;}}
 function hudWeapon(){const w=P.weap;$('wpnI').innerHTML=w==='pugni'?IC.fist:IC[w];$('wpnN').textContent=w==='pugni'?'Pugni':`${WEAP[w].n} · ${P.ammo[w]}`;updButtons();}
 function hudStars(flash){const el=$('stars');let h='';for(let i=0;i<5;i++){const on=i<WL.lvl;h+=`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${on?'#ffd23f':'rgba(255,255,255,.14)'}" stroke="${on?'#7a4b00':'rgba(0,0,0,.4)'}" stroke-width="1.2"/></svg>`;}
-  el.innerHTML=h;el.classList.toggle('flash',!!flash&&WL.lvl>0);}
+  el.innerHTML=h;el.classList.toggle('flash',!!flash&&WL.lvl>0);if(typeof hudSearch==='function')hudSearch();}
+function hudSearch(){const el=$('srch');const on=WL.lvl>0&&WL.unseen>1;el.hidden=!on;}
 function hudRadio(){const b=$('radio');b.hidden=!(P.car&&S.set.mus&&MODE==='play');$('radioN').textContent=rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta';}
 const SUN='<path fill="currentColor" d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-1-5h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/>',MOON='<path fill="currentColor" d="M14.5 2.5A9.5 9.5 0 1 0 21.5 17 8 8 0 0 1 14.5 2.5z"/>',RAINI='<path fill="currentColor" d="M7 15a5 5 0 1 1 1.6-9.7A6 6 0 0 1 20 9.5 3.5 3.5 0 0 1 18 15zm1 2h2l-1.5 4h-2zm5 0h2l-1.5 4h-2z"/>';
 let envLast='';function hudEnv(){const ck=clockStr(),ic=ENV.rain>.3?'r':ENV.dark>.5?'m':'s',k=ck+ic;if(k!==envLast){envLast=k;$('clockT').textContent=ck;$('clockI').innerHTML=ic==='r'?RAINI:ic==='m'?MOON:SUN;}
@@ -39,7 +40,7 @@ function radarDraw(){const sz=122,px=Math.round(sz*DPR);if(rc.width!==px){rc.wid
   BR.forEach((b,k)=>{if(bridgeLocked(k)){rx.fillStyle='#ff4a4a';rx.fillRect(sz/2+(b.bx-tx)*K,sz/2+(b.y-ty)*K,K,K*2);}});
   const dot=(x,y,col,r,edge)=>{let dx=(x/T-tx)*K,dy=(y/T-ty)*K;const d=Math.hypot(dx,dy),lim=sz/2-6;if(d>lim){if(!edge)return;dx*=lim/d;dy*=lim/d;}
     rx.fillStyle=col;rx.beginPath();rx.arc(sz/2+dx,sz/2+dy,r,0,TAU);rx.fill();rx.strokeStyle='rgba(0,0,0,.6)';rx.lineWidth=1;rx.stroke();};
-  if(MODE==='play'){for(const k in SITES){const s=SITES[k];if(s.d>S.unlock)continue;if(s.k==='paint')dot(s.x,s.y,'#ff9a2e',3);else if(s.k==='gun')dot(s.x,s.y,'#ff4a4a',3);}
+  if(MODE==='play'){for(const k in SITES){const s=SITES[k];if(s.k==='paint')dot(s.x,s.y,'#ff9a2e',3);else if(s.k==='gun')dot(s.x,s.y,'#ff4a4a',3);}
     for(const c of cars){if(c.type==='police'&&c.ai&&c.ai.mode==='chase'&&!c.dead)dot(c.x,c.y,(gt*4|0)%2?'#ff3b3b':'#3b8bff',3);}
     for(const t of TG){if(t.kind==='cp2')continue;dot(t.x,t.y,t.col,t.kind==='contact'?5:4.5,true);}}
   rx.restore();
@@ -80,14 +81,14 @@ function mapModal(){openModal(`<div class="mapw"><canvas id="mapc"></canvas><div
   const land=innerWidth>innerHeight,cw=$('mdc').clientWidth-36,aw=land?cw-190:cw,ah=land?innerHeight-70:innerHeight-300;
   const K=Math.max(1.5,Math.min(aw/MW,ah/MH)),w=Math.round(MW*K),h=Math.round(MH*K);const c=$('mapc');c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
   g.imageSmoothingEnabled=false;g.drawImage(mini,0,0,MW*K,MH*K);
-  DIST.forEach((D,d)=>{if(d>S.unlock){g.fillStyle='rgba(10,6,12,.55)';g.fillRect(D.x0*K,0,(D.x1-D.x0)*K,MH*K);}
-    g.font=`400 ${Math.max(16,K*4.2)}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';const ly=Math.max(20,K*3.6);g.strokeText(D.n.toUpperCase()+(d>S.unlock?' (chiuso)':''),(D.x0+D.x1)/2*K,ly);g.fillStyle=D.col;g.fillText(D.n.toUpperCase()+(d>S.unlock?' (chiuso)':''),(D.x0+D.x1)/2*K,ly);});
+  DIST.forEach((D,d)=>{
+    const nm=D.n.toUpperCase();g.font=`400 ${Math.max(9,Math.min(K*4.2,(D.x1-D.x0)*K/(nm.length*.48)))}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';const ly=Math.max(20,K*3.6);const ly2=D.y0>100?(D.y0+3)*K+6:ly;g.strokeText(D.n.toUpperCase(),(D.x0+D.x1)/2*K,ly2);g.fillStyle=D.col;g.fillText(D.n.toUpperCase(),(D.x0+D.x1)/2*K,ly2);});
   const dot=(x,y,col,r)=>{g.fillStyle=col;g.beginPath();g.arc(x/T*K,y/T*K,r,0,TAU);g.fill();g.strokeStyle='#000';g.lineWidth=1.2;g.stroke();};
-  for(const k in SITES){const s=SITES[k];if(s.d>S.unlock)continue;const col={paint:'#ff9a2e',gun:'#ff4a4a',hospital:'#e8edf2',police:'#3b6fd6'}[s.k];if(col)dot(s.x,s.y,col,Math.max(3.5,K*.9));}
+  for(const k in SITES){const s=SITES[k];const col={paint:'#ff9a2e',gun:'#ff4a4a',hospital:'#e8edf2',police:'#3b6fd6'}[s.k];if(col)dot(s.x,s.y,col,Math.max(3.5,K*.9));}
   for(const t of TG){if(t.kind==='cp2')continue;dot(t.x,t.y,t.col,Math.max(5,K*1.2));if(t.kind==='contact'){g.fillStyle='#1a0d06';g.font=`400 ${Math.max(9,K*1.6)}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t.lab,t.x/T*K,t.y/T*K+1);g.textBaseline='alphabetic';}}
   const f=focus();g.save();g.translate(f.x/T*K,f.y/T*K);g.rotate(P.car?P.car.a:P.ped.a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(9,0);g.lineTo(-6,-6);g.lineTo(-2,0);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore();}
 function statsModal(){const st=S.st,nc=pickups.filter(p=>p.kind==='case').length,tot=MIS.reduce((a,m)=>a+m.length,0);
-  const ml=MIS.map((list,d)=>{const c=CONTACTS[CBYD[d]];return`<div style="font-weight:800;color:${c.col};margin-top:6px">${esc(c.n)} · ${esc(DIST[d].n)}</div>`+list.map((m,i)=>{const cls=d>S.unlock?'lock':i<S.mi[d]?'ok':i===S.mi[d]?'cur':'';return`<div class="${cls}"><i></i>${esc(m.t)}${d>S.unlock?' (quartiere chiuso)':''}</div>`;}).join('');}).join('');
+  const ml=MIS.map((list,d)=>{const c=CONTACTS[CBYD[d]];return`<div style="font-weight:800;color:${c.col};margin-top:6px">${esc(c.n)} · ${esc(DIST[d].n)}</div>`+list.map((m,i)=>{const cls=d>S.unlock?'lock':i<S.mi[d]?'ok':i===S.mi[d]?'cur':'';return`<div class="${cls}"><i></i>${esc(m.t)}${d>S.unlock?' (prima finisci i lavori precedenti)':''}</div>`;}).join('');}).join('');
   const hh=Math.floor(st.time/3600),mm=Math.floor(st.time%3600/60);
   openModal(`<h2>Lavori</h2><div class="mlist">${ml}</div><h2>Statistiche</h2><div class="stats">
   <span>Lavori fatti</span><b>${S.mi[0]+S.mi[1]+S.mi[2]} su ${tot}</b><span>Valigette trovate</span><b>${S.got.length} su ${nc}</b>
@@ -118,9 +119,10 @@ function helpModal(back){const touch=!document.body.classList.contains('desk');
   <kbd>ENTRA / ESCI</kbd><span>sali sull'auto più vicina, anche se c'è qualcuno al volante</span><kbd>SPARA / PUGNO</kbd><span>a piedi; mira da sola sul bersaglio più vicino</span>
   <kbd>FRENO</kbd><span>in auto: freno a mano per le derapate</span><kbd>Arma e radio</kbd><span>toccale in alto a sinistra per cambiarle</span></div>`:''}
   <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
-  <p class="sub">Cerchi colorati con l'iniziale: chi ti dà lavoro. Carrozzeria: ripara l'auto e ti toglie la polizia di dosso. Più stelle hai, più pattuglie ti inseguono: allontanati e non farti vedere per farle scendere.</p>
+  <p class="sub"><b>Polizia.</b> Gli agenti ti vedono solo se hanno la visuale libera. Quando ti perdono di vista le stelle lampeggiano e vanno a cercarti dove ti hanno visto l'ultima volta: gira dietro agli edifici o entra in un locale e resta nascosto qualche secondo, e le stelle spariscono. Un reato senza testimoni resta impunito; se un passante ti vede, chiama la polizia (e se lo fermi prima, niente stelle). La carrozzeria ripara l'auto e ti toglie la polizia di dosso.</p>
+  <p class="sub"><b>Edifici.</b> A piedi puoi entrare da ogni porta: bar e ristoranti (salute), supermercati e negozi, ospedale (cure), hotel (dormi fino al mattino e la polizia ti perde), armeria, banca, uffici, case. Fermati sul cerchio verde davanti al bancone per comprare; con un'arma in mano puoi tentare una rapina.</p>
   <button class="btn wide" id="hX" type="button">Ho capito</button>`);$('hX').onclick=()=>{closeModal();if(back)back();};}
-function introModal(){openModal(`<div class="who"><div class="av" style="background:#ff9a2e">V</div><div><b>Benvenuto a Città Rovente</b><span>porto, centro e colline: tre quartieri, un solo obiettivo</span></div></div>
+function introModal(){openModal(`<div class="who"><div class="av" style="background:#ff9a2e">V</div><div><b>Benvenuto a Città Rovente</b><span>sei quartieri e un canale: porto, centro, colline e, a sud, zona industriale, Borgo Nuovo, aeroporto e marina</span></div></div>
   <p class="quote">Sei arrivato con il traghetto della sera, senza un soldo. Qui chi ha un'auto veloce e pochi scrupoli fa strada.</p>
   <p>Raggiungi il cerchio arancione con la <b>V</b>, davanti al Bar del Molo: la Volpe ha un lavoro per te. Segui la freccia sul bordo dello schermo e il radar.</p>
   <button class="btn wide" id="iGo" type="button">Si parte</button>`,{onClose:()=>{}});$('iGo').onclick=()=>{closeModal();S.intro=1;save();};}
@@ -154,13 +156,12 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='2.0',GAME_NEWS=[
-  'Chi viene investito o colpito resta a terra sanguinante: arriva l’ambulanza a rianimarlo, oppure il carro funebre; i pompieri spengono le auto in fiamme',
-  'Giorno e notte con fari, lampioni, finestre accese e insegne al neon; pioggia e temporali',
-  'Luoghi nuovi: Duomo, mercato, cantiere con la gru, stadio, vigneti, spiaggia, navi e gru al porto, rottamaio con la pressa, distributori che esplodono',
-  'Mezzi nuovi: autobus, moto, limousine, fuoristrada, furgone dei gelati, ambulanza, carro funebre, autopompa, blindato della polizia',
-  '9 missioni nuove (pedinamenti, furgone bomba, inseguimenti, buste da raccogliere, pressa, salti, soccorsi) e lavori extra in ambulanza e da vigilante',
-  'Semafori, lampioni e idranti da abbattere, rampe per i salti, fucile e granate, posti di blocco ed elicottero della polizia'];
+const GAME_VER='3.0',GAME_NEWS=[
+  'La polizia si può seminare: ti vede solo con la visuale libera, ti cerca dove ti ha visto l’ultima volta e le stelle lampeggiano; resta nascosto qualche secondo e le perdi. Testimoni che chiamano il 112',
+  'Mappa grande il doppio: oltre il canale ci sono la Zona Industriale, Borgo Nuovo, l’Aeroporto e la Marina, con tutti i ponti aperti da subito',
+  'Si entra a piedi in tutti gli edifici: bar, ristoranti, supermercati, negozi, ospedali, commissariati, hotel, banca, cinema, Duomo, uffici, case, fabbriche. Si compra, ci si cura, si dorme, si rapina',
+  'Le persone vivono la città: vanno al bar, al ristorante e a fare la spesa (ed escono con le buste), aspettano l’autobus e ci salgono, parcheggiano e ripartono, si siedono sulle panchine, chiacchierano, telefonano e si fermano a guardare gli incidenti',
+  'Gli autobus si fermano alle fermate: la gente scende e sale'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;
