@@ -149,4 +149,4 @@ function radarExtra(dot){if(gt<VT.newsT){const f=focus();const c=pickups.filter(
 addEventListener('keydown',e=>{if((e.code==='KeyX'||e.code==='KeyG')&&!modalOpen&&MODE==='play'){doAct();e.preventDefault();}if(e.code==='KeyI'&&!modalOpen&&MODE==='play'){bagModal();}});
 function vitaStart(){if(!S.need)S.need={f:100,s:100,e:100};if(!S.inv)S.inv=[];if(!S.bag)S.bag=4;if(!S.store)S.store={};
   if(!Array.isArray(S.homes)){S.homes=[];const st=INTS.find(I=>I.starter);if(st)S.homes.push(st.id);}
-  $('bX').onclick=()=>doAct();$('bag').onclick=()=>{if(MODE==='play'&&!modalOpen)bagModal();};hudBag();hudNeeds(true);}
+  if(S.wp&&!GPS)gpsSet(S.wp[0],S.wp[1]);$('bX').onclick=()=>doAct();$('bag').onclick=()=>{if(MODE==='play'&&!modalOpen)bagModal();};hudBag();hudNeeds(true);}

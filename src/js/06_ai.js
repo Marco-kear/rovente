@@ -15,7 +15,7 @@ function planTurn(c,nx,ny){const ai=c.ai,dir=ai.dir,i=ti(nx,ny),vx=VR[tV[i]].x,h
   if(!opts.length){const ut=P2(-1.5,-.5);ai.plan=[P2(-.4,.4),P2(.4,0),P2(-.4,-.5),ut].map(p=>({x:p.x,y:p.y,v:70}));ai.ndir=(dir+2)%4;ai.C={x:Cx,y:Cy};return;}
   let tot=0;for(const o of opts)tot+=o.p;let r0=R()*tot,ch=opts[0];for(const o of opts){r0-=o.p;if(r0<=0){ch=o;break;}}
   if(ai.want!=null){const best=opts.find(o=>o.nd===ai.want);if(best)ch=best;}
-  ai.plan=ch.w.map(p=>({x:p.x,y:p.y,v:ch.v}));ai.ndir=ch.nd;ai.C={x:Cx,y:Cy};ai.inX=false;ai.wait=0;ai.L=LIGHTS.get(ti(vx,hy))||null;}
+  ai.plan=ch.w.map(p=>({x:p.x,y:p.y,v:ch.v}));ai.ndir=ch.nd;if(ch.nd!==dir){c.blinkS=ch.nd===(dir+1)%4?1:-1;c.blinkT=gt+4.5;}ai.C={x:Cx,y:Cy};ai.inX=false;ai.wait=0;ai.L=LIGHTS.get(ti(vx,hy))||null;}
 function steerTo(c,x,y,k){const d=angDiff(Math.atan2(y-c.y,x-c.x),c.a);c.steer=clamp(d*(k||2.4),-1,1);return d;}
 function obstacleAhead(c,look,skipDown){const ca=Math.cos(c.a),sa=Math.sin(c.a),hl=c.t.l/2,hw=c.t.w/2;let best=1e9,obj=null;
   const test=(x,y,hl2,hw2,o)=>{const dx=x-c.x,dy=y-c.y;if(Math.abs(dx)>look+hl+60||Math.abs(dy)>look+hl+60)return;const u=dx*ca+dy*sa,v=-dx*sa+dy*ca;
@@ -32,7 +32,9 @@ function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T)
     if(ai.L&&!ai.inX&&!ai.flee&&ai.C){const dC=Math.hypot(c.x-ai.C.x,c.y-ai.C.y),ls=lightState(ai.L,ai.dir%2===1);if(ls===2||(ls===1&&dC>T*2.3))vmax=Math.min(vmax,Math.max(0,(dC-T*2.1)*1.4));}
     if(D2(c.x,c.y,w.x,w.y)<28*28){ai.plan.shift();if(!ai.plan.length){ai.dir=ai.ndir;ai.C=null;}}
     else if(ai.C&&!ai.inX&&ai.wait<2.5){ // precedenza: aspetta se l'incrocio è occupato
-      for(const o of cars){if(o===c||o.dead)continue;if(Math.abs(o.x-ai.C.x)<T*1.1&&Math.abs(o.y-ai.C.y)<T*1.1&&Math.abs(angDiff(o.a,c.a))>.5&&cspd(o)>8){const dd=Math.hypot(c.x-ai.C.x,c.y-ai.C.y);if(dd<T*2.1){vmax=0;ai.wait+=dt;}break;}}}}
+      const dd=Math.hypot(c.x-ai.C.x,c.y-ai.C.y);
+      for(const o of cars){if(o===c||o.dead)continue;if(Math.abs(o.x-ai.C.x)<T*1.1&&Math.abs(o.y-ai.C.y)<T*1.1&&Math.abs(angDiff(o.a,c.a))>.5&&cspd(o)>8){if(dd<T*2.1){vmax=0;ai.wait+=dt;}break;}
+        if(!ai.L&&o.ai&&o.ai.mode==='traffic'&&o.ai.C&&!o.ai.inX&&o.ai.C.x===ai.C.x&&o.ai.C.y===ai.C.y&&o.ai.dir===(ai.dir+3)%4&&dd<T*2.2){const od=Math.hypot(o.x-ai.C.x,o.y-ai.C.y);if(od<T*2.6&&od<dd+40){vmax=0;ai.wait+=dt;break;}}}}}
   if(!ai.plan.length){const f=DIRS[ai.dir];const lc=laneCoord(ai.dir,tx,ty);
     if(lc==null){ai.lost+=dt;const ld=inMap(tx,ty)?laneDirAt(tx,ty):-1;if(ld>=0)ai.dir=ld;gx=c.x+f[0]*90;gy=c.y+f[1]*90;vmax=Math.min(vmax,90);}
     else{ai.lost=0;if(f[0]){gx=c.x+f[0]*95;gy=lc;}else{gx=lc;gy=c.y+f[1]*95;}}
@@ -40,7 +42,7 @@ function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T)
     const n2x=nx+f[0],n2y=ny+f[1];
     if(!isX(tx,ty)&&!isX(nx,ny)&&isX(n2x,n2y))planTurn(c,n2x,n2y);
     else if(isX(nx,ny)&&!isX(tx,ty))planTurn(c,nx,ny);
-    else if(!isRoad(nx,ny)&&isRoad(tx,ty)&&!isX(tx,ty)&&lc!=null){ai.dir=(ai.dir+2)%4;}}
+    else if(!isRoad(nx,ny)&&isRoad(tx,ty)&&!isX(tx,ty)&&lc!=null){if(gridToRoad(c,tx,ty))return;ai.dir=(ai.dir+2)%4;}}
   const ob=obstacleAhead(c,40+Math.abs(c.vf)*.5);
   if(ob){const os=ob.o.vx!=null?Math.hypot(ob.o.vx,ob.o.vy):0;vmax=Math.min(vmax,Math.max(0,(ob.g-14)*1.6),ob.g<55?os:9e9);
     if(ob.g<45&&(ob.o===P.car||ob.o===P.ped)){ai.blk=(ai.blk||0)+dt;if(ai.blk>1.4&&gt-(ai.hornT||0)>3){ai.hornT=gt;sfxHorn(c.x,c.y);}}}else ai.blk=0;
@@ -48,7 +50,7 @@ function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T)
   steerTo(c,gx,gy,2.6);
   const vf=c.vf;c.hb=false;
   if(vmax<4&&vf<20){c.thr=0;c.hb=true;}else c.thr=clamp((vmax-vf)/45,-1,1);
-  if(c.thr>.3&&Math.abs(vf)<6&&!ob){ai.stuck+=dt;if(ai.stuck>2.2){ai.rev=.9;ai.stuck=0;}}else ai.stuck=Math.max(0,ai.stuck-dt);
+  if(c.thr>.3&&Math.abs(vf)<6&&!ob){ai.stuck+=dt;if(ai.stuck>4){ai.rev=.9;ai.stuck=0;}}else ai.stuck=Math.max(0,ai.stuck-dt);
   if(ai.rev>0){ai.rev-=dt;c.thr=-1;c.steer=-c.steer;}}
 /* ---------------- RICERCATO: livello da 0 a 5 ---------------- */
 const WL={heat:0,lvl:0,unseen:0,lx:0,ly:0,rep:null,seenT:0};
@@ -130,6 +132,7 @@ function spawnRoadSpot(rmin,rmax,ok){const f=focus();for(let k=0;k<30;k++){const
     if(inView(px,py,70))continue;if(ok&&!ok(px,py))continue;let clear=true;for(const c of cars)if(D2(c.x,c.y,px,py)<110*110){clear=false;break;}if(!clear)continue;
     return{x:px,y:py,dir};}return null;}
 function spawnTraffic(){const f=focus(),d=Math.max(0,distAt(f.x,f.y)),D=DIST[d];let n=0;
+  if(RCH&&roadCarsNear(f)<(DIST[d].ext?9:6)&&R()<.8)spawnOnRoad(f,d);
   for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&!c.mis&&D2(c.x,c.y,f.x,f.y)<1500*1500)n++;
   if(n>=Math.round(D.cars*(1-ENV.dark*.3)))return;const s=spawnRoadSpot(700,1250);if(!s)return;
   let type=pick(TRAF[d]);if(R()<.07)type='police';

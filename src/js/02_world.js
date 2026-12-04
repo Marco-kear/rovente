@@ -1,5 +1,5 @@
 /* ---------------- CITTÀ: tre quartieri divisi dal fiume, generati sempre uguali ---------------- */
-const MW=512,MH=640,Y0=4,Y1=108;
+const MW=640,MH=800,Y0=4,Y1=108;
 const G=0,RD=1,SW=2,BL=3,WA=4,PK=5,PZ=6,DK=7,TR=8,PD=9,PO=10,DT=11,SD=12,VN=13,FL=14,RK=15,NV=16;
 const NTILE=MW*MH;
 const map=new Uint8Array(NTILE).fill(WA),tdis=new Uint8Array(NTILE).fill(255);
@@ -72,7 +72,7 @@ const SITEDEF=[
   {key:'marina',d:5,i:0,j:2,k:'marina',n:'la Marina'}];
 const OVL=[],GASP=[],APT=[]; // oggetti alti sopra le auto (gru, navi, pensiline) e pompe di benzina
 function bridgeLocked(k){return false;}
-function solidCar(x,y){if(!inMap(x,y))return true;const i=y*MW+x,t=map[i];if(t===BL||t===WA||t===PO)return true;const b=tBr[i];return b>=0&&x===BR[b].bx&&bridgeLocked(b);}
+function solidCar(x,y){if(!inMap(x,y))return true;const i=y*MW+x,t=map[i];if(t===WA&&tRd[i])return false;if(t===BL||t===WA||t===PO)return true;const b=tBr[i];return b>=0&&x===BR[b].bx&&bridgeLocked(b);}
 const isX=(x,y)=>inMap(x,y)&&tV[ti(x,y)]>=0&&tH[ti(x,y)]>=0;
 const isRoad=(x,y)=>tile(x,y)===RD;
 const pedWalk=t=>t===SW||t===PZ||t===PD||t===DK||t===PK||t===SD||t===DT;
@@ -274,6 +274,6 @@ const MINIC={[FL]:'#b8a24a',[RK]:'#7d7b78',[NV]:'#e4ebf2',[DT]:'#7a6248',[SD]:'#
 function renderMini(){const g=mini.getContext('2d'),im=g.createImageData(MW,MH);
   for(let i=0;i<NTILE;i++){const t=map[i];let c=t===FL?CROPMINI[tv[i]&7]:MINIC[t];if(t===BL){const b=blds[tB[i]];c=b.st==='special'?b.roof:shade(b.roof,-.45);}
     if(t!==BL&&t!==WA&&t!==RD&&th[i]>40){const v=c[0]==='#'?hexRgb(c):c.match(/\d+/g).map(Number),k=Math.min(.35,(th[i]-40)/500);c=`rgb(${v[0]*(1-k)+235*k|0},${v[1]*(1-k)+238*k|0},${v[2]*(1-k)+245*k|0})`;}
-    if(map[i]===RD&&tBr[i]>=0&&tdis[i]===255)c='#6d6c74';
+    if(map[i]===RD&&tBr[i]>=0&&tdis[i]===255)c='#6d6c74';if(tRd[i])c=tRd[i]===2?'#8a8a92':'#6a6970';
     const v=c[0]==='#'?hexRgb(c):c.match(/\d+/g).map(Number);im.data[i*4]=v[0];im.data[i*4+1]=v[1];im.data[i*4+2]=v[2];im.data[i*4+3]=255;}
   g.putImageData(im,0,0);}

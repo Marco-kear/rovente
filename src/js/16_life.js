@@ -14,6 +14,7 @@ function doorsNear(x,y,r,fn){const out=[],cx0=Math.floor((x-r)/CW),cx1=Math.floo
   for(let cy=Math.max(0,cy0);cy<=Math.min(CYN-1,cy1);cy++)for(let cx=Math.max(0,cx0);cx<=Math.min(CXN-1,cx1);cx++)for(const o of DOORIDX[cy*CXN+cx]){if(D2(o.ox,o.oy,x,y)<r*r&&(!fn||fn(INTS[o.I],o)))out.push(o);}return out;}
 /* percorso a piedi: marciapiedi e strisce preferiti, la strada si attraversa solo se serve */
 const PWN=56,PDIST=new Float32Array(PWN*PWN),PPREV=new Int32Array(PWN*PWN),HP=[];
+function pCostT(i){return tRd[i]?4.5:pCost(map[i]);}
 function pCost(t){return t===SW||t===PZ||t===PD||t===SD||t===DK?1:t===PK||t===DT||t===VN?1.4:t===G||t===TR||t===FL?1.8:t===RK||t===NV?2.6:t===RD?4.5:0;}
 function hpush(d,i){HP.push([d,i]);let k=HP.length-1;while(k>0){const q=(k-1)>>1;if(HP[q][0]<=HP[k][0])break;[HP[q],HP[k]]=[HP[k],HP[q]];k=q;}}
 function hpop(){const top=HP[0],last=HP.pop();if(HP.length){HP[0]=last;let k=0;for(;;){const l=k*2+1,r=l+1;let m=k;if(l<HP.length&&HP[l][0]<HP[m][0])m=l;if(r<HP.length&&HP[r][0]<HP[m][0])m=r;if(m===k)break;[HP[m],HP[k]]=[HP[k],HP[m]];k=m;}}return top;}
@@ -22,7 +23,7 @@ function findPath(x0,y0,x1,y1){const sx=Math.floor(x0/T),sy=Math.floor(y0/T),gx=
   const ox=Math.floor((sx+gx)/2)-PWN/2,oy=Math.floor((sy+gy)/2)-PWN/2,L=(x,y)=>(y-oy)*PWN+(x-ox);
   PDIST.fill(1e9);HP.length=0;const s=L(sx,sy),g=L(gx,gy);PDIST[s]=0;PPREV[s]=-1;hpush(0,s);let found=false,n=0;
   while(HP.length&&n<4000){const[d,i]=hpop();n++;if(d>PDIST[i])continue;if(i===g){found=true;break;}const x=i%PWN+ox,y=(i/PWN|0)+oy;
-    for(let k=0;k<4;k++){const nx=x+D4[k][0],ny=y+D4[k][1];if(nx<ox||ny<oy||nx>=ox+PWN||ny>=oy+PWN||!inMap(nx,ny))continue;const c=pCost(map[ti(nx,ny)]);if(!c)continue;
+    for(let k=0;k<4;k++){const nx=x+D4[k][0],ny=y+D4[k][1];if(nx<ox||ny<oy||nx>=ox+PWN||ny>=oy+PWN||!inMap(nx,ny))continue;const c=pCostT(ti(nx,ny));if(!c)continue;
       const j=L(nx,ny),nd=d+c;if(nd<PDIST[j]){PDIST[j]=nd;PPREV[j]=i;hpush(nd,j);}}}
   if(!found)return null;const pts=[];let i=PPREV[g];while(i>=0&&i!==s){pts.push({x:(i%PWN+ox+.5)*T+rnd(-10,10),y:((i/PWN|0)+oy+.5)*T+rnd(-10,10)});i=PPREV[i];}
   pts.reverse();pts.push({x:x1,y:y1});return pts;}

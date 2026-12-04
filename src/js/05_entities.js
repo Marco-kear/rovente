@@ -26,7 +26,7 @@ function carStep(c,dt){const t=c.t,ca=Math.cos(c.a),sa=Math.sin(c.a);
   if(c.crush!=null){c.vx=c.vy=0;return;}
   if(c.z>0){c.vz-=700*dt;c.z+=c.vz*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.spin*dt*.3;carWorld(c);if(c.z<=0)carLand(c);return;}
   let vf=c.vx*ca+c.vy*sa,vr=-c.vx*sa+c.vy*ca;
-  const tt=map[ti(Math.floor(c.x/T),Math.floor(c.y/T))],rough=ROUGH[tt]&&!t.off,wet=(ENV.rain>.3?.8:1)*(tt===NV?.55:1);
+  const tt=map[ti(Math.floor(c.x/T),Math.floor(c.y/T))],rough=ROUGH[tt]&&!t.off&&!tRd[ti(Math.floor(c.x/T),Math.floor(c.y/T))],wet=(ENV.rain>.3?.8:1)*(tt===NV?.55:1);
   if(c.dead||!c.drv){vf*=Math.exp(-(c.dead?3.5:2.4)*dt);vr*=Math.exp(-6*dt);c.steer=0;c.hb=false;}
   else{const thr=c.thr,top=t.top*(c.topK||1)*(rough?.7:1);
     if(thr>0){if(vf<0)vf+=Math.min(-vf,650*thr*dt);else if(vf<top)vf+=t.acc*thr*dt*(1-vf/top*.5);}

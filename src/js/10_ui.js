@@ -36,7 +36,7 @@ const rc=$('radar'),rx=rc.getContext('2d');
 function radarDraw(){const sz=122,px=Math.round(sz*DPR);if(rc.width!==px){rc.width=rc.height=px;}
   rx.setTransform(DPR,0,0,DPR,0,0);rx.clearRect(0,0,sz,sz);rx.save();rx.beginPath();rx.arc(sz/2,sz/2,sz/2,0,TAU);rx.clip();
   rx.fillStyle='#1d4864';rx.fillRect(0,0,sz,sz);const f=MODE==='title'&&attract?attract:focus(),K=2.7,tx=f.x/T,ty=f.y/T;
-  rx.imageSmoothingEnabled=false;rx.drawImage(mini,sz/2-tx*K,sz/2-ty*K,MW*K,MH*K);
+  rx.imageSmoothingEnabled=false;rx.drawImage(mini,sz/2-tx*K,sz/2-ty*K,MW*K,MH*K);radarRoute(rx,sz,K,tx,ty);
   BR.forEach((b,k)=>{if(bridgeLocked(k)){rx.fillStyle='#ff4a4a';rx.fillRect(sz/2+(b.bx-tx)*K,sz/2+(b.y-ty)*K,K,K*2);}});
   const dot=(x,y,col,r,edge)=>{let dx=(x/T-tx)*K,dy=(y/T-ty)*K;const d=Math.hypot(dx,dy),lim=sz/2-6;if(d>lim){if(!edge)return;dx*=lim/d;dy*=lim/d;}
     rx.fillStyle=col;rx.beginPath();rx.arc(sz/2+dx,sz/2+dy,r,0,TAU);rx.fill();rx.strokeStyle='rgba(0,0,0,.6)';rx.lineWidth=1;rx.stroke();};
@@ -79,13 +79,13 @@ function pauseModal(){if(MODE!=='play')return;sfxDoor();
 let MAPV=null;
 function mapModal(){openModal(`<div class="mapw"><div id="mapbox" style="position:relative;overflow:hidden;touch-action:none;border-radius:10px"><canvas id="mapc" style="display:block"></canvas>
   <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button class="btn sec" id="mZi" type="button" style="padding:4px 12px">+</button><button class="btn sec" id="mZo" type="button" style="padding:4px 12px">−</button><button class="btn sec" id="mZc" type="button" style="padding:4px 8px">◎</button></div></div>
-  <div class="mapside"><h2>Città Rovente e dintorni</h2><div class="legend"><span><i style="background:#fff"></i>Tu</span><span><i style="background:#ffd23f"></i>Obiettivo</span><span><i style="background:#ff9a2e"></i>Carrozzeria</span><span><i style="background:#ff4a4a"></i>Armeria</span><span><i style="background:#e8edf2"></i>Ospedale</span><span><i style="background:#3b6fd6"></i>Polizia</span><span><i style="background:#5ee38a"></i>Casa tua</span></div><button class="btn wide" id="mX" type="button">Chiudi</button></div></div>`,{wide:true,onClose:()=>{}});
+  <div class="mapside"><h2>Città Rovente e dintorni</h2><div class="legend"><span><i style="background:#fff"></i>Tu</span><span><i style="background:#ffd23f"></i>Obiettivo</span><span><i style="background:#ff9a2e"></i>Carrozzeria</span><span><i style="background:#ff4a4a"></i>Armeria</span><span><i style="background:#e8edf2"></i>Ospedale</span><span><i style="background:#3b6fd6"></i>Polizia</span><span><i style="background:#5ee38a"></i>Casa tua</span><span><i style="background:#c77dff"></i>Destinazione</span></div><p class="sub" style="font-size:12px">Tocca un punto della mappa per farti guidare.</p><button class="btn sec wide" id="mGc" type="button">Cancella destinazione</button><button class="btn wide" id="mX" type="button">Chiudi</button></div></div>`,{wide:true,onClose:()=>{}});
   $('mX').onclick=()=>{closeModal();pauseModal();};
   const land=innerWidth>innerHeight,cw=$('mdc').clientWidth-36,aw=land?cw-190:cw,ah=land?innerHeight-70:innerHeight-300;
   const w=Math.round(Math.max(200,aw)),h=Math.round(Math.max(200,ah)),c=$('mapc');c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);
   const fit=Math.min(w/MW,h/MH),f=focus();if(!MAPV)MAPV={k:fit,cx:f.x/T,cy:f.y/T};MAPV.k=Math.max(fit,Math.min(MAPV.k,12));
   const draw=()=>{const g=c.getContext('2d'),K=MAPV.k;MAPV.cx=clamp(MAPV.cx,w/2/K,Math.max(w/2/K,MW-w/2/K));MAPV.cy=clamp(MAPV.cy,h/2/K,Math.max(h/2/K,MH-h/2/K));
-    const ox=MW*K<w?(w-MW*K)/2:w/2-MAPV.cx*K,oy=MH*K<h?(h-MH*K)/2:h/2-MAPV.cy*K,X=x=>ox+x/T*K,Y=y=>oy+y/T*K;
+    const ox=MW*K<w?(w-MW*K)/2:w/2-MAPV.cx*K,oy=MH*K<h?(h-MH*K)/2:h/2-MAPV.cy*K;MAPV.ox=ox;MAPV.oy=oy;constX=x=>ox+x/T*K,Y=y=>oy+y/T*K;
     g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#1d4864';g.fillRect(0,0,w,h);g.imageSmoothingEnabled=K<2;g.drawImage(mini,ox,oy,MW*K,MH*K);
     DIST.forEach(D=>{const nm=D.n.toUpperCase(),fs=Math.min(26,(D.x1-D.x0)*K/(nm.length*.55));if(fs<9)return;g.font=`400 ${fs}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';
       const lx=ox+(D.x0+D.x1)/2*K,ly=oy+(D.town?D.y0-1:D.y0+5)*K+fs*.4;g.strokeText(nm,lx,ly);g.fillStyle=D.col;g.fillText(nm,lx,ly);});
@@ -93,9 +93,11 @@ function mapModal(){openModal(`<div class="mapw"><div id="mapbox" style="positio
     for(const k in SITES){const s=SITES[k];const col={paint:'#ff9a2e',gun:'#ff4a4a',hospital:'#e8edf2',police:'#3b6fd6'}[s.k];if(col)dot(s.x,s.y,col,Math.max(3,Math.min(7,K*.9)));}
     if(typeof homeMarks==='function')for(const m of homeMarks())dot(m.x,m.y,'#5ee38a',Math.max(3.5,Math.min(7,K)));
     for(const t of TG){if(t.kind==='cp2')continue;dot(t.x,t.y,t.col,Math.max(5,Math.min(9,K*1.2)));if(t.kind==='contact'&&K>1.2){g.fillStyle='#1a0d06';g.font=`400 ${Math.max(9,Math.min(14,K*1.6))}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t.lab,X(t.x),Y(t.y)+1);g.textBaseline='alphabetic';}}
+    if(GPS){g.strokeStyle='#c77dff';g.lineWidth=3;g.beginPath();GPS.route.forEach((p,k)=>k?g.lineTo(X(p.x),Y(p.y)):g.moveTo(X(p.x),Y(p.y)));g.stroke();dot(GPS.x,GPS.y,'#c77dff',7);}
     const ff=focus();g.save();g.translate(X(ff.x),Y(ff.y));g.rotate(P.car?P.car.a:P.ped.a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(9,0);g.lineTo(-6,-6);g.lineTo(-2,0);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore();};
   draw();const zoom=f2=>{MAPV.k=Math.max(fit,Math.min(12,MAPV.k*f2));draw();};$('mZi').onclick=()=>zoom(1.6);$('mZo').onclick=()=>zoom(1/1.6);$('mZc').onclick=()=>{const q=focus();MAPV.cx=q.x/T;MAPV.cy=q.y/T;MAPV.k=Math.max(MAPV.k,4);draw();};
-  let drag=null;c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(!drag)return;MAPV.cx-=(e.clientX-drag.x)/MAPV.k;MAPV.cy-=(e.clientY-drag.y)/MAPV.k;drag={x:e.clientX,y:e.clientY};draw();};c.onpointerup=()=>{drag=null;};
+  let drag=null;c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,m:0};c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(!drag)return;drag.m+=Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y);MAPV.cx-=(e.clientX-drag.x)/MAPV.k;MAPV.cy-=(e.clientY-drag.y)/MAPV.k;drag.x=e.clientX;drag.y=e.clientY;draw();};
+  c.onpointerup=e=>{if(drag&&drag.m<8){const r=c.getBoundingClientRect(),wx=(e.clientX-r.left-MAPV.ox)/MAPV.k*T,wy=(e.clientY-r.top-MAPV.oy)/MAPV.k*T;if(wx>0&&wy>0&&wx<MW*T&&wy<MH*T){gpsSet(wx,wy);gpsT=0;gpsUpd(1);draw();}}drag=null;};$('mGc').onclick=()=>{gpsClear();draw();};
   c.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.25:.8);};}
 function statsModal(){const st=S.st,nc=pickups.filter(p=>p.kind==='case').length,tot=MIS.reduce((a,m)=>a+m.length,0);
   const ml=MIS.map((list,d)=>{const c=CONTACTS[CBYD[d]];return`<div style="font-weight:800;color:${c.col};margin-top:6px">${esc(c.n)} · ${esc(DIST[d].n)}</div>`+list.map((m,i)=>{const cls=d>S.unlock?'lock':i<S.mi[d]?'ok':i===S.mi[d]?'cur':'';return`<div class="${cls}"><i></i>${esc(m.t)}${d>S.unlock?' (prima finisci i lavori precedenti)':''}</div>`;}).join('');}).join('');
