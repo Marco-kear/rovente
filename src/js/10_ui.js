@@ -1,0 +1,170 @@
+/* ---------------- HUD ---------------- */
+const IC={
+  fire:'<path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v1.06A8 8 0 0 1 19.94 11H21a1 1 0 1 1 0 2h-1.06A8 8 0 0 1 13 19.94V21a1 1 0 1 1-2 0v-1.06A8 8 0 0 1 4.06 13H3a1 1 0 1 1 0-2h1.06A8 8 0 0 1 11 4.06V3a1 1 0 0 1 1-1zm0 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/>',
+  fist:'<path fill="currentColor" d="M7 6a2 2 0 0 1 3.5-1.3A2 2 0 0 1 14 5a2 2 0 0 1 3 1.7V8a2 2 0 0 1 3 1.7V14a7 7 0 0 1-7 7h-1a7 7 0 0 1-6.6-4.7l-1-3A2 2 0 0 1 6 10.6V6zm2 0v5h1V6a.5.5 0 0 0-1 0zm3-1v6h1V5a.5.5 0 0 0-1 0zm3 1.7V11h1V6.7a.5.5 0 0 0-1 0z"/>',
+  pistola:'<path fill="currentColor" d="M3 7h16l2 1v3h-3l-1 1h-4l-1.4 1.4.9 4.6H8.6l-.9-5L5 11H3z"/>',
+  mitra:'<path fill="currentColor" d="M2 8h18l2 1v2h-4v1.5h-2.5L14 14l1 5h-3l-1-4.5-1.5-1H7v3H5v-3.5L2 11z"/>',
+  gas:'<path fill="currentColor" d="M12 4l7 8h-4.5v8h-5v-8H5z"/>',
+  hb:'<path fill="currentColor" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 3.2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6zM11 8v5h2V8zm0 6.5v2h2v-2z"/>'};
+let hudCache={};
+function hudMoney(delta){const el=$('money');el.textContent='$ '+fmt(S.money);if(delta){el.className='num '+(delta>0?'up':'down');clearTimeout(hudMoney.t);hudMoney.t=setTimeout(()=>el.className='num',700);}}
+function hudBars(){const h=Math.round(P.hp),a=Math.round(P.armor);if(hudCache.h!==h){hudCache.h=h;$('hpb').firstChild.style.transform=`scaleX(${h/100})`;}
+  if(hudCache.a!==a){hudCache.a=a;$('arb').hidden=a<=0;$('arb').firstChild.style.transform=`scaleX(${a/100})`;}}
+function hudWeapon(){const w=P.weap;$('wpnI').innerHTML=w==='pugni'?IC.fist:IC[w];$('wpnN').textContent=w==='pugni'?'Pugni':`${WEAP[w].n} · ${P.ammo[w]}`;updButtons();}
+function hudStars(flash){const el=$('stars');let h='';for(let i=0;i<5;i++){const on=i<WL.lvl;h+=`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${on?'#ffd23f':'rgba(255,255,255,.14)'}" stroke="${on?'#7a4b00':'rgba(0,0,0,.4)'}" stroke-width="1.2"/></svg>`;}
+  el.innerHTML=h;el.classList.toggle('flash',!!flash&&WL.lvl>0);}
+function hudRadio(){const b=$('radio');b.hidden=!(P.car&&S.set.mus&&MODE==='play');$('radioN').textContent=rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta';}
+let toastT=0;function toast(msg,ms){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||2000);}
+let bigT=0;function big(t,col,sub){$('bigT').textContent=t;$('bigT').style.color=col||'#ffd23f';$('bigS').textContent=sub||'';$('big').classList.add('on');clearTimeout(bigT);bigT=setTimeout(bigOff,2800);}
+function bigOff(){$('big').classList.remove('on');}
+let objLast='';function setObj(t,hint){if(t===objLast)return;objLast=t;$('obj').hidden=!t;$('objT').textContent=t;$('obj').style.borderLeftColor=hint?'#ff7a1a':'';}
+let tmrLast=null;function showTimer(t){const el=$('tmr');if(t==null){if(tmrLast!==null){el.hidden=true;tmrLast=null;}return;}
+  const s=Math.max(0,Math.ceil(t));if(s===tmrLast)return;tmrLast=s;el.hidden=false;el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');el.classList.toggle('low',s<=10);if(s<=5&&s>0)sfxBeep(0);}
+let cnT=0;function showCarName(n){const el=$('cname');el.textContent=n;el.classList.add('on');clearTimeout(cnT);cnT=setTimeout(()=>el.classList.remove('on'),1800);}
+function updButtons(){const inCar=!!P.car,wheel=S.set.ctrl==='wheel';document.body.classList.toggle('incar',inCar);document.body.classList.toggle('wheel',wheel);
+  $('bBt').textContent=inCar?'ESCI':'ENTRA';
+  let ai,at;if(inCar){if(wheel){ai=IC.gas;at='GAS';}else{ai=IC.hb;at='FRENO';}}else if(P.weap==='pugni'){ai=IC.fist;at='PUGNO';}else{ai=IC.fire;at='SPARA';}
+  $('bAi').innerHTML=ai;$('bAt').textContent=at;$('bC').hidden=!(inCar&&wheel);$('bD').hidden=!(inCar&&wheel);hudRadio();}
+/* radar */
+const rc=$('radar'),rx=rc.getContext('2d');
+function radarDraw(){const sz=122,px=Math.round(sz*DPR);if(rc.width!==px){rc.width=rc.height=px;}
+  rx.setTransform(DPR,0,0,DPR,0,0);rx.clearRect(0,0,sz,sz);rx.save();rx.beginPath();rx.arc(sz/2,sz/2,sz/2,0,TAU);rx.clip();
+  rx.fillStyle='#1d4864';rx.fillRect(0,0,sz,sz);const f=MODE==='title'&&attract?attract:focus(),K=2.7,tx=f.x/T,ty=f.y/T;
+  rx.imageSmoothingEnabled=false;rx.drawImage(mini,sz/2-tx*K,sz/2-ty*K,MW*K,MH*K);
+  BR.forEach((b,k)=>{if(bridgeLocked(k)){rx.fillStyle='#ff4a4a';rx.fillRect(sz/2+(b.bx-tx)*K,sz/2+(b.y-ty)*K,K,K*2);}});
+  const dot=(x,y,col,r,edge)=>{let dx=(x/T-tx)*K,dy=(y/T-ty)*K;const d=Math.hypot(dx,dy),lim=sz/2-6;if(d>lim){if(!edge)return;dx*=lim/d;dy*=lim/d;}
+    rx.fillStyle=col;rx.beginPath();rx.arc(sz/2+dx,sz/2+dy,r,0,TAU);rx.fill();rx.strokeStyle='rgba(0,0,0,.6)';rx.lineWidth=1;rx.stroke();};
+  if(MODE==='play'){for(const k in SITES){const s=SITES[k];if(s.d>S.unlock)continue;if(s.k==='paint')dot(s.x,s.y,'#ff9a2e',3);else if(s.k==='gun')dot(s.x,s.y,'#ff4a4a',3);}
+    for(const c of cars){if(c.type==='police'&&c.ai&&c.ai.mode==='chase'&&!c.dead)dot(c.x,c.y,(gt*4|0)%2?'#ff3b3b':'#3b8bff',3);}
+    for(const t of TG){if(t.kind==='cp2')continue;dot(t.x,t.y,t.col,t.kind==='contact'?5:4.5,true);}}
+  rx.restore();
+  rx.save();rx.translate(sz/2,sz/2);rx.rotate(P.car?P.car.a:(P.ped?P.ped.a:0));rx.fillStyle='#fff';rx.beginPath();rx.moveTo(7,0);rx.lineTo(-5,-5);rx.lineTo(-2,0);rx.lineTo(-5,5);rx.closePath();rx.fill();rx.strokeStyle='#000';rx.lineWidth=1;rx.stroke();rx.restore();
+  rx.strokeStyle='rgba(255,255,255,.35)';rx.lineWidth=1;rx.beginPath();rx.arc(sz/2,sz/2,sz/2-.5,0,TAU);rx.stroke();
+  rx.fillStyle='rgba(255,255,255,.85)';rx.font="400 13px 'Bebas Neue',sans-serif";rx.textAlign='center';rx.fillText('N',sz/2,12);}
+/* ---------------- FINESTRE ---------------- */
+let modalOpen=false,modalOnClose=null;
+function openModal(html,o){$('mdc').innerHTML=html;$('mdc').className='card'+(o&&o.wide?' wide2':'');$('md').hidden=false;modalOpen=true;modalOnClose=o&&o.onClose||null;IN.A=IN.B=IN.C=IN.D=false;IN.jm=0;IN.jx=IN.jy=0;joyReset();
+  const b=$('mdc').querySelector('button');if(b&&!(o&&o.nofocus))setTimeout(()=>{try{b.focus({preventScroll:true});}catch(e){}},50);}
+function closeModal(){$('md').hidden=true;modalOpen=false;const f=modalOnClose;modalOnClose=null;if(f)f();}
+$('md').addEventListener('pointerdown',e=>{if(e.target.id==='md'&&!$('mdc').querySelector('[data-nodismiss]'))closeModal();});
+function briefing(c,i){const m=MIS[c.d][i];
+  openModal(`<div class="who"><div class="av" style="background:${c.col}">${c.ini}</div><div><b>${esc(c.n)}</b><span>${esc(c.role)} · lavoro ${i+1} di ${MIS[c.d].length}</span></div></div>
+  <h2>${esc(m.t)}</h2><p class="quote">«${esc(m.b)}»</p><p>Paga: <span class="rew">$ ${fmt(m.rew)}</span></p>
+  <div class="row"><button class="btn sec" id="mNo" type="button">Più tardi</button><button class="btn" id="mYes" type="button">Accetto</button></div>`);
+  $('mNo').onclick=closeModal;$('mYes').onclick=()=>{closeModal();startMission(c.d,i);};}
+const SHOP=[{k:'pistola',n:'Pistola',d:'24 colpi',p:400,ic:IC.pistola,f(){P.ammo.pistola+=24;if(P.weap==='pugni')P.weap='pistola';}},
+  {k:'mitra',n:'Mitraglietta',d:'90 colpi, spara a raffica',p:1800,ic:IC.mitra,f(){P.ammo.mitra+=90;P.weap='mitra';}},
+  {k:'armor',n:'Giubbotto antiproiettile',d:'assorbe gran parte dei danni',p:600,ic:'<path fill="currentColor" d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/>',f(){P.armor=100;}},
+  {k:'med',n:'Kit medico',d:'salute al massimo',p:250,ic:'<path fill="currentColor" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',f(){P.hp=100;}}];
+function shopModal(){const draw=()=>{openModal(`<h2>Armeria</h2><p class="sub">Paghi in contanti, nessuna domanda. Hai <b style="color:var(--gold)">$ ${fmt(S.money)}</b>.</p>
+  <div class="list">${SHOP.map((s,i)=>`<button class="opt" type="button" data-i="${i}" ${S.money<s.p?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22">${s.ic}</svg></span><span><b>${s.n}</b><span>${s.d}</span></span><span class="pr">$ ${fmt(s.p)}</span></button>`).join('')}</div>
+  <button class="btn sec wide" id="shX" type="button" style="margin-top:8px">Esci</button>`);
+  $('mdc').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const s=SHOP[+b.dataset.i];if(S.money<s.p)return;addMoney(-s.p,true);s.f();sfxCash();hudWeapon();save();draw();});$('shX').onclick=closeModal;};draw();}
+function pauseModal(){if(MODE!=='play')return;sfxDoor();
+  openModal(`<h2>Pausa</h2><div class="list">
+  <button class="btn wide" id="pR" type="button">Riprendi</button>
+  <button class="btn sec wide" id="pM" type="button">Mappa della città</button>
+  <button class="btn sec wide" id="pJ" type="button">Lavori e statistiche</button>
+  <button class="btn sec wide" id="pS" type="button">Impostazioni</button>
+  <button class="btn sec wide" id="pH" type="button">Comandi</button></div><p class="sub" style="margin-top:10px">La partita si salva da sola.</p>`);
+  $('pR').onclick=closeModal;$('pM').onclick=mapModal;$('pJ').onclick=statsModal;$('pS').onclick=settingsModal;$('pH').onclick=()=>helpModal(pauseModal);}
+function mapModal(){openModal(`<div class="mapw"><canvas id="mapc"></canvas><div class="mapside"><h2>Città Rovente</h2><div class="legend"><span><i style="background:#fff"></i>Tu</span><span><i style="background:#ffd23f"></i>Obiettivo</span><span><i style="background:#ff9a2e"></i>Carrozzeria</span><span><i style="background:#ff4a4a"></i>Armeria</span><span><i style="background:#e8edf2"></i>Ospedale</span><span><i style="background:#3b6fd6"></i>Polizia</span></div><button class="btn wide" id="mX" type="button">Chiudi</button></div></div>`,{wide:true,onClose:()=>{}});
+  $('mX').onclick=()=>{closeModal();pauseModal();};
+  const land=innerWidth>innerHeight,cw=$('mdc').clientWidth-36,aw=land?cw-190:cw,ah=land?innerHeight-70:innerHeight-300;
+  const K=Math.max(1.5,Math.min(aw/MW,ah/MH)),w=Math.round(MW*K),h=Math.round(MH*K);const c=$('mapc');c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+  g.imageSmoothingEnabled=false;g.drawImage(mini,0,0,MW*K,MH*K);
+  DIST.forEach((D,d)=>{if(d>S.unlock){g.fillStyle='rgba(10,6,12,.55)';g.fillRect(D.x0*K,0,(D.x1-D.x0)*K,MH*K);}
+    g.font=`400 ${Math.max(16,K*4.2)}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';const ly=Math.max(20,K*3.6);g.strokeText(D.n.toUpperCase()+(d>S.unlock?' (chiuso)':''),(D.x0+D.x1)/2*K,ly);g.fillStyle=D.col;g.fillText(D.n.toUpperCase()+(d>S.unlock?' (chiuso)':''),(D.x0+D.x1)/2*K,ly);});
+  const dot=(x,y,col,r)=>{g.fillStyle=col;g.beginPath();g.arc(x/T*K,y/T*K,r,0,TAU);g.fill();g.strokeStyle='#000';g.lineWidth=1.2;g.stroke();};
+  for(const k in SITES){const s=SITES[k];if(s.d>S.unlock)continue;const col={paint:'#ff9a2e',gun:'#ff4a4a',hospital:'#e8edf2',police:'#3b6fd6'}[s.k];if(col)dot(s.x,s.y,col,Math.max(3.5,K*.9));}
+  for(const t of TG){if(t.kind==='cp2')continue;dot(t.x,t.y,t.col,Math.max(5,K*1.2));if(t.kind==='contact'){g.fillStyle='#1a0d06';g.font=`400 ${Math.max(9,K*1.6)}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t.lab,t.x/T*K,t.y/T*K+1);g.textBaseline='alphabetic';}}
+  const f=focus();g.save();g.translate(f.x/T*K,f.y/T*K);g.rotate(P.car?P.car.a:P.ped.a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(9,0);g.lineTo(-6,-6);g.lineTo(-2,0);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore();}
+function statsModal(){const st=S.st,nc=pickups.filter(p=>p.kind==='case').length,tot=MIS.reduce((a,m)=>a+m.length,0);
+  const ml=MIS.map((list,d)=>{const c=CONTACTS[CBYD[d]];return`<div style="font-weight:800;color:${c.col};margin-top:6px">${esc(c.n)} · ${esc(DIST[d].n)}</div>`+list.map((m,i)=>{const cls=d>S.unlock?'lock':i<S.mi[d]?'ok':i===S.mi[d]?'cur':'';return`<div class="${cls}"><i></i>${esc(m.t)}${d>S.unlock?' (quartiere chiuso)':''}</div>`;}).join('');}).join('');
+  const hh=Math.floor(st.time/3600),mm=Math.floor(st.time%3600/60);
+  openModal(`<h2>Lavori</h2><div class="mlist">${ml}</div><h2>Statistiche</h2><div class="stats">
+  <span>Lavori fatti</span><b>${S.mi[0]+S.mi[1]+S.mi[2]} su ${tot}</b><span>Valigette trovate</span><b>${S.got.length} su ${nc}</b>
+  <span>Auto rubate</span><b>${fmt(st.cars)}</b><span>Pedoni investiti</span><b>${fmt(st.peds)}</b><span>Fughe riuscite</span><b>${fmt(st.fuga)}</b>
+  <span>Arresti</span><b>${fmt(st.arr)}</b><span>Volte in ospedale</span><b>${fmt(st.osp)}</b><span>Corse in taxi</span><b>${fmt(st.taxi)}</b>
+  <span>Esplosioni</span><b>${fmt(st.boom)}</b><span>Chilometri guidati</span><b>${(st.km).toFixed(1).replace('.',',')}</b><span>Tempo di gioco</span><b>${hh} h ${mm} min</b></div>
+  <button class="btn wide" id="sX" type="button">Indietro</button>`);$('sX').onclick=pauseModal;}
+function seg(id,opts,val){return`<div class="seg" id="${id}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(val)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;}
+function settingsModal(back){openModal(`<h2>Impostazioni</h2>
+  <div class="tog"><span>Guida</span>${seg('sCtrl',[['dir','Direzione'],['wheel','Volante']],S.set.ctrl)}</div>
+  <p class="sub" style="margin:6px 0 4px">Direzione: punta il joystick dove vuoi andare. Volante: il joystick sterza, GAS e RETRO a destra.</p>
+  <div class="tog"><span>Radio in auto</span>${seg('sMus',[[1,'Sì'],[0,'No']],S.set.mus)}</div>
+  <div class="tog"><span>Effetti sonori</span>${seg('sSfx',[[1,'Sì'],[0,'No']],S.set.sfx)}</div>
+  <div class="tog"><span>Vibrazione</span>${seg('sVib',[[1,'Sì'],[0,'No']],S.set.vib)}</div>
+  <div class="tog"><span>Grafica</span>${seg('sQ',[['hi','Nitida'],['lo','Leggera']],S.set.q)}</div>
+  <div class="row"><button class="btn red" id="sReset" type="button">Ricomincia</button><button class="btn" id="sX" type="button">Fatto</button></div>`);
+  const bind=(id,k,num)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{S.set[k]=num?+b.dataset.v:b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));applySettings();save();});
+  bind('sCtrl','ctrl');bind('sMus','mus',1);bind('sSfx','sfx',1);bind('sVib','vib',1);bind('sQ','q');
+  $('sX').onclick=()=>{closeModal();if(MODE==='play')pauseModal();};
+  $('sReset').onclick=()=>{openModal(`<h2>Ricominciare?</h2><p>Perdi soldi, lavori fatti e valigette. Non si torna indietro.</p><div class="row"><button class="btn sec" id="rN" type="button">No</button><button class="btn red" id="rY" type="button">Sì, da capo</button></div>`);
+    $('rN').onclick=()=>settingsModal();$('rY').onclick=()=>{try{localStorage.removeItem(SKEY);}catch(e){}location.reload();};};}
+function applySettings(){QDPR=S.set.q==='lo'?1.25:2;resize();if(SG)SG.gain.value=S.set.sfx?1:0;if(!S.set.mus)radioOff();else if(P.car)radioOn();updButtons();}
+function helpModal(back){const touch=!document.body.classList.contains('desk');
+  openModal(`<h2>Comandi</h2>${touch?`<div class="keys"><kbd>Joystick</kbd><span>a sinistra: cammini; in auto punti la direzione (o sterzi, in modalità Volante)</span>
+  <kbd>ENTRA / ESCI</kbd><span>sali sull'auto più vicina, anche se c'è qualcuno al volante</span><kbd>SPARA / PUGNO</kbd><span>a piedi; mira da sola sul bersaglio più vicino</span>
+  <kbd>FRENO</kbd><span>in auto: freno a mano per le derapate</span><kbd>Arma e radio</kbd><span>toccale in alto a sinistra per cambiarle</span></div>`:''}
+  <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
+  <p class="sub">Cerchi colorati con l'iniziale: chi ti dà lavoro. Carrozzeria: ripara l'auto e ti toglie la polizia di dosso. Più stelle hai, più pattuglie ti inseguono: allontanati e non farti vedere per farle scendere.</p>
+  <button class="btn wide" id="hX" type="button">Ho capito</button>`);$('hX').onclick=()=>{closeModal();if(back)back();};}
+function introModal(){openModal(`<div class="who"><div class="av" style="background:#ff9a2e">V</div><div><b>Benvenuto a Città Rovente</b><span>porto, centro e colline: tre quartieri, un solo obiettivo</span></div></div>
+  <p class="quote">Sei arrivato con il traghetto della sera, senza un soldo. Qui chi ha un'auto veloce e pochi scrupoli fa strada.</p>
+  <p>Raggiungi il cerchio arancione con la <b>V</b>, davanti al Bar del Molo: la Volpe ha un lavoro per te. Segui la freccia sul bordo dello schermo e il radar.</p>
+  <button class="btn wide" id="iGo" type="button">Si parte</button>`,{onClose:()=>{}});$('iGo').onclick=()=>{closeModal();S.intro=1;save();};}
+function endingModal(){const st=S.st;openModal(`<h2>Città Rovente è tua</h2><p class="quote">«Ha fatto un bel lavoro. La barca è sua, se la vuole. Ma qualcosa mi dice che resterà.» Il Dottore</p>
+  <p>Hai finito tutti i lavori. La città resta aperta: cerca le valigette che mancano, fai corse in taxi o semina la polizia per sport.</p>
+  <div class="stats"><span>Soldi</span><b>$ ${fmt(S.money)}</b><span>Valigette</span><b>${S.got.length} su ${pickups.filter(p=>p.kind==='case').length}</b><span>Auto rubate</span><b>${fmt(st.cars)}</b></div>
+  <button class="btn wide" id="eX" type="button">Continua a giocare</button>`);$('eX').onclick=closeModal;sfxWin();}
+/* ---------------- COMANDI: joystick, pulsanti, tastiera ---------------- */
+const jb=$('jb'),jk=$('jk');let joyId=null,jox=0,joy=0;
+function joyReset(){joyId=null;IN.jx=IN.jy=IN.jm=0;jb.classList.remove('on');jk.style.transform='';const r=$('jz').getBoundingClientRect();jb.style.left=(r.left+Math.min(110,r.width*.4))+'px';jb.style.top=(innerHeight-120-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0))+'px';}
+$('jz').addEventListener('pointerdown',e=>{if(joyId!==null||modalOpen)return;e.preventDefault();joyId=e.pointerId;try{$('jz').setPointerCapture(e.pointerId);}catch(_){}jox=e.clientX;joy=e.clientY;jb.style.left=jox+'px';jb.style.top=joy+'px';jb.classList.add('on');IN.jx=IN.jy=IN.jm=0;initAudio();desk(false);});
+$('jz').addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;let dx=e.clientX-jox,dy=e.clientY-joy;const d=Math.hypot(dx,dy),R0=56;
+  if(d>R0*1.6){jox+=dx*(1-R0*1.6/d);joy+=dy*(1-R0*1.6/d);jb.style.left=jox+'px';jb.style.top=joy+'px';dx=e.clientX-jox;dy=e.clientY-joy;}
+  const dd=Math.hypot(dx,dy),k=dd>R0?R0/dd:1;jk.style.transform=`translate(${dx*k}px,${dy*k}px)`;IN.jm=Math.min(1,dd/R0);IN.jx=dd?dx/dd*IN.jm:0;IN.jy=dd?dy/dd*IN.jm:0;});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])$('jz').addEventListener(ev,e=>{if(e.pointerId===joyId)joyReset();});
+document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.b;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}IN[k]=true;b.classList.add('on');if(k==='B')IN.bPress=true;initAudio();desk(false);});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{IN[k]=false;b.classList.remove('on');});
+  b.addEventListener('contextmenu',e=>e.preventDefault());});
+$('wpn').onclick=()=>{cycleWeapon();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
+$('pause').onclick=()=>{if(!modalOpen)pauseModal();};
+function cycleWeapon(){const list=['pugni'].concat(['pistola','mitra'].filter(w=>P.ammo[w]>0));const i=list.indexOf(P.weap);P.weap=list[(i+1)%list.length];hudWeapon();sfxDoor();}
+const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hb',KeyF:'fire',ControlLeft:'fire',ControlRight:'fire',ShiftLeft:'walk'};
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=KEYMAP[e.code];
+  if(modalOpen){if(e.code==='Escape'){e.preventDefault();closeModal();}return;}
+  if(k){IN.keys[k]=true;e.preventDefault();desk(true);initAudio();if(k==='hb'&&!P.car)IN.keys.fire=true;return;}
+  if(e.repeat)return;
+  if(e.code==='KeyE'||e.code==='Enter'){if(MODE==='title'){$('tPlay').click();return;}IN.bPress=true;desk(true);}
+  else if(e.code==='KeyQ')cycleWeapon();else if(e.code==='KeyR'&&P.car)$('radio').click();else if(e.code==='KeyM'&&MODE==='play')mapModal();else if(e.code==='KeyP'||e.code==='Escape')pauseModal();});
+addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k==='hb')IN.keys.fire=false;}});
+addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
+function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
+/* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
+const GAME_VER='1.0',GAME_NEWS=[
+  'Prima uscita: tre quartieri (Porto, Centro e Colline) collegati dai ponti, 15 lavori per tre contatti diversi',
+  'Auto da rubare, traffico, pedoni e polizia che ti insegue fino a cinque stelle',
+  'Taxi, carrozzerie, armerie, 24 valigette nascoste e una radio con tre stazioni',
+  'Comandi touch con joystick (modalità Direzione o Volante) e tastiera sul computer'];
+const SITE='https://marco-kear.github.io/rovente/';
+function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
+let updInfo=null,updLast=0;
+function verURL(){if(window.__verURL)return window.__verURL;const h=location.hostname;if(h==='marco-kear.github.io')return'./version.json';if(h==='appassets.balistica')return SITE+'version.json';return null;}
+async function updCheck(){const u=verURL();if(!u||Date.now()-updLast<6e5)return;updLast=Date.now();
+  try{const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j&&j.v&&verN(j.v)>verN(GAME_VER)){updInfo=j;let later='';try{later=sessionStorage.getItem('rov_later')||'';}catch(e){}if(later!==String(j.v))whenFree(modalUpdate);}}catch(e){}}
+function whenFree(fn){const t=setInterval(()=>{if(!modalOpen&&MODE!=='dead'&&!MS){clearInterval(t);fn();}},1500);}
+function modalUpdate(){const j=updInfo;if(!j)return;
+  openModal(`<h2>Aggiornamento disponibile</h2><p>È pronta la versione <b>${esc(j.v)}</b> (tu hai la ${GAME_VER}).</p>
+  ${(j.notes||[]).length?`<ul class="news">${j.notes.slice(0,8).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  <p class="sub">La partita è salvata: dopo l'aggiornamento riprendi da dove eri.</p><button class="btn wide" id="uGo" type="button" data-nodismiss>Aggiorna ora</button><div style="height:8px"></div><button class="btn sec wide" id="uLater" type="button">Più tardi</button>`);
+  $('uGo').onclick=doUpdate;$('uLater').onclick=()=>{try{sessionStorage.setItem('rov_later',String(j.v));}catch(e){}closeModal();};}
+async function doUpdate(){save();const b=$('uGo');if(b){b.disabled=true;b.textContent='Aggiorno…';}
+  if(location.hostname==='appassets.balistica'){location.replace('https://appassets.balistica/index.html');return;}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}catch(e){}
+  try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();}catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(updInfo.v));}
+function modalNews(){openModal(`<h2>Novità della versione ${GAME_VER}</h2><ul class="news">${GAME_NEWS.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><button class="btn wide" id="nOk" type="button">Si riparte</button>`);$('nOk').onclick=closeModal;}
