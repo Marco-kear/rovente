@@ -24,17 +24,19 @@ function playerFoot(dt){const p=P.ped;
   if(IN.bPress){IN.bPress=false;tryEnter();}}
 function playerFire(){const p=P.ped,w=P.weap;
   if(w==='pugni'){P.fireT=.4;const ca=Math.cos(p.a),sa=Math.sin(p.a);let hit=false;
-    for(const q of peds){if(q.st==='down')continue;const dx=q.x-p.x,dy=q.y-p.y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;if(u>0&&u<26&&Math.abs(v)<14){knock(q,ca*150,sa*150);q.t=Math.min(q.t,3.5);hit=true;crime(q.kind==='cop'?1:.3,q.x,q.y,q.kind==='cop');break;}}
+    for(const q of peds){if(isDown(q)||q.kind==='crew')continue;const dx=q.x-p.x,dy=q.y-p.y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;if(u>0&&u<26&&Math.abs(v)<14){knock(q,ca*150,sa*150);q.t=Math.min(q.t,3.5);hit=true;crime(q.kind==='cop'?1:.3,q.x,q.y,q.kind==='cop');break;}}
     if(!hit)for(const c of cars){if(c.dead)continue;const dx=c.x-p.x,dy=c.y-p.y;if(dx*dx+dy*dy<(c.t.l/2+16)**2&&dx*ca+dy*sa>0){carDamage(c,1,'P');sfxThump(c.x,c.y);hit=true;break;}}
     sfxPunch();p.aimT=.15;return;}
   if(P.ammo[w]<=0){P.weap='pugni';hudWeapon();toast('Munizioni finite');return;}
   const W=WEAP[w];P.fireT=W.rate;P.ammo[w]--;hudWeapon();
-  let a=p.a;const tg=findTarget(p,440,.6);if(tg)a=Math.atan2(tg.y-p.y,tg.x-p.x);p.a=a;p.aimT=.5;
+  let a=p.a;const tg=findTarget(p,W.thr?380:440,.6);if(tg)a=Math.atan2(tg.y-p.y,tg.x-p.x);p.a=a;p.aimT=.5;
+  if(W.thr){throwGrenade(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,a,tg?Math.hypot(tg.x-p.x,tg.y-p.y):260);return;}
+  if(W.pel){for(let k=0;k<W.pel;k++)shoot(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,a+rnd(-W.spr,W.spr),W,'P',k>0);return;}
   shoot(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,a+rnd(-W.spr,W.spr),W,'P');}
 function findTarget(p,range,cone){let best=null,bs=1e9;const ca=Math.cos(p.a),sa=Math.sin(p.a);
   const consider=(x,y,mult)=>{const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d>range||d<4)return;const da=Math.abs(angDiff(Math.atan2(dy,dx),p.a));if(da>cone)return;
     if(!los(p.x,p.y,x,y))return;const s=d*(1+da)*mult;if(s<bs){bs=s;best={x,y};}};
-  for(const q of peds){if(q.st==='down')continue;if(q.kind==='cop'&&WL.lvl>0)consider(q.x,q.y,.7);else if(q.mis)consider(q.x,q.y,.6);}
+  for(const q of peds){if(isDown(q))continue;if(q.kind==='cop'&&WL.lvl>0)consider(q.x,q.y,.7);else if(q.mis)consider(q.x,q.y,.6);}
   for(const c of cars){if(c.dead||c===P.car)continue;if(c.target&&c.mis)consider(c.x,c.y,.5);else if(c.type==='police'&&c.drv&&WL.lvl>0)consider(c.x,c.y,.9);}
   return best;}
 function tryEnter(){const p=P.ped;let best=null,bd=1e9;
@@ -42,10 +44,11 @@ function tryEnter(){const p=P.ped;let best=null,bd=1e9;
   if(!best){toast('Nessuna auto qui vicino',1200);return;}enterCar(best);}
 function enterCar(c){
   if(c.drv==='ai'){const d=ejectDriver(c,false);if(c.type==='police'){crime(1.2,c.x,c.y,true);}else crime(.45,c.x,c.y);if(d.kind==='civ'&&R()<.5)toast(pick(['«Ehi! La mia macchina!»','«Al ladro!»','«Ma sei matto?»']),1300);}
-  if(c.type==='police'&&!c.drv&&!c.mis)crime(.6,c.x,c.y);
+  if((c.type==='police'||c.type==='blindato')&&!c.drv&&!c.mis)crime(.6,c.x,c.y);
+  if(c.ems&&!c.mis){const e=c.ems;emsEnd(e,true);}
   if(!c.mis)S.st.cars++;
   c.drv='P';c.ai=null;c.parked=false;c.keep=true;c.siren=false;if(c.slot){c.slot.car=null;c.slot.st=2;c.slot=null;}
-  P.car=c;P.ped.inCar=true;showCarName(c.t.n);sfxDoor();updButtons();radioOn();if(c.type==='taxi')toast('Taxi: cerca i clienti con la freccia verde',2200);}
+  P.car=c;P.ped.inCar=true;showCarName(c.t.n);sfxDoor();updButtons();radioOn();if(c.type==='taxi')toast('Taxi: cerca i clienti con la freccia verde',2200);else if(c.type==='ambul')toast('Ambulanza: porta i feriti all\'ospedale',2200);else if(c.type==='police'&&WL.lvl===0)toast('Pattuglia: ferma i criminali segnati in rosso',2200);else if(c.type==='gelati')toast('Furgone dei gelati: musica inclusa',1800);}
 function exitCar(){const c=P.car;if(!c)return;const sp=cspd(c),ca=Math.cos(c.a),sa=Math.sin(c.a);
   const spots=[[sa*(c.t.w/2+12),-ca*(c.t.w/2+12)],[-sa*(c.t.w/2+12),ca*(c.t.w/2+12)],[ca*(c.t.l/2+12),sa*(c.t.l/2+12)],[-ca*(c.t.l/2+12),-sa*(c.t.l/2+12)]];
   let pos=null;for(const s of spots){const x=c.x+s[0],y=c.y+s[1];if(!circleWorld(x,y,7)){pos=[x,y];break;}}
@@ -69,7 +72,7 @@ function respawn(site,fee,kind){addMoney(-fee,true);S.st[kind]++;
   if(P.car){P.car.drv=null;P.car=null;}clearWanted();
   for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.type==='police'&&c.ai&&c.ai.mode!=='traffic')removeCar(c);}
   for(let i=peds.length-1;i>=0;i--)if(peds[i].kind==='cop')removePed(peds[i]);
-  P.ammo.pistola=0;P.ammo.mitra=0;P.weap='pugni';P.hp=100;P.armor=0;P.pkg=false;
+  for(const k in P.ammo)P.ammo[k]=0;P.weap='pugni';P.hp=100;P.armor=0;P.pkg=false;
   const p=P.ped;p.x=site.x;p.y=site.y+T*1.3;p.st='walk';p.inCar=false;p.a=Math.PI/2;cam.x=p.x;cam.y=p.y;
   P.dead=0;MODE='play';bigOff();updButtons();hudWeapon();radioOff();save();}
 function addMoney(n,quiet){S.money=Math.max(0,Math.round(S.money+n));hudMoney(n);if(n>0&&!quiet)sfxCash();}

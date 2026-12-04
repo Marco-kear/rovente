@@ -12,30 +12,48 @@ const MIS=[[
     steps:[{t:'getcar',msg:"Prendi un'auto: avvicinati e tocca ENTRA"},{t:'deliver',site:'officina',msg:"Porta l'auto all'Officina del Molo"}]},
   {t:'Pacco che scotta',rew:2500,b:"Al Magazzino 9 c'è un pacco per me. Non chiedere cosa c'è dentro. Ritiralo e portalo al Faro prima che parta la barca: hai poco tempo.",
     steps:[{t:'pickup',site:'mag0',msg:'Ritira il pacco al Magazzino 9'},{t:'goto',site:'faro',time:85,msg:'Porta il pacco al Faro'}]},
+  {t:"Rottame d'oro",rew:3000,b:"Davanti al Magazzino 9 c'è una Berlina grigia. Nel cruscotto ci sono documenti che qualcuno vuole far sparire, insieme all'auto. Portala al Rottamaio e falla schiacciare dalla pressa.",
+    steps:[{t:'steal',site:'mag0',car:'berlina',col:'#8a9096',msg:'Prendi la Berlina grigia al Magazzino 9'},{t:'crush',site:'rottami',msg:'Portala nella pressa del Rottamaio'}]},
   {t:'Auto civetta',rew:4000,b:"Davanti al Commissariato del Porto c'è una pattuglia parcheggiata. Un cliente la vuole, sirena compresa. Prendila, semina i colleghi e portala in officina.",
     steps:[{t:'steal',site:'pol0',car:'police',msg:'Ruba la pattuglia davanti al Commissariato'},{t:'heat',w:2},{t:'deliver',site:'officina',clean:true,msg:'Semina la polizia e porta la pattuglia in officina'}]},
+  {t:"L'ombra",rew:4500,b:"Un furgone dei Gabbiani sta girando qui intorno. Voglio sapere dove scarica. Seguilo, ma resta a distanza: se ti vede, scappa e addio.",
+    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'tail',car:'gang',dest:'cont0',msg:'Segui il furgone verde senza farti vedere'}]},
   {t:'Gabbiani in volo',rew:5000,b:"I Gabbiani, quelli dei furgoni verdi, fanno affari nel mio porto senza chiedere permesso. Tre furgoni girano qui intorno. Voglio vederli bruciare.",
     steps:[{t:'destroy',d:0,n:3,msg:'Distruggi i furgoni dei Gabbiani'}]},
+  {t:'Consegna esplosiva',rew:6000,b:"Ho riempito un furgone di sorprese per il deposito dei Gabbiani. Piccolo dettaglio: una volta attivata, se scendi sotto i 60 all'ora salta tutto. Portalo lì, poi scendi e corri.",
+    steps:[{t:'getcar',site:'officina',car:'furgone',msg:"Sali sul furgone all'Officina del Molo"},{t:'bomb',site:'cont0',spd:135,msg:'Porta il furgone al deposito container'},{t:'leave',r:260,time:9,msg:'Scendi e allontanati!'}]},
   {t:'Il carico di mezzanotte',rew:8000,b:"Ultimo favore, poi ti presento gente in Centro. Al deposito container c'è un camion pieno di merce che non esiste. Portalo al Molo Nord. Appena lo tocchi scatta l'allarme.",
     steps:[{t:'steal',site:'cont0',car:'camion',msg:'Prendi il camion al deposito container'},{t:'heat',w:3},{t:'goto',site:'molonord',inCar:true,time:130,msg:'Porta il camion al Molo Nord'}]}],
  [{t:'Giro di prova',rew:3000,b:"Quindi sei tu quello del porto. Vediamo come guidi: sei punti del Centro in poco più di un minuto. Se ci metti di più, torna a pescare.",
     steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'cp',pts:'d1a',time:80,msg:'Passa da tutti i punti'}]},
   {t:'La Saetta rossa',rew:5000,b:"In Piazza Grande è parcheggiata una Saetta rossa. È del mio ex socio, che mi deve dei soldi. Portamela al garage senza un graffio. Va bene, con pochi graffi.",
     steps:[{t:'steal',site:'piazza',car:'saetta',col:'#d0242b',msg:'Prendi la Saetta rossa in Piazza Grande'},{t:'deliver',site:'nina',minHp:.5,msg:'Portala al Garage Neon senza rovinarla'}]},
+  {t:'Salto nel vuoto',rew:3500,b:"In città qualcuno ha piazzato delle rampe sulle strade. Fammi vedere un bel salto e torna intero: le frecce gialle sull'asfalto indicano da che parte prenderle.",
+    steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'jump',msg:'Fai un salto da una rampa'}]},
   {t:'Taxi abusivo',rew:4000,b:"Mi servono contanti puliti. Alla stazione dei taxi ce n'è uno libero: fai tre corse e i soldi dei clienti tienili pure. Il resto te lo do io.",
     steps:[{t:'getcar',site:'taxi',car:'taxi',msg:'Prendi il taxi alla stazione'},{t:'fare',n:3,msg:'Accompagna i clienti'}]},
+  {t:'Fermalo!',rew:6000,b:"Un tizio mi ha soffiato il motore nuovo e scappa su una Bestia nera. Fermalo prima che sparisca: come, lo decidi tu.",
+    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'chase',car:'bestia',col:'#1d1d22',msg:'Ferma la Bestia nera'}]},
   {t:'Corsa clandestina',rew:7000,b:"Stanotte si corre: tre piloti, sei traguardi, niente regole. Vinci e sei dei nostri. Ti aspetto davanti al garage con un'auto veloce.",
     steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'goto',site:'nina',inCar:true,msg:'Vai alla partenza davanti al Garage Neon'},{t:'race',pts:'d1r',msg:'Arriva primo'}]},
+  {t:'Buste sparse',rew:6500,b:"Il mio allibratore ha perso sei buste di contanti in giro per il Centro. Recuperale prima che le trovi qualcun altro: hai due minuti e mezzo.",
+    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'collect',n:6,time:150,d:1,msg:'Raccogli le buste di contanti'}]},
   {t:'Il colpo',rew:12000,b:"Due amici escono dalla Banca Rovente con borse molto pesanti. Tu li carichi, semini la polizia e li porti al Covo. Facile, no?",
     steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'goto',site:'banca',inCar:true,msg:'Vai alla Banca Rovente'},{t:'wait',site:'banca',s:4,msg:'Aspetta i complici'},{t:'heat',w:3},{t:'goto',site:'covo',inCar:true,clean:true,msg:'Semina la polizia e porta i complici al Covo'}]}],
  [{t:"Collezione d'epoca",rew:8000,b:"Colleziono automobili, sa? Mi mancano due pezzi: una Bestia blu e una Saetta gialla. Sono nelle rimesse qui intorno. Me le porti in villa, con garbo.",
     steps:[{t:'steal',site:'rim1',car:'bestia',col:'#2c3e8f',msg:'Prendi la Bestia blu alla Rimessa degli Olmi'},{t:'deliver',site:'dott',msg:'Portala alla villa'},{t:'steal',site:'rim2',car:'saetta',col:'#f2c230',msg:'Prendi la Saetta gialla alla Rimessa dei Pini'},{t:'deliver',site:'dott',msg:'Portala alla villa'}]},
   {t:'Fragile',rew:7000,b:"Al Parco del Lago un amico le darà una cassa di bottiglie molto antiche. Guidi piano, per carità. Se si rompono, si rompe anche il nostro accordo.",
     steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'pickup',site:'lago',inCar:true,msg:'Ritira la cassa al Parco del Lago'},{t:'goto',site:'dott',inCar:true,fragile:.35,time:115,msg:'Porta la cassa alla villa senza urti'}]},
+  {t:'Il gelataio',rew:6000,b:"Al Parco del Lago è parcheggiato un furgone dei gelati con una musichetta che mi tormenta. Lo voglio nella mia collezione, musica compresa. Lo porti in villa.",
+    steps:[{t:'steal',site:'lago',car:'gelati',msg:'Prendi il furgone dei gelati al Parco del Lago'},{t:'heat',w:1},{t:'deliver',site:'dott',clean:true,msg:'Semina la polizia e porta il furgone alla villa'}]},
   {t:'Gara in collina',rew:9000,b:"Le strade delle colline sono le mie preferite. Tre giovanotti pensano di essere più veloci di lei. Mi faccia vedere che si sbagliano.",
     steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'goto',site:'dott',inCar:true,msg:'Vai alla partenza davanti alla villa'},{t:'race',pts:'d2r',msg:'Arriva primo'}]},
+  {t:'Incontro segreto',rew:8000,b:"Una limousine bianca sta andando a un incontro allo Stadio. Voglio sapere con chi. La segua da lontano: quella gente è molto attenta.",
+    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'tail',car:'limo',col:'#efece4',dest:'stadio',msg:'Segui la limousine bianca senza farti vedere'}]},
   {t:'I Gabbiani tornano',rew:10000,b:"Quei Gabbiani sono arrivati anche qui, con i loro furgoni verdi. Quattro, per la precisione. Non mi piacciono. Ci pensi lei.",
     steps:[{t:'destroy',d:2,n:4,msg:'Distruggi i furgoni dei Gabbiani'}]},
+  {t:'Il buon samaritano',rew:9000,b:"Mi serve una buona azione, per la reputazione. Prenda un'ambulanza alla Clinica delle Colline e porti tre feriti all'ospedale. Con delicatezza.",
+    steps:[{t:'getcar',site:'osp2',car:'ambul',msg:"Prendi l'ambulanza alla Clinica delle Colline"},{t:'rescue',n:3,msg:"Porta i feriti all'ospedale"}]},
   {t:'Gran finale',rew:25000,b:"Mi spiace dirglielo: ormai tutta la polizia della città conosce la sua faccia. Ho una barca al Molo Nord, dall'altra parte della città. Ci arrivi e sarà ricco.",
     steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'heat',w:4},{t:'goto',site:'molonord',inCar:true,msg:'Raggiungi il Molo Nord, al porto'}]}]];
 let MS=null,FREEZE=0;const TG=[];let objHint='';
@@ -121,8 +139,48 @@ const STEP={
         if(r.ai.k>=st.pts.length&&st.k<st.pts.length)return`Sei arrivato ${pos}°`;}
       objHint=`${s.msg} · traguardo ${Math.min(st.k+1,st.pts.length)} su ${st.pts.length} · ${pos}° posto`;
       if(st.k>=st.pts.length)return 1;return 0;}},
+  crush:{upd(s,st,dt){const c=MS.car,p=SITES[s.site];if(st.t!=null){st.t-=dt;if(st.t<=0){removeCar(c);MS.car=null;floatText(p.x,p.y-30,'Schiacciata!','#ffd23f');return 1;}return 0;}
+      if(!c||c.dead||c.gone)return"L'auto è andata distrutta";if(P.car!==c){tg(c.x,c.y,'car');objHint="Torna sull'auto";return 0;}tg(p.x,p.y);
+      if(near(s.site)&&cspd(c)<80){exitCar();c.x=p.x;c.y=p.y;c.vx=c.vy=0;c.crush=gt;st.t=2.4;sfxCrush(p.x,p.y);toast('La pressa fa il suo lavoro…',2000);}return 0;}},
+  tail:{init(s,st){const f=focus(),sp=spawnRoadNear(f.x,f.y,300,520,true)||spawnRoadSpot(450,800),c=mkCar(s.car,sp.x,sp.y,sp.dir*Math.PI/2,s.col);c.drv='ai';c.mis=MS;c.keep=true;
+      const p=SITES[s.dest],F=new Uint16Array(NTILE);bfs(F,Math.floor(p.x/T),Math.floor(p.y/T),0);c.ai={mode:'goto',F,tx:p.x,ty:p.y,cruise:s.v||195,stuck:0,rev:0};st.c=c;st.far=0;st.close=0;},
+    upd(s,st,dt){const c=st.c;if(c.dead||c.gone)return"L'auto che seguivi è distrutta";if(P.car===c)return'Dovevi solo seguirla!';tg(c.x,c.y,'car','#4aa8ff');
+      const f=focus(),d=Math.hypot(f.x-c.x,f.y-c.y),m=Math.round(d/8);if(c.ai.arrived){toast('Ecco dove andava. Lavoro fatto.',2000);return 1;}
+      if(!P.car){objHint=`Prendi un'auto, non perderla! (${m} m)`;}
+      if(d>780){st.far+=dt;objHint=`La stai perdendo! (${m} m)`;if(st.far>7)return"L'hai persa di vista";}else st.far=0;
+      if(d<130){st.close+=dt;objHint=`Troppo vicino, ti vede! (${m} m)`;if(st.close>2.5)return'Ti hanno visto';}else st.close=Math.max(0,st.close-dt*.5);
+      if(!objHint)objHint=`${s.msg} (${m} m)`;return 0;}},
+  bomb:{init(s,st){st.arm=false;st.low=0;st.out=0;},
+    upd(s,st,dt){const c=MS.car,p=SITES[s.site];if(!c||c.dead||c.gone)return'Il furgone è saltato in aria';const kmh=Math.round(cspd(c)*.45),lim=Math.round(s.spd*.45);tg(p.x,p.y);
+      if(P.car!==c){if(st.arm){st.out+=dt;objHint=`Torna sul furgone! ${Math.max(0,3-st.out).toFixed(1)}`;if(st.out>3){explode(c);return'Il furgone è esploso';}}else{tg(c.x,c.y,'car');objHint='Torna sul furgone';}return 0;}
+      st.out=0;const dd=Math.hypot(p.x-c.x,p.y-c.y);
+      if(!st.arm){if(cspd(c)>s.spd){st.arm=true;toast(`Bomba attiva! Non scendere sotto i ${lim} km/h`,2400);sfxBeep(1);}objHint=`Supera i ${lim} km/h per attivare la bomba`;return 0;}
+      if(dd<p.r*1.6){objHint='Ci sei: fermati qui';return cspd(c)<60?1:0;}
+      if(dd<380){st.low=0;objHint=`Puoi rallentare, sei quasi arrivato (${kmh} km/h)`;return 0;}
+      if(cspd(c)<s.spd){st.low+=dt;objHint=`ACCELERA! ${kmh} km/h su ${lim} · ${Math.max(0,2.5-st.low).toFixed(1)}`;if((st.low*4|0)!==((st.low-dt)*4|0))sfxBeep(0);if(st.low>2.5){explode(c);return'Sei andato troppo piano';}}
+      else{st.low=Math.max(0,st.low-dt*2);objHint=`${s.msg} · ${kmh} km/h (minimo ${lim})`;}return 0;}},
+  leave:{init(s,st){st.t=s.time;},upd(s,st,dt){const c=MS.car;if(!c||c.gone||c.dead)return 1;st.t-=dt;showTimer(st.t);
+      if(P.car===c)objHint='Scendi subito dal furgone!';else{const f=focus(),d=Math.hypot(f.x-c.x,f.y-c.y);objHint=`Allontanati! ${Math.round(d/8)} m su ${Math.round(s.r/8)}`;if(d>s.r){explode(c);return 1;}}
+      if(st.t<=0){explode(c);return MS?1:0;}return 0;}},
+  chase:{init(s,st){const f=focus(),sp=spawnRoadNear(f.x,f.y,380,620,true)||spawnRoadSpot(450,800),c=mkCar(s.car,sp.x,sp.y,sp.dir*Math.PI/2,s.col);
+      trafficAI(c,sp.dir,275);c.ai.panic=999;c.ai.flee=true;c.topK=.93;c.mis=MS;c.target=true;c.keep=true;st.c=c;st.far=0;},
+    upd(s,st,dt){const c=st.c;if(c.gone)return'È scappato';if(c.dead||c.hp<c.t.hp*.2||P.car===c||!c.drv){if(!c.dead&&c.drv==='ai'){const p=ejectDriver(c,false);p.st='flee';}return 1;}
+      tg(c.x,c.y,'kill','#ff4a4a');const f=focus(),d=Math.hypot(f.x-c.x,f.y-c.y);
+      if(d>1500){st.far+=dt;objHint=`Sta scappando! ${Math.round(d/8)} m`;if(st.far>6)return'È scappato';}else st.far=0;
+      if(!objHint)objHint=`${s.msg}: rovinala o falla esplodere (${Math.round(c.hp/c.t.hp*100)}%)`;return 0;}},
+  collect:{init(s,st){st.t=s.time;st.items=[];const f=focus();
+      for(let k=0;k<400&&st.items.length<s.n;k++){const p=randTile(s.d,[SW,PZ],R,60);if(!p)continue;const x=(p.x+.5)*T,y=(p.y+.5)*T,d=Math.hypot(x-f.x,y-f.y);if(d<350||d>1800)continue;if(st.items.some(q=>D2(q.x,q.y,x,y)<380*380))continue;st.items.push({x,y,got:false});}},
+    upd(s,st,dt){st.t-=dt;showTimer(st.t);if(st.t<=0)return'Tempo scaduto';const f=focus();let n=0;
+      for(const it of st.items){if(it.got){n++;continue;}TG.push({x:it.x,y:it.y,kind:'pkg',col:'#5ee38a'});if(D2(f.x,f.y,it.x,it.y)<50*50){it.got=true;n++;sfxCash();floatText(it.x,it.y-20,'Busta!','#5ee38a');}}
+      objHint=`${s.msg}: ${n} su ${st.items.length}`;return n>=st.items.length?1:0;}},
+  jump:{init(s,st){st.base=jumpCount;},upd(s,st){if(jumpCount>st.base)return 1;const f=focus();let best=null,bd=1e18;
+      for(const r of RAMPS){if(r.d>S.unlock)continue;const d=D2(r.x,r.y,f.x,f.y);if(d<bd){bd=d;best=r;}}if(best)tg(best.x-Math.cos(best.a)*T*3,best.y-Math.sin(best.a)*T*3,'ring');
+      if(!P.car)objHint="Ti serve un'auto";return 0;}},
+  rescue:{init(s,st){st.base=job.amb.done;job.amb.cool=1;},upd(s,st){if(!P.car||P.car.type!=='ambul'){objHint="Torna sull'ambulanza";return 0;}
+      const n=job.amb.done-st.base;objHint=`${s.msg}: ${n} su ${s.n}`;return n>=s.n?1:0;}},
   fare:{init(s,st){st.base=taxi.done;taxi.cool=1;},upd(s,st){if(!P.car||P.car.type!=='taxi'){objHint='Torna su un taxi';return 0;}
       const n=taxi.done-st.base;objHint=`${s.msg}: ${n} su ${s.n}`;return n>=s.n?1:0;}}};
+function aiGoto(c,dt){const ai=c.ai;const d=Math.hypot(ai.tx-c.x,ai.ty-c.y);if(d<120||ai.arrived){ai.arrived=true;c.steer=0;c.thr=c.vf>8?-1:0;c.hb=true;return;}navTo(c,dt,ai.F,ai.tx,ai.ty,d<300?130:ai.cruise);}
 function aiRace(c,dt){const ai=c.ai;if(ai.hold||ai.k>=ai.pts.length){c.thr=0;c.hb=true;c.steer=0;return;}
   const p=ai.pts[ai.k];if(D2(c.x,c.y,p.x,p.y)<115*115){ai.k++;if(ai.k>=ai.pts.length){c.thr=0;return;}}
   const q=ai.pts[ai.k];let g=null;if(D2(c.x,c.y,q.x,q.y)<420*420&&los(c.x,c.y,q.x,q.y))g=q;else g=fieldStep(ai.F[ai.k],c.x,c.y,3)||q;
@@ -140,7 +198,7 @@ function taxiUpd(dt){const inTaxi=P.car&&P.car.type==='taxi'&&MODE==='play';
   if(!allowed){if(taxi.st==='pickup'&&taxi.ped){taxi.ped.st='walk';taxi.ped.kind='civ';taxi.ped=null;}if(taxi.st!=='idle'){taxi.st='idle';if(!MS){showTimer(null);setObj('');}}return;}
   const c=P.car;
   if(taxi.st==='idle'){taxi.cool-=dt;if(taxi.cool<=0){const sp=sidewalkSpot(380,900);if(sp){const p=mkPed(sp.x,sp.y,'fare');p.st='wave';taxi.ped=p;taxi.st='pickup';if(!MS)setObj('Vai a prendere il cliente (freccia verde)');toast('Un cliente ti chiama!',1600);sfxBeep(0);}else taxi.cool=1;}}
-  else if(taxi.st==='pickup'){const p=taxi.ped;if(!p||p.gone||p.st==='down'){taxiLost('Il cliente è sparito');return;}
+  else if(taxi.st==='pickup'){const p=taxi.ped;if(!p||p.gone||isDown(p)){taxiLost('Il cliente è sparito');return;}
     tg(p.x,p.y,'fare','#5ee38a');if(D2(c.x,c.y,p.x,p.y)<95*95&&cspd(c)<50){removePed(p);taxi.ped=null;const dst=sidewalkSpot(1100,2600)||sidewalkSpot(600,1500);if(!dst){taxi.st='idle';return;}
       taxi.dest=dst;taxi.d0=Math.hypot(dst.x-c.x,dst.y-c.y);taxi.t=taxi.d0/220+15;taxi.st='ride';sfxDoor();if(!MS)setObj('Porta il cliente a destinazione');toast(pick(['«Di corsa, per favore!»','«Mi porti lì, svelto!»','«Ho fretta, capo!»','«Vada pure, conosco la strada... più o meno»']),1800);}}
   else if(taxi.st==='ride'){taxi.t-=dt;showTimer(taxi.t);tg(taxi.dest.x,taxi.dest.y,'ring','#5ee38a');

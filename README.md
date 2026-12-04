@@ -2,7 +2,7 @@
 
 Gioco d'azione per smartphone e computer in una città aperta vista dall'alto. Sei appena sbarcato a Città Rovente senza un soldo: rubi auto, fai lavori sporchi per tre contatti, semini la polizia e ti apri la strada dal porto fino alle colline.
 
-Nome, città, personaggi, storia, grafica e musica sono originali.
+Nome, città, personaggi, storia, grafica e musica sono originali. Nelle impostazioni si possono togliere il ciclo giorno/notte e la pioggia, e scegliere la grafica leggera per i telefoni meno potenti.
 
 ## Giocare e installare
 
@@ -10,15 +10,21 @@ Nome, città, personaggi, storia, grafica e musica sono originali.
 - **iPhone e iPad:** aprilo in Safari, tocca *Condividi* e poi *Aggiungi alla schermata Home*. Si apre a schermo intero e funziona anche offline. Si gioca meglio col telefono in orizzontale.
 - **Android:** https://marco-kear.github.io/rovente/android/ (download diretto dell'APK, sempre in orizzontale). In alternativa aprilo in Chrome e scegli *Installa app* dal menu.
 
-## Cosa c'è nel gioco
+## Cosa c'è nel gioco (versione 2.0)
 
-- **Tre quartieri** divisi dal fiume e collegati dai ponti: il Porto (magazzini, container, moli e il faro), il Centro (grattacieli in prospettiva, piazze e giardini) e le Colline (villette, piscine, parco del lago). I ponti si aprono man mano che finisci i lavori.
-- **15 lavori** per tre contatti: la Volpe al Bar del Molo, Nina Turbo al Garage Neon e il Dottore nella sua villa. Furti su ordinazione, consegne a tempo, auto da portare senza rovinarle, furgoni della banda dei Gabbiani da distruggere, giri a tempo, corse clandestine contro tre avversari, un colpo in banca e una fuga finale con quattro stelle.
-- **Auto**: dieci modelli (Pulce, Berlina, Saetta, Bestia, Furgone, Pick-up, Taxi, Pattuglia, Camion e il furgone dei Gabbiani) con velocità, tenuta e resistenza diverse. Derapate col freno a mano, sgommate sull'asfalto, fumo quando sono messe male, fuoco ed esplosione quando sono distrutte.
-- **Traffico e pedoni**: le auto tengono la destra, svoltano agli incroci, danno la precedenza e suonano il clacson; le persone camminano sui marciapiedi e scappano quando succede qualcosa.
-- **Polizia** da una a cinque stelle: più stelle, più pattuglie; ti inseguono per le strade, ti chiudono, scendono a piedi e dalla terza stella sparano. Per far scendere le stelle bisogna sparire dalla loro vista; la carrozzeria ripara l'auto, la rivernicia e ti toglie la polizia di dosso.
-- **Armi**: pugni, pistola e mitraglietta, con mira automatica sul bersaglio più vicino.
-- **Altro**: corse in taxi con clienti a tempo, armerie (armi, giubbotto, kit medico), 24 valigette nascoste, soldi, salute e armi sparsi per la città, ospedale e arresto con le loro spese, radio con tre stazioni di musica generata al momento, radar, mappa completa, statistiche.
+- **Tre quartieri** divisi dal fiume e collegati dai ponti, che si aprono man mano che finisci i lavori:
+  - **il Porto**: magazzini, container con la gru a portale, navi ormeggiate, il faro, il rottamaio con la pressa;
+  - **il Centro**: grattacieli in prospettiva con insegne al neon, Duomo con la cupola, Piazza Grande con la fontana, mercato, cantiere con la gru a torre;
+  - **le Colline**: villette con piscina, vigneti, stadio, parco del lago e spiaggia con gli ombrelloni.
+- **Giorno e notte** (un giorno dura 12 minuti): di sera si accendono fari, lampioni, finestre e insegne. **Pioggia e temporali**: strade più scivolose, lampi e tuoni, ombrelli aperti.
+- **24 lavori** per tre contatti (la Volpe, Nina Turbo, il Dottore): furti su ordinazione, consegne a tempo, la pressa del rottamaio, pedinamenti senza farsi vedere, un furgone che esplode se rallenti, inseguimenti, buste di soldi da raccogliere, salti dalle rampe, corse clandestine, una rapina, soccorsi in ambulanza e la fuga finale.
+- **Feriti e soccorsi**: chi viene investito o colpito resta a terra e sanguina. Arriva l'ambulanza e i soccorritori lo rianimano; per chi non ce l'ha fatta arriva il carro funebre; le auto in fiamme le spengono i pompieri.
+- **Mezzi**: 19 modelli tra auto, furgoni, camion, autobus, moto, limousine, fuoristrada, taxi, furgone dei gelati con la sua musichetta, ambulanza, carro funebre, autopompa, pattuglia e blindato della polizia. Derapate, sgommate, fumo e fuoco; rampe per i salti (con premio la prima volta); fuori strada si va più piano, tranne col fuoristrada.
+- **Città viva**: traffico che tiene la destra e si ferma ai semafori, autobus, pedoni di ogni tipo (operai al porto, impiegati, turisti, anziani, chi fa jogging) che scappano quando succede qualcosa; lampioni, idranti (con lo spruzzo d'acqua), panchine e cestini da abbattere; distributori di benzina che esplodono.
+- **Polizia** da una a cinque stelle: pattuglie che ti chiudono, agenti a piedi, posti di blocco dalla terza stella, blindati ed elicottero con il faro dalla quarta. La carrozzeria ripara l'auto e ti toglie la polizia di dosso.
+- **Armi**: pugni, pistola, mitraglietta, fucile a pompa e granate, con mira automatica.
+- **Lavori extra**: taxi, ambulanza (porti i feriti all'ospedale) e vigilante con l'auto della polizia.
+- **Altro**: armerie, 24 valigette nascoste, radio con tre stazioni di musica generata al momento, radar, mappa, orologio, tachimetro, statistiche.
 
 ## Comandi
 

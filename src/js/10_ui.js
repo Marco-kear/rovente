@@ -4,6 +4,8 @@ const IC={
   fist:'<path fill="currentColor" d="M7 6a2 2 0 0 1 3.5-1.3A2 2 0 0 1 14 5a2 2 0 0 1 3 1.7V8a2 2 0 0 1 3 1.7V14a7 7 0 0 1-7 7h-1a7 7 0 0 1-6.6-4.7l-1-3A2 2 0 0 1 6 10.6V6zm2 0v5h1V6a.5.5 0 0 0-1 0zm3-1v6h1V5a.5.5 0 0 0-1 0zm3 1.7V11h1V6.7a.5.5 0 0 0-1 0z"/>',
   pistola:'<path fill="currentColor" d="M3 7h16l2 1v3h-3l-1 1h-4l-1.4 1.4.9 4.6H8.6l-.9-5L5 11H3z"/>',
   mitra:'<path fill="currentColor" d="M2 8h18l2 1v2h-4v1.5h-2.5L14 14l1 5h-3l-1-4.5-1.5-1H7v3H5v-3.5L2 11z"/>',
+  fucile:'<path fill="currentColor" d="M1 9h17l4 1v2H11l-1 1h-2l-1.6 6H3.6L5 12.5 1 12z"/>',
+  granate:'<path fill="currentColor" d="M10 3h4v2h2l1 2-1.4.8A7 7 0 1 1 7 7.6V5h3zm2 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>',
   gas:'<path fill="currentColor" d="M12 4l7 8h-4.5v8h-5v-8H5z"/>',
   hb:'<path fill="currentColor" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 3.2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6zM11 8v5h2V8zm0 6.5v2h2v-2z"/>'};
 let hudCache={};
@@ -14,6 +16,9 @@ function hudWeapon(){const w=P.weap;$('wpnI').innerHTML=w==='pugni'?IC.fist:IC[w
 function hudStars(flash){const el=$('stars');let h='';for(let i=0;i<5;i++){const on=i<WL.lvl;h+=`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${on?'#ffd23f':'rgba(255,255,255,.14)'}" stroke="${on?'#7a4b00':'rgba(0,0,0,.4)'}" stroke-width="1.2"/></svg>`;}
   el.innerHTML=h;el.classList.toggle('flash',!!flash&&WL.lvl>0);}
 function hudRadio(){const b=$('radio');b.hidden=!(P.car&&S.set.mus&&MODE==='play');$('radioN').textContent=rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta';}
+const SUN='<path fill="currentColor" d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-1-5h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/>',MOON='<path fill="currentColor" d="M14.5 2.5A9.5 9.5 0 1 0 21.5 17 8 8 0 0 1 14.5 2.5z"/>',RAINI='<path fill="currentColor" d="M7 15a5 5 0 1 1 1.6-9.7A6 6 0 0 1 20 9.5 3.5 3.5 0 0 1 18 15zm1 2h2l-1.5 4h-2zm5 0h2l-1.5 4h-2z"/>';
+let envLast='';function hudEnv(){const ck=clockStr(),ic=ENV.rain>.3?'r':ENV.dark>.5?'m':'s',k=ck+ic;if(k!==envLast){envLast=k;$('clockT').textContent=ck;$('clockI').innerHTML=ic==='r'?RAINI:ic==='m'?MOON:SUN;}
+  const sp=$('speed');if(P.car&&MODE==='play'){const v=Math.round(cspd(P.car)*.45);if(sp.hidden)sp.hidden=false;if(sp._v!==v){sp._v=v;sp.innerHTML=v+'<small>km/h</small>';}}else if(!sp.hidden)sp.hidden=true;}
 let toastT=0;function toast(msg,ms){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||2000);}
 let bigT=0;function big(t,col,sub){$('bigT').textContent=t;$('bigT').style.color=col||'#ffd23f';$('bigS').textContent=sub||'';$('big').classList.add('on');clearTimeout(bigT);bigT=setTimeout(bigOff,2800);}
 function bigOff(){$('big').classList.remove('on');}
@@ -54,6 +59,8 @@ function briefing(c,i){const m=MIS[c.d][i];
   $('mNo').onclick=closeModal;$('mYes').onclick=()=>{closeModal();startMission(c.d,i);};}
 const SHOP=[{k:'pistola',n:'Pistola',d:'24 colpi',p:400,ic:IC.pistola,f(){P.ammo.pistola+=24;if(P.weap==='pugni')P.weap='pistola';}},
   {k:'mitra',n:'Mitraglietta',d:'90 colpi, spara a raffica',p:1800,ic:IC.mitra,f(){P.ammo.mitra+=90;P.weap='mitra';}},
+  {k:'fucile',n:'Fucile a pompa',d:'18 colpi, rosa larga a corta distanza',p:1200,ic:IC.fucile,f(){P.ammo.fucile+=18;P.weap='fucile';}},
+  {k:'granate',n:'Granate',d:'5 granate, si lanciano verso il bersaglio',p:900,ic:IC.granate,f(){P.ammo.granate+=5;if(P.weap==='pugni')P.weap='granate';}},
   {k:'armor',n:'Giubbotto antiproiettile',d:'assorbe gran parte dei danni',p:600,ic:'<path fill="currentColor" d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/>',f(){P.armor=100;}},
   {k:'med',n:'Kit medico',d:'salute al massimo',p:250,ic:'<path fill="currentColor" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',f(){P.hp=100;}}];
 function shopModal(){const draw=()=>{openModal(`<h2>Armeria</h2><p class="sub">Paghi in contanti, nessuna domanda. Hai <b style="color:var(--gold)">$ ${fmt(S.money)}</b>.</p>
@@ -86,6 +93,7 @@ function statsModal(){const st=S.st,nc=pickups.filter(p=>p.kind==='case').length
   <span>Lavori fatti</span><b>${S.mi[0]+S.mi[1]+S.mi[2]} su ${tot}</b><span>Valigette trovate</span><b>${S.got.length} su ${nc}</b>
   <span>Auto rubate</span><b>${fmt(st.cars)}</b><span>Pedoni investiti</span><b>${fmt(st.peds)}</b><span>Fughe riuscite</span><b>${fmt(st.fuga)}</b>
   <span>Arresti</span><b>${fmt(st.arr)}</b><span>Volte in ospedale</span><b>${fmt(st.osp)}</b><span>Corse in taxi</span><b>${fmt(st.taxi)}</b>
+  <span>Feriti soccorsi</span><b>${fmt(st.soccorsi||0)}</b><span>Criminali fermati</span><b>${fmt(st.vig||0)}</b><span>Salti</span><b>${fmt(st.salti||0)} · rampe ${S.jumps.length} su ${RAMPS.length}</b><span>Lampioni abbattuti</span><b>${fmt(st.lampioni||0)}</b>
   <span>Esplosioni</span><b>${fmt(st.boom)}</b><span>Chilometri guidati</span><b>${(st.km).toFixed(1).replace('.',',')}</b><span>Tempo di gioco</span><b>${hh} h ${mm} min</b></div>
   <button class="btn wide" id="sX" type="button">Indietro</button>`);$('sX').onclick=pauseModal;}
 function seg(id,opts,val){return`<div class="seg" id="${id}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(val)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;}
@@ -96,9 +104,11 @@ function settingsModal(back){openModal(`<h2>Impostazioni</h2>
   <div class="tog"><span>Effetti sonori</span>${seg('sSfx',[[1,'Sì'],[0,'No']],S.set.sfx)}</div>
   <div class="tog"><span>Vibrazione</span>${seg('sVib',[[1,'Sì'],[0,'No']],S.set.vib)}</div>
   <div class="tog"><span>Grafica</span>${seg('sQ',[['hi','Nitida'],['lo','Leggera']],S.set.q)}</div>
+  <div class="tog"><span>Giorno e notte</span>${seg('sCy',[[1,'Sì'],[0,'Sempre giorno']],S.set.cycle)}</div>
+  <div class="tog"><span>Pioggia</span>${seg('sMe',[[1,'Sì'],[0,'No']],S.set.meteo)}</div>
   <div class="row"><button class="btn red" id="sReset" type="button">Ricomincia</button><button class="btn" id="sX" type="button">Fatto</button></div>`);
   const bind=(id,k,num)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{S.set[k]=num?+b.dataset.v:b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));applySettings();save();});
-  bind('sCtrl','ctrl');bind('sMus','mus',1);bind('sSfx','sfx',1);bind('sVib','vib',1);bind('sQ','q');
+  bind('sCtrl','ctrl');bind('sMus','mus',1);bind('sSfx','sfx',1);bind('sVib','vib',1);bind('sQ','q');bind('sCy','cycle',1);bind('sMe','meteo',1);
   $('sX').onclick=()=>{closeModal();if(MODE==='play')pauseModal();};
   $('sReset').onclick=()=>{openModal(`<h2>Ricominciare?</h2><p>Perdi soldi, lavori fatti e valigette. Non si torna indietro.</p><div class="row"><button class="btn sec" id="rN" type="button">No</button><button class="btn red" id="rY" type="button">Sì, da capo</button></div>`);
     $('rN').onclick=()=>settingsModal();$('rY').onclick=()=>{try{localStorage.removeItem(SKEY);}catch(e){}location.reload();};};}
@@ -132,7 +142,7 @@ document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.b;
   b.addEventListener('contextmenu',e=>e.preventDefault());});
 $('wpn').onclick=()=>{cycleWeapon();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
 $('pause').onclick=()=>{if(!modalOpen)pauseModal();};
-function cycleWeapon(){const list=['pugni'].concat(['pistola','mitra'].filter(w=>P.ammo[w]>0));const i=list.indexOf(P.weap);P.weap=list[(i+1)%list.length];hudWeapon();sfxDoor();}
+function cycleWeapon(){const list=['pugni'].concat(['pistola','mitra','fucile','granate'].filter(w=>P.ammo[w]>0));const i=list.indexOf(P.weap);P.weap=list[(i+1)%list.length];hudWeapon();sfxDoor();}
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hb',KeyF:'fire',ControlLeft:'fire',ControlRight:'fire',ShiftLeft:'walk'};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=KEYMAP[e.code];
   if(modalOpen){if(e.code==='Escape'){e.preventDefault();closeModal();}return;}
@@ -144,11 +154,13 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='1.0',GAME_NEWS=[
-  'Prima uscita: tre quartieri (Porto, Centro e Colline) collegati dai ponti, 15 lavori per tre contatti diversi',
-  'Auto da rubare, traffico, pedoni e polizia che ti insegue fino a cinque stelle',
-  'Taxi, carrozzerie, armerie, 24 valigette nascoste e una radio con tre stazioni',
-  'Comandi touch con joystick (modalità Direzione o Volante) e tastiera sul computer'];
+const GAME_VER='2.0',GAME_NEWS=[
+  'Chi viene investito o colpito resta a terra sanguinante: arriva l’ambulanza a rianimarlo, oppure il carro funebre; i pompieri spengono le auto in fiamme',
+  'Giorno e notte con fari, lampioni, finestre accese e insegne al neon; pioggia e temporali',
+  'Luoghi nuovi: Duomo, mercato, cantiere con la gru, stadio, vigneti, spiaggia, navi e gru al porto, rottamaio con la pressa, distributori che esplodono',
+  'Mezzi nuovi: autobus, moto, limousine, fuoristrada, furgone dei gelati, ambulanza, carro funebre, autopompa, blindato della polizia',
+  '9 missioni nuove (pedinamenti, furgone bomba, inseguimenti, buste da raccogliere, pressa, salti, soccorsi) e lavori extra in ambulanza e da vigilante',
+  'Semafori, lampioni e idranti da abbattere, rampe per i salti, fucile e granate, posti di blocco ed elicottero della polizia'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;

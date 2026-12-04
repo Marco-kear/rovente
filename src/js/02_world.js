@@ -1,6 +1,6 @@
 /* ---------------- CITTÀ: tre quartieri divisi dal fiume, generati sempre uguali ---------------- */
 const MW=144,MH=112,Y0=4,Y1=108;
-const G=0,RD=1,SW=2,BL=3,WA=4,PK=5,PZ=6,DK=7,TR=8,PD=9,PO=10;
+const G=0,RD=1,SW=2,BL=3,WA=4,PK=5,PZ=6,DK=7,TR=8,PD=9,PO=10,DT=11,SD=12,VN=13;
 const NTILE=MW*MH;
 const map=new Uint8Array(NTILE).fill(WA),tdis=new Uint8Array(NTILE).fill(255);
 const tV=new Int16Array(NTILE).fill(-1),tH=new Int16Array(NTILE).fill(-1),tB=new Int16Array(NTILE).fill(-1),tTr=new Int16Array(NTILE).fill(-1);
@@ -38,12 +38,24 @@ const SITEDEF=[
   {key:'arm2',d:2,i:0,j:0,k:'gun',n:'Armeria del Colle',lab:'ARMERIA',roof:'#3a3436',h:50},
   {key:'lago',d:2,i:1,j:3,k:'park',n:'Parco del Lago',pond:1},
   {key:'rim1',d:2,i:0,j:2,k:'garage',n:'Rimessa degli Olmi',lab:'RIMESSA',roof:'#8a5c3c',h:42},
-  {key:'rim2',d:2,i:2,j:3,k:'garage',n:'Rimessa dei Pini',lab:'RIMESSA',roof:'#6f6a74',h:42}];
+  {key:'rim2',d:2,i:2,j:3,k:'garage',n:'Rimessa dei Pini',lab:'RIMESSA',roof:'#6f6a74',h:42},
+  // luoghi nuovi della 2.0
+  {key:'rottami',d:0,i:0,j:7,k:'scrap',n:'Rottamaio'},
+  {key:'gas0',d:0,i:2,j:5,k:'gas',n:'Distributore del Porto'},
+  {key:'duomo',d:1,i:2,j:4,k:'cathedral',n:'il Duomo'},
+  {key:'mercato',d:1,i:0,j:6,k:'market',n:'il Mercato'},
+  {key:'cantiere',d:1,i:3,j:3,k:'build',n:'il Cantiere'},
+  {key:'gas1',d:1,i:1,j:7,k:'gas',n:'Distributore Centrale'},
+  {key:'stadio',d:2,i:1,j:2,k:'stadium',n:'lo Stadio'},
+  {key:'vigna',d:2,i:0,j:1,k:'vine',n:'i Vigneti'},
+  {key:'vigna2',d:2,i:2,j:1,k:'vine',n:'i Vigneti'},
+  {key:'gas2',d:2,i:1,j:4,k:'gas',n:'Distributore del Colle'}];
+const OVL=[],GASP=[]; // oggetti alti sopra le auto (gru, navi, pensiline) e pompe di benzina
 function bridgeLocked(k){return!S||S.unlock<BR[k].need;}
 function solidCar(x,y){if(!inMap(x,y))return true;const i=y*MW+x,t=map[i];if(t===BL||t===WA||t===PO)return true;const b=tBr[i];return b>=0&&x===BR[b].bx&&bridgeLocked(b);}
 const isX=(x,y)=>inMap(x,y)&&tV[ti(x,y)]>=0&&tH[ti(x,y)]>=0;
 const isRoad=(x,y)=>tile(x,y)===RD;
-const pedWalk=t=>t===SW||t===PZ||t===PD||t===DK||t===PK;
+const pedWalk=t=>t===SW||t===PZ||t===PD||t===DK||t===PK||t===SD;
 function distAt(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);if(!inMap(tx,ty))return-1;const d=tdis[ti(tx,ty)];if(d!==255)return d;if(tx<51)return 0;if(tx<98)return 1;return 2;}
 function X(d,i,j){const D=DIST[d];return{x:(D.VX[i]+1)*T,y:(D.HY[j]+1)*T};}
 const ROOF_P=['#7d8b8f','#a3523a','#5f7f6e','#8c7a5b','#6c7480','#9b6a3f'],CONT=['#c0392b','#2e86c1','#e67e22','#27ae60','#8e44ad','#d4ac0d','#16a085','#c2456b'];
@@ -54,15 +66,30 @@ function addBld(x0,y0,x1,y1,h,st,roof,wall,o,rg){
   const b=Object.assign({id:blds.length,x0:x0*T,y0:y0*T,x1:x1*T,y1:y1*T,cx:(x0+x1)*T/2,cy:(y0+y1)*T/2,h:Math.round(h),st,roof,wall:wall||shade(roof,-.35),deco:[]},o||{});
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=ti(x,y);map[i]=BL;tB[i]=b.id;}
   if(rg)makeDeco(b,rg);blds.push(b);return b;}
-function makeDeco(b,rg){const w=b.x1-b.x0,h=b.y1-b.y0;
-  if(b.st==='cont'||b.st==='house'||b.st==='faro')return;
-  if(b.st==='ware'){const vert=h>w,n=Math.max(1,Math.floor((vert?h:w)/90));for(let k=0;k<n;k++){const t=(k+.5)/n;b.deco.push(vert?{t:'sky',x:b.x0+w*.3,y:b.y0+h*t-10,w:w*.4,h:20}:{t:'sky',x:b.x0+w*t-10,y:b.y0+h*.3,w:20,h:h*.4});}return;}
-  if(b.st==='tower'&&w>=190&&h>=190&&rg()<.5)b.deco.push({t:'heli',x:b.cx,y:b.cy,r:Math.min(w,h)*.3});
-  else if(b.st==='tower'&&rg()<.7)b.deco.push({t:'box',x:b.x0+w*(.2+rg()*.2),y:b.y0+h*(.2+rg()*.2),w:w*.35,h:h*.3});
-  const n=Math.min(6,Math.floor(w*h/9000)+1);
+function makeDeco(b,rg){const w=b.x1-b.x0,h=b.y1-b.y0,d=Math.max(0,distAt(b.cx,b.cy));
+  if(b.st==='house'){if(rg()<.7)b.deco.push({t:'chim',x:b.x0+10+rg()*(w-30),y:b.y0+8+rg()*(h-26)});return;}
+  if(b.st==='cont'||b.st==='faro')return;
+  if(b.st==='ware'){const vert=h>w,n=Math.max(1,Math.floor((vert?h:w)/90));for(let k=0;k<n;k++){const t=(k+.5)/n;b.deco.push(vert?{t:'sky',x:b.x0+w*.3,y:b.y0+h*t-10,w:w*.4,h:20}:{t:'sky',x:b.x0+w*t-10,y:b.y0+h*.3,w:20,h:h*.4});}
+    if(rg()<.3)b.deco.push({t:'sol',x:b.x0+12,y:b.y0+12,w:Math.min(90,w-24),h:Math.min(50,h-24)});return;}
+  const big=w>=190&&h>=190;
+  if(b.st==='tower'){const r=rg();if(big&&r<.35)b.deco.push({t:'heli',x:b.cx,y:b.cy,r:Math.min(w,h)*.3});
+    else if(big&&r<.55)b.deco.push({t:'rpool',x:b.x0+w*.22,y:b.y0+h*.25,w:w*.5,h:h*.3});
+    else if(r<.7)b.deco.push({t:'gar',x:b.x0+w*.15,y:b.y0+h*.18,w:w*.45,h:h*.4});
+    else b.deco.push({t:'box',x:b.x0+w*(.2+rg()*.2),y:b.y0+h*(.2+rg()*.2),w:w*.35,h:h*.3});
+    if(b.h>230)b.deco.push({t:'avi',x:b.x1-14,y:b.y0+14},{t:'avi',x:b.x0+14,y:b.y1-14});}
+  if((b.st==='office'||b.st==='flat'||b.st==='tower')&&rg()<(d===1?.4:.16)&&w>=120){const sw=Math.min(w-30,150);b.deco.push({t:'sign',x:b.cx-sw/2,y:b.y1-46,w:sw,h:28,txt:pickr(rg,NEON),col:pickr(rg,['#ff3d7f','#4aa8ff','#5ee38a','#ffd23f','#ff7a1a','#c77dff'])});}
+  if((b.st==='flat'||b.st==='office')&&rg()<.25)b.deco.push({t:'sol',x:b.x0+12,y:b.y0+12,w:Math.min(80,w*.45),h:Math.min(56,h*.35)});
+  if(rg()<.3)b.deco.push({t:'ant',x:b.x1-22,y:b.y0+22});
+  const n=Math.min(5,Math.floor(w*h/11000)+1);
   for(let k=0;k<n;k++){const r=rg();const dw=12+rg()*12,dh=10+rg()*10;let x=b.x0+10+rg()*(w-20-dw),y=b.y0+10+rg()*(h-20-dh);
     if(b.st==='special'&&Math.abs(x+dw/2-b.cx)<w*.3&&Math.abs(y+dh/2-b.cy)<h*.3)continue;
+    if(b.deco.some(q=>q.w&&x<q.x+q.w&&x+dw>q.x&&y<q.y+q.h&&y+dh>q.y))continue;
     b.deco.push(r<.6?{t:'ac',x,y,w:dw,h:dh}:r<.85?{t:'vent',x:x+dw/2,y:y+dh/2,r:5+rg()*4}:{t:'tank',x:x+dw/2,y:y+dh/2,r:9+rg()*5});}}
+/* oggetti solidi rotondi (fontane, pompe di benzina, cumuli di rottami): indice per casella */
+const solids=[],SOLT=new Map();
+function addSolid(k,x,y,r,o){const s=Object.assign({id:solids.length,k,x,y,r,off:false},o||{});solids.push(s);
+  for(let ty=Math.floor((y-r)/T);ty<=Math.floor((y+r)/T);ty++)for(let tx=Math.floor((x-r)/T);tx<=Math.floor((x+r)/T);tx++){if(!inMap(tx,ty))continue;const i=ti(tx,ty);let l=SOLT.get(i);if(!l){l=[];SOLT.set(i,l);}l.push(s.id);}
+  if(k==='pump')GASP.push(s);return s;}
 function addTree(x,y,rg){const i=ti(x,y);map[i]=TR;tTr[i]=trees.length;trees.push({tx:x,ty:y,x:(x+.5)*T+(rg()-.5)*14,y:(y+.5)*T+(rg()-.5)*14,r:24+rg()*9,v:Math.floor(rg()*3)});}
 function split(x0,y0,x1,y1,mx,rg,out){const w=x1-x0,h=y1-y0;if((w<=mx&&h<=mx)||(w<6&&h<6)){out.push([x0,y0,x1,y1]);return;}
   if(w>=h){const s=x0+3+Math.floor(rg()*(w-5));split(x0,y0,s,y1,mx,rg,out);split(s,y0,x1,y1,mx,rg,out);}
@@ -87,7 +114,7 @@ function leaf(st,x0,y0,x1,y1,rg){const w=x1-x0,h=y1-y0,r=rg();
     else if(r<.96&&h>=2)parking(x0,y0,x1,y1);else park(x0,y0,x1,y1,rg,.35);
   }else{
     if(r<.74&&w>=3&&h>=3){fillR(x0,y0,x1,y1,G);const hw=Math.min(3,w-1),hh=Math.min(3,h-1),hx=x0+Math.floor(rg()*(w-hw+1)),hy=y0+Math.floor(rg()*(h-hh+1));
-      addBld(hx,hy,hx+hw,hy+hh,30+rg()*16,'house',pickr(rg,HOUSE),'#e6d8c3');
+      addBld(hx,hy,hx+hw,hy+hh,30+rg()*16,'house',pickr(rg,HOUSE),'#e6d8c3',null,rg);
       if(rg()<.4)for(let k=0;k<8;k++){const px=x0+Math.floor(rg()*(w-1)),py=y0+Math.floor(rg()*h);if(map[ti(px,py)]===G&&map[ti(px+1,py)]===G){map[ti(px,py)]=PO;map[ti(px+1,py)]=PO;break;}}
       for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(map[ti(x,y)]===G&&rg()<.28)addTree(x,y,rg);}
     else if(r<.94)park(x0,y0,x1,y1,rg,.33);else fillR(x0,y0,x1,y1,PZ);
@@ -95,7 +122,28 @@ function leaf(st,x0,y0,x1,y1,rg){const w=x1-x0,h=y1-y0,r=rg();
 function fillSite(s,x0,y0,x1,y1,rg){
   const pos={x:(x0+x1)/2*T,y:(y1-1)*T};
   if(s.k==='park'){park(x0,y0,x1,y1,rg,.3);if(s.pond){fillR(x0+2,y0+2,x1-2,y1-4,WA);for(let x=x0+2;x<x1-2;x++){map[ti(x,y1-4)]=PZ;}}fillR(x0,y1-2,x1,y1,PZ);}
-  else if(s.k==='plaza'){fillR(x0,y0,x1,y1,PZ);addTree(x0,y0,rg);addTree(x1-1,y0,rg);addTree(x0,y1-1,rg);addTree(x1-1,y1-1,rg);pos.y=(y0+y1)/2*T;}
+  else if(s.k==='plaza'){fillR(x0,y0,x1,y1,PZ);addTree(x0,y0,rg);addTree(x1-1,y0,rg);addTree(x0,y1-1,rg);addTree(x1-1,y1-1,rg);pos.y=(y1-1)*T;
+    addSolid('fount',(x0+x1)/2*T,(y0+y1-2)/2*T,52,{});}
+  else if(s.k==='scrap'){fillR(x0,y0,x1,y1,DT);addBld(x0,y0,x0+3,y0+3,64,'crusher','#e9b22b','#6b5a2a');fillR(x1-5,y1-2,x1,y1,PD);pos.x=(x1-2.5)*T;
+    for(let k=0;k<5;k++){const px=x0+3.6+k*1.05+rg()*.3,py=y0+.8+rg()*1.4;addSolid('wreck',px*T,py*T,22,{a:rg()*TAU,n:1+Math.floor(rg()*3),col:pickr(rg,['#5d4a3a','#4a5560','#6b3b30','#3e4a3a'])});}}
+  else if(s.k==='cathedral'){fillR(x0,y0,x1,y1,PZ);const cx=Math.floor((x0+x1)/2),g={id:s.key};
+    addBld(cx-1,y0+1,cx+2,y1-1,110,'church','#b5553a','#d9c7a8',{grp:g,ridge:'v'});
+    addBld(x0,y0+3,x1,y0+5,110,'church','#b5553a','#d9c7a8',{grp:g,ridge:'h'});
+    addBld(cx-1,y0+3,cx+2,y0+5,180,'dome','#6f9688','#d9c7a8',{grp:g,round:1});
+    addBld(x0,y0+1,x0+1,y0+2,250,'bell','#a14a33','#d9c7a8',{grp:g});pos.y=(y1-.5)*T;}
+  else if(s.k==='market'){fillR(x0,y0,x1,y1,PZ);const AW=[['#e94e3c','#fff3e6'],['#2f7fbf','#fff3e6'],['#3fa35a','#fff3e6'],['#f2c230','#7a4a20'],['#c2456b','#fff3e6']];
+    for(let x=x0;x<x1;x+=2)for(let y=y0+1;y<y1-1;y+=2)if(rg()<.88){const a=pickr(rg,AW);addBld(x,y,x+1,y+1,24,'stall',a[0],'#7a5a3a',{aw:a[1]});}}
+  else if(s.k==='build'){fillR(x0,y0,x1,y1,DT);addBld(x0+1,y0+1,x1-1,y1-3,150,'frame','#9aa0a6','#8a8f96');
+    OVL.push({t:'tcrane',x:(x1-.5)*T,y:(y1-1.5)*T,h:380,len:330,a:rg()*TAU,sp:.12});
+    for(let k=0;k<3;k++)addSolid('pile',(x0+1+k*1.6)*T,(y1-1.3)*T,16,{col:pickr(rg,['#c9b37a','#8a6a49','#9aa0a6'])});}
+  else if(s.k==='gas'){const gy=Math.max(y0,y1-9);if(gy>y0)park(x0,y0,x1,gy,rg,.3);fillR(x0,gy,x1,y1,PD);
+    addBld(x0,gy,x0+2,gy+2,42,'special','#2f9e8f','#c9ced4',{lab:'BAR',icon:'gas'},rg);
+    const cx=(x0+x1+1)/2,cy=gy+(y1-gy)/2;OVL.push({t:'canopy',x0:(cx-2.3)*T,x1:(cx+2.3)*T,y0:(cy-1.2)*T,y1:(cy+1.2)*T,col:'#e23b3b'});
+    for(const dx of[-1.2,0,1.2]){addSolid('pump',(cx+dx)*T,cy*T,10,{hp:30});}pos.x=cx*T;pos.y=(y1-.5)*T;}
+  else if(s.k==='stadium'){fillR(x0,y0,x1,y1,PZ);addBld(x0+1,y0+1,x1-1,y1-1,72,'stadium','#8c8f96','#7a7f88');
+    for(const[fx,fy]of[[x0+1,y0+1],[x1-1,y0+1],[x0+1,y1-1],[x1-1,y1-1]])OVL.push({t:'flood',x:fx*T,y:fy*T,h:200});}
+  else if(s.k==='vine'){fillR(x0,y0,x1,y1,VN);const hx=rg()<.5?x0:x1-3,hy=y0+1;fillR(hx-0,hy-1,hx+3,hy+4,G);addBld(hx,hy,hx+3,hy+3,40,'house','#b5553a','#e6d8c3');
+    for(let k=0;k<4;k++){const tx=hx+Math.floor(rg()*3),ty=hy+3;if(map[ti(tx,ty)]===G)addTree(tx,ty,rg);}}
   else if(s.k==='containers'){fillR(x0,y0,x1,y1,DK);for(let x=x0;x+1<=x1;x+=2)for(let y=y0;y+2<=y1-3;y+=3){const c=pickr(rg,CONT);addBld(x,y,x+1,y+2,rg()<.4?58:30,'cont',c,shade(c,-.3));}fillR(x0,y1-2,x1,y1,PD);}
   else{const top=Math.max(y0,y1-2-7);if(top>y0){park(x0,y0,x1,top,rg,.35);}
     fillR(x0,y1-2,x1,y1,PD);
@@ -137,6 +185,8 @@ function genWorld(){
     pickups.push({kind:'health',x:o.x-T*1.4,y:o.y,d});pickups.push({kind:'armor',x:po.x+T*1.4,y:po.y,d});
     const w=randTile(d,[SW],rg);if(w)pickups.push({kind:d===0?'pistola':'mitra',x:(w.x+.5)*T,y:(w.y+.5)*T,d});
     const w2=randTile(d,[SW,DK],rg);if(w2)pickups.push({kind:'pistola',x:(w2.x+.5)*T,y:(w2.y+.5)*T,d});}
+  for(let y=Y0+2;y<Y1-2;y++)for(let x=140;x<142;x++){const i=ti(x,y);map[i]=SD;tdis[i]=2;}
+  genExtras();
   pickups.forEach((p,i)=>{p.i=i;p.t=0;});
   // alberi coperti da altro (laghetto, piazzole): via
   const keep=trees.filter(t=>map[ti(t.tx,t.ty)]===TR);trees.length=0;tTr.fill(-1);
@@ -152,7 +202,7 @@ function buildIndex(){for(let i=0;i<CXN*CYN;i++){bldIdx.push([]);treeIdx.push([]
   trees.forEach((t,i)=>{const cx=Math.floor(t.x/CW),cy=Math.floor(t.y/CW);treeIdx[cy*CXN+cx].push(i);});}
 /* mappa in miniatura: un pixel per casella (radar e mappa completa) */
 const mini=document.createElement('canvas');mini.width=MW;mini.height=MH;
-const MINIC={[G]:'#3e6b33',[RD]:'#55545c',[SW]:'#857d73',[WA]:'#1d4864',[PK]:'#4f4e55',[PZ]:'#8a6e55',[DK]:'#6b665f',[TR]:'#2c5427',[PD]:'#9a8a5c',[PO]:'#3aa7c4'};
+const MINIC={[DT]:'#7a6248',[SD]:'#d9c28a',[VN]:'#556b2f',[G]:'#3e6b33',[RD]:'#55545c',[SW]:'#857d73',[WA]:'#1d4864',[PK]:'#4f4e55',[PZ]:'#8a6e55',[DK]:'#6b665f',[TR]:'#2c5427',[PD]:'#9a8a5c',[PO]:'#3aa7c4'};
 function renderMini(){const g=mini.getContext('2d'),im=g.createImageData(MW,MH);
   for(let i=0;i<NTILE;i++){let c=MINIC[map[i]];if(map[i]===BL){const b=blds[tB[i]];c=b.st==='special'?b.roof:shade(b.roof,-.45);}
     if(map[i]===RD&&tBr[i]>=0&&tdis[i]===255)c='#6d6c74';

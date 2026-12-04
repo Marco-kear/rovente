@@ -15,19 +15,20 @@ function planTurn(c,nx,ny){const ai=c.ai,dir=ai.dir,i=ti(nx,ny),vx=VR[tV[i]].x,h
   if(!opts.length){const ut=P2(-1.5,-.5);ai.plan=[P2(-.4,.4),P2(.4,0),P2(-.4,-.5),ut].map(p=>({x:p.x,y:p.y,v:70}));ai.ndir=(dir+2)%4;ai.C={x:Cx,y:Cy};return;}
   let tot=0;for(const o of opts)tot+=o.p;let r0=R()*tot,ch=opts[0];for(const o of opts){r0-=o.p;if(r0<=0){ch=o;break;}}
   if(ai.want!=null){const best=opts.find(o=>o.nd===ai.want);if(best)ch=best;}
-  ai.plan=ch.w.map(p=>({x:p.x,y:p.y,v:ch.v}));ai.ndir=ch.nd;ai.C={x:Cx,y:Cy};ai.inX=false;ai.wait=0;}
+  ai.plan=ch.w.map(p=>({x:p.x,y:p.y,v:ch.v}));ai.ndir=ch.nd;ai.C={x:Cx,y:Cy};ai.inX=false;ai.wait=0;ai.L=LIGHTS.get(ti(vx,hy))||null;}
 function steerTo(c,x,y,k){const d=angDiff(Math.atan2(y-c.y,x-c.x),c.a);c.steer=clamp(d*(k||2.4),-1,1);return d;}
-function obstacleAhead(c,look){const ca=Math.cos(c.a),sa=Math.sin(c.a),hl=c.t.l/2,hw=c.t.w/2;let best=1e9,obj=null;
+function obstacleAhead(c,look,skipDown){const ca=Math.cos(c.a),sa=Math.sin(c.a),hl=c.t.l/2,hw=c.t.w/2;let best=1e9,obj=null;
   const test=(x,y,hl2,hw2,o)=>{const dx=x-c.x,dy=y-c.y;if(Math.abs(dx)>look+hl+60||Math.abs(dy)>look+hl+60)return;const u=dx*ca+dy*sa,v=-dx*sa+dy*ca;
     if(u>0&&Math.abs(v)<hw+hw2+5){const g=u-hl-hl2;if(g<look&&g<best){best=g;obj=o;}}};
   for(const o of cars)if(o!==c&&!o.gone)test(o.x,o.y,o.t.l/2,o.t.w/2,o);
-  for(const p of peds)if(p.st!=='down'||1)test(p.x,p.y,6,6,p);
+  for(const p of peds)if(!(skipDown&&isDown(p)))test(p.x,p.y,6,6,p);
   if(P.ped&&!P.car&&!P.dead)test(P.ped.x,P.ped.y,6,6,P.ped);
   return obj?{g:best,o:obj}:null;}
 function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T);let gx,gy,vmax=ai.cruise*(ai.panic>0?1.45:1);
   ai.panic=Math.max(0,ai.panic-dt);
   if(ai.plan.length){const w=ai.plan[0];gx=w.x;gy=w.y;vmax=Math.min(vmax,w.v);
     if(ai.C&&!ai.inX&&Math.abs(c.x-ai.C.x)<T*1.05&&Math.abs(c.y-ai.C.y)<T*1.05)ai.inX=true;
+    if(ai.L&&!ai.inX&&!ai.flee&&ai.C){const dC=Math.hypot(c.x-ai.C.x,c.y-ai.C.y),ls=lightState(ai.L,ai.dir%2===1);if(ls===2||(ls===1&&dC>T*2.3))vmax=Math.min(vmax,Math.max(0,(dC-T*2.1)*1.4));}
     if(D2(c.x,c.y,w.x,w.y)<28*28){ai.plan.shift();if(!ai.plan.length){ai.dir=ai.ndir;ai.C=null;}}
     else if(ai.C&&!ai.inX&&ai.wait<2.5){ // precedenza: aspetta se l'incrocio è occupato
       for(const o of cars){if(o===c||o.dead)continue;if(Math.abs(o.x-ai.C.x)<T*1.1&&Math.abs(o.y-ai.C.y)<T*1.1&&Math.abs(angDiff(o.a,c.a))>.5&&cspd(o)>8){const dd=Math.hypot(c.x-ai.C.x,c.y-ai.C.y);if(dd<T*2.1){vmax=0;ai.wait+=dt;}break;}}}}
@@ -35,7 +36,9 @@ function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T)
     if(lc==null){ai.lost+=dt;const ld=inMap(tx,ty)?laneDirAt(tx,ty):-1;if(ld>=0)ai.dir=ld;gx=c.x+f[0]*90;gy=c.y+f[1]*90;vmax=Math.min(vmax,90);}
     else{ai.lost=0;if(f[0]){gx=c.x+f[0]*95;gy=lc;}else{gx=lc;gy=c.y+f[1]*95;}}
     const nx=tx+f[0],ny=ty+f[1];
-    if(isX(nx,ny)&&!isX(tx,ty))planTurn(c,nx,ny);
+    const n2x=nx+f[0],n2y=ny+f[1];
+    if(!isX(tx,ty)&&!isX(nx,ny)&&isX(n2x,n2y))planTurn(c,n2x,n2y);
+    else if(isX(nx,ny)&&!isX(tx,ty))planTurn(c,nx,ny);
     else if(!isRoad(nx,ny)&&isRoad(tx,ty)&&!isX(tx,ty)&&lc!=null){ai.dir=(ai.dir+2)%4;}}
   const ob=obstacleAhead(c,40+Math.abs(c.vf)*.5);
   if(ob){const os=ob.o.vx!=null?Math.hypot(ob.o.vx,ob.o.vy):0;vmax=Math.min(vmax,Math.max(0,(ob.g-14)*1.6),ob.g<55?os:9e9);
@@ -48,7 +51,8 @@ function aiTraffic(c,dt){const ai=c.ai,tx=Math.floor(c.x/T),ty=Math.floor(c.y/T)
 /* ---------------- RICERCATO: livello da 0 a 5 ---------------- */
 const WL={heat:0,lvl:0,evade:0,seen:0};
 const WANT_N=[0,2,3,4,6,8];
-function policeNear(x,y,r){for(const c of cars)if(c.type==='police'&&c.drv&&!c.dead&&D2(c.x,c.y,x,y)<r*r)return true;for(const p of peds)if(p.kind==='cop'&&p.st!=='down'&&D2(p.x,p.y,x,y)<r*r)return true;return false;}
+const isCop=c=>c.type==='police'||c.type==='blindato';
+function policeNear(x,y,r){for(const c of cars)if(isCop(c)&&c.drv&&!c.dead&&D2(c.x,c.y,x,y)<r*r)return true;for(const p of peds)if(p.kind==='cop'&&!isDown(p)&&D2(p.x,p.y,x,y)<r*r)return true;if(HELI&&HELI.sees&&D2(HELI.x,HELI.y,x,y)<r*r)return true;return false;}
 function crime(amt,x,y,always){if(MODE!=='play'||P.dead)return;const seen=always||policeNear(x,y,900)||R()<.3;if(!seen)return;
   const before=WL.lvl;WL.heat=Math.min(5.99,WL.heat+amt);WL.lvl=Math.floor(WL.heat);WL.evade=0;if(WL.lvl>before){hudStars(true);if(before===0)toast('La polizia ti cerca!',1800);}}
 function setWanted(n){WL.heat=Math.max(WL.heat,n+.3);WL.lvl=Math.floor(WL.heat);WL.evade=0;hudStars(true);}
@@ -105,16 +109,16 @@ function spawnRoadSpot(rmin,rmax,ok){const f=focus();for(let k=0;k<30;k++){const
     return{x:px,y:py,dir};}return null;}
 function spawnTraffic(){const f=focus(),d=Math.max(0,distAt(f.x,f.y)),D=DIST[d];let n=0;
   for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&!c.mis&&D2(c.x,c.y,f.x,f.y)<1500*1500)n++;
-  if(n>=D.cars)return;const s=spawnRoadSpot(700,1250);if(!s)return;
-  let type=pick(TRAFFIC_T);if(R()<.08)type='police';if(d===0&&R()<.15)type=pick(['furgone','camion','pickup']);if(d===2&&R()<.2)type=pick(['saetta','bestia','pickup']);
+  if(n>=Math.round(D.cars*(1-ENV.dark*.3)))return;const s=spawnRoadSpot(700,1250);if(!s)return;
+  let type=pick(TRAF[d]);if(R()<.07)type='police';
   const c=mkCar(type,s.x,s.y,s.dir*Math.PI/2);trafficAI(c,s.dir);const v=rnd(60,130);c.vx=Math.cos(c.a)*v;c.vy=Math.sin(c.a)*v;
   if(type==='police'&&WL.lvl>0)chaseAI(c);}
-function spawnPolice(){if(WL.lvl<=0)return;const f=focus();let n=0;for(const c of cars)if(c.type==='police'&&c.ai&&c.ai.mode==='chase')n++;
-  for(const c of cars)if(c.type==='police'&&c.ai&&c.ai.mode==='traffic'&&!c.dead&&D2(c.x,c.y,f.x,f.y)<1300*1300){chaseAI(c);n++;}
+function spawnPolice(){if(WL.lvl<=0)return;const f=focus();let n=0;for(const c of cars)if(isCop(c)&&c.ai&&c.ai.mode==='chase')n++;
+  for(const c of cars)if(isCop(c)&&c.ai&&c.ai.mode==='traffic'&&!c.dead&&D2(c.x,c.y,f.x,f.y)<1300*1300){chaseAI(c);n++;}
   if(n>=WANT_N[WL.lvl])return;const s=spawnRoadSpot(850,1300);if(!s)return;
-  const c=mkCar('police',s.x,s.y,s.dir*Math.PI/2);chaseAI(c);c.a=Math.atan2(f.y-s.y,f.x-s.x);}
+  const c=mkCar(WL.lvl>=4&&R()<.4?'blindato':'police',s.x,s.y,s.dir*Math.PI/2);chaseAI(c);c.a=Math.atan2(f.y-s.y,f.x-s.x);}
 function spawnPeds(){const f=focus(),d=Math.max(0,distAt(f.x,f.y));let n=0;for(const p of peds)if(p.kind==='civ'&&D2(p.x,p.y,f.x,f.y)<1200*1200)n++;
-  if(n>=DIST[d].peds)return;
+  if(n>=Math.round(DIST[d].peds*(1-ENV.dark*.5)*(1-ENV.rain*.3)))return;
   for(let k=0;k<20;k++){const a=R()*TAU,r=rnd(520,1050),x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,tx=Math.floor(x/T),ty=Math.floor(y/T);
     if(!inMap(tx,ty)||map[ti(tx,ty)]!==SW)continue;const px=(tx+.5)*T+rnd(-14,14),py=(ty+.5)*T+rnd(-14,14);if(inView(px,py,40))continue;mkPed(px,py,'civ');return;}}
 function slotsUpd(){const f=focus();
