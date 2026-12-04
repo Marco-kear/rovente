@@ -13,7 +13,7 @@ function drawCar(c){const s=carSprite(c.type,c.col,c.dead),z=c.z||0,sc=1+z/320;l
     if(c.blinkT>gt&&c.blinkS&&((gt*3.4)|0)%2){ctx.fillStyle='#ffb020';const sy=c.blinkS>0?hw-2.5:-hw+2.5;ctx.beginPath();ctx.arc(hl-3,sy,2.3,0,TAU);ctx.arc(-hl+3,sy,2.3,0,TAU);ctx.fill();}}
   if(c.t.bike&&c.drv){const pp=c.drv==='P'?P.ped:null;ctx.fillStyle=pp?pp.shirt:(c.rc||(c.rc=pick(SHIRTS)));ctx.beginPath();ctx.ellipse(-2,0,6,8,0,0,TAU);ctx.fill();ctx.fillStyle=pp?'#1a1a1a':(c.hc||(c.hc=pick(['#d83a3a','#f4f4f4','#1a1a1a','#2f7fbf'])));ctx.beginPath();ctx.arc(1,0,4.8,0,TAU);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(2,-1.5,1.8,0,TAU);ctx.fill();ctx.fillStyle=pp?pp.skin:'#e2a57e';ctx.beginPath();ctx.arc(8,-5,2.2,0,TAU);ctx.arc(8,5,2.2,0,TAU);ctx.fill();}
-  ctx.restore();ctx.globalAlpha=1;}
+  ctx.restore();ctx.globalAlpha=1;drawRotor(c);if(c===P.car)drawPax(c);}
 function drawParts(top){for(const p of parts){if(!inView(p.x,p.y,60))continue;const k=p.t/p.life;
   if(top!==(p.ty==='text'||p.ty==='hsmoke')||p.ty==='fire'||p.ty==='flash')continue;
   if(p.ty==='smoke'){ctx.fillStyle=`rgba(60,58,62,${(p.a0||.45)*(1-k)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.fill();}
@@ -68,12 +68,13 @@ function render(){frameNo++;ckBudget=frameNo<4?60:3;setView();
   drawSolids();
   for(const c of cars)if(!(c.z>0)&&inView(c.x,c.y,60))drawCar(c);
   for(const p of peds)if(!isDown(p)&&pedVis(p)&&inView(p.x,p.y,30))drawPed(p);
-  if(P.ped&&!P.ped.inCar&&MODE!=='title'&&P.ped.st!=='down')drawPed(P.ped);
+  if(P.ped&&!P.ped.inCar&&MODE!=='title'&&P.ped.st!=='down'){if(P.ped.swim)drawSwimmer(P.ped);else drawPed(P.ped);if(VT.chute)drawChute(P.ped);}
   drawAnimals(false);if(MODE!=='title'){drawVita();drawGps();}
-  for(const c of cars)if(c.z>0&&inView(c.x,c.y,90))drawCar(c);
+  for(const c of cars)if(c.z>0&&c.z<=40&&inView(c.x,c.y,90))drawCar(c);
   drawBullets();drawGren();drawParts(false);drawTrees();drawTallProps();
   lightPass();glowPass();
   for(const b of visibleBlds())if(!curI||b.int!==curI.id)drawBld(b);
+  for(const c of cars)if(c.z>40&&inView(c.x,c.y,260))drawCar(c);
   if(curI)dimOutside(curI);
   drawBarriers();drawAnimals(true);drawHeli();drawFloatMarks();drawParts(true);drawBubbles();
   if(!curI)rainPass(lastRdt);screenFx();
@@ -96,7 +97,7 @@ function update(dt){gt+=dt;
   lifeWorld(dt);animalsUpd(dt);bulUpd(dt);partsUpd(dt);grenUpd(dt);bloodUpd(dt);envUpd(dt);propsUpd(dt);emsUpd(dt);heliUpd(dt);
   mgrT-=dt;if(mgrT<=0){mgrT=.25;spawnTraffic();spawnPeds();slotsUpd();despawn();if(MODE==='play')spawnPolice();}
   if(MODE==='play'){fieldT-=dt;if(WL.lvl>0&&fieldT<=0){fieldT=.4;bfs(FD,Math.floor(WL.lx/T),Math.floor(WL.ly/T),46);}
-    wantedUpd(dt);interiorUpd(dt);vitaUpd(dt);gpsUpd(dt);bustCheck(dt);missionUpd(dt);taxiUpd(dt);jobsUpd(dt);roadblockUpd(dt);sitesUpd();pickupsUpd();hudEnv();
+    wantedUpd(dt);interiorUpd(dt);vitaUpd(dt);gpsUpd(dt);crewUpd2(dt);swimUpd(dt);if(!P.dead&&!P.car)bumpPeds(dt);bustCheck(dt);missionUpd(dt);taxiUpd(dt);jobsUpd(dt);roadblockUpd(dt);sitesUpd();pickupsUpd();hudEnv();
     S.st.time+=dt;if(P.car)S.st.km+=cspd(P.car)*dt/8000;
     saveT-=dt;if(saveT<=0){saveT=15;save();}}
   if(P.car){P.ped.x=P.car.x;P.ped.y=P.car.y;}
@@ -144,5 +145,5 @@ function boot(){S=loadSave();ENV.tod=S.tod!=null?S.tod:18.2;genWorld();P.ped=new
     ema=ema*.95+ft*.05;if(ema>26&&QDPR>1){slow+=ft;if(slow>4000){QDPR=Math.max(1,QDPR-.5);resize();slow=0;}}else slow=0;
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
-  window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,MIS,startMission:(d,i)=>startMission(d,i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden,trees,VT,useItem,invAdd,shopModal2,homeModal,doAct,findAct,DIST,th,tv,taxiCall,gps:(x,y)=>gpsSet(x,y),GPSo:()=>GPS,ROADS,tRd};}
+  window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,MIS,startMission:(d,i)=>startMission(d,i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden,trees,VT,useItem,invAdd,shopModal2,homeModal,doAct,findAct,DIST,th,tv,taxiCall,gps:(x,y)=>gpsSet(x,y),GPSo:()=>GPS,ROADS,tRd,get ISL(){return ISLPORT.y}};}
 

@@ -150,8 +150,8 @@ function spawnPeds(){const f=focus(),d=Math.max(0,distAt(f.x,f.y));let n=0;for(c
     if(!inMap(tx,ty))continue;const tt=map[ti(tx,ty)];if(!(tt===SW||DIST[d].ext&&(tt===SD||tt===DT||tt===PZ||tt===G&&R()<.3)))continue;const px=(tx+.5)*T+rnd(-14,14),py=(ty+.5)*T+rnd(-14,14);if(inView(px,py,40))continue;mkPed(px,py,'civ');return;}}
 function slotsUpd(){const f=focus();
   for(const s of slots){const d=D2(s.x,s.y,f.x,f.y);
-    if(d<1300*1300){if(!s.st)s.st=R()<.5?1:2;if(s.st===1&&!s.car&&!inView(s.x,s.y,60)){let clear=true;for(const c of cars)if(D2(c.x,c.y,s.x,s.y)<50*50){clear=false;break;}
-        if(clear){const c=mkCar(s.types?pick(s.types):pick(['pulce','berlina','berlina','saetta','bestia','pickup','furgone','pulce']),s.x,s.y,s.a+(R()<.5?Math.PI:0));c.parked=true;c.slot=s;s.car=c;}}}
+    if(d<1300*1300){if(!s.st)s.st=s.always?1:R()<.5?1:2;if(s.st===1&&!s.car&&!inView(s.x,s.y,60)){let clear=true;for(const c of cars)if(D2(c.x,c.y,s.x,s.y)<50*50){clear=false;break;}
+        if(clear){const c=mkCar(s.types?pick(s.types):pick(['pulce','berlina','berlina','saetta','bestia','pickup','furgone','pulce']),s.x,s.y,s.a+(s.fixA?0:R()<.5?Math.PI:0));c.parked=true;c.slot=s;s.car=c;}}}
     else if(d>1700*1700){if(s.car&&s.car.parked&&!s.car.keep&&!s.car.mis){removeCar(s.car);}s.st=0;}}}
 function despawn(){const f=focus();
   for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c===P.car||c.mis)continue;const d=D2(c.x,c.y,f.x,f.y);

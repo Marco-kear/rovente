@@ -2,7 +2,7 @@
    Le persone vanno al bar, al ristorante e a fare la spesa (ed escono con le buste), tornano a casa,
    aspettano l'autobus e ci salgono, parcheggiano l'auto e vanno a piedi, riprendono l'auto parcheggiata,
    si siedono sulle panchine, chiacchierano, telefonano, si fermano a guardare un incidente e chiamano la polizia. */
-const LIFE_ST={goal:1,sit:1,wait:1,board:1,chat:1,gawk:1,call:1,hands:1,work:1,inside:1,lie:1};
+const LIFE_ST={follow:1,board2:1,fight:1,goal:1,sit:1,wait:1,board:1,chat:1,gawk:1,call:1,hands:1,work:1,inside:1,lie:1};
 let STOPS=[],BENCH=[];const STOPT=new Map();let DOORIDX=null;
 function genLife(){STOPS=PROPS.filter(p=>p.t==='stop');BENCH=PROPS.filter(p=>p.t==='bench');
   for(const s of STOPS){const d=Math.round((((s.a%TAU)+TAU)%TAU)/(Math.PI/2))%4;s.d=d;s.n=0;const tx=Math.floor(s.x/T)+D4[d][0],ty=Math.floor(s.y/T)+D4[d][1];
@@ -60,6 +60,8 @@ function lifeEnd(p){if(p.goal){const g=p.goal;if(g.t==='bench'&&g.b.occ===p)g.b.
   p.goal=null;p.path=null;p.st='walk';p.gx=null;p.moving=true;p.sit=false;}
 function lifeUpd(p,dt){const g=p.goal;
   switch(p.st){
+  case'follow':case'board2':if(p.hench){crewBrain(p,dt);return;}p.st='walk';return;
+  case'fight':fightBrain(p,dt);return;
   case'goal':{p.gT+=dt;if(!p.path||p.gT>70){lifeEnd(p);return;}
     const w=p.path[p.pi],tile=map[ti(Math.floor(p.x/T),Math.floor(p.y/T))],sp=p.sp*(tile===RD?1.45:1);
     const d=stepTo(p,w.x,w.y,sp,dt);if(p.blk>1.2){p.blk=0;p.pi++;}

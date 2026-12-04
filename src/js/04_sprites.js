@@ -35,9 +35,11 @@ function carSprite(type,col,wreck){const k=type+col+(wreck?'w':'');let s=SPR.get
   s={c,w:t.l+pad*2,h:t.w+pad*2};SPR.set(k,s);return s;}
 function glass(g,p){poly(g,p);g.fillStyle='#1a2733';g.fill();}
 function drawCarBody(g,type,t,col,wreck){const L=t.l,Wd=t.w,hl=L/2,hw=Wd/2;
+  if(t.boat){drawBoat(g,type,t,col,wreck);return;}if(t.fly){drawAir(g,type,t,col,wreck);return;}
   if(t.bike){drawBike(g,t,col,wreck);return;}
   if(type==='bus'||type==='pompieri'){drawBig(g,type,t,col,wreck);return;}
   if(type==='trattore'){drawTractor(g,t,col,wreck);return;}
+  if(t.boat){drawBoat(g,type,t,col,wreck);return;}if(t.fly){drawAir(g,type,t,col,wreck);return;}
   const box=type==='furgone'||type==='gang'||type==='camion'||type==='ambul'||type==='gelati'||type==='blindato'||type==='camper';
   // ruote che spuntano
   g.fillStyle='#141414';for(const fx of[hl-10,-hl+9])for(const s of[-1,1]){rr(g,fx-5,s<0?-hw-1:hw-3,10,4,1.5);g.fill();}

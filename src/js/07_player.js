@@ -1,7 +1,7 @@
 /* ---------------- GIOCATORE ---------------- */
 let MODE='title'; // title | play | dead
 function newPlayerPed(x,y){const p=mkPed(x,y,'player');p.shirt='#ff7a1a';p.pants='#2b2f3a';p.hair='#1d140f';p.skin='#e2a57e';p.st='walk';p.moving=false;p.a=-Math.PI/2;return p;}
-function playerDrive(c,dt){const k=IN.keys;
+function playerDrive(c,dt){const k=IN.keys;if(c.t.fly){flyInput(c,dt);if(IN.bPress){IN.bPress=false;exitCar();}return;}
   if(k.up||k.down||k.left||k.right||k.hb){c.steer=(k.right?1:0)-(k.left?1:0);c.thr=(k.up?1:0)-(k.down?1:0);c.hb=!!k.hb;}
   else if(S.set.ctrl==='wheel'){c.steer=IN.jm>.12?clamp(IN.jx*1.3,-1,1):0;c.thr=(IN.A?1:0)-(IN.C?1:0);c.hb=IN.D;}
   else if(IN.jm>.18){const tgt=Math.atan2(IN.jy,IN.jx),d=angDiff(tgt,c.a),vf=c.vf,m=Math.min(1,IN.jm*1.15);
@@ -16,11 +16,11 @@ function playerFoot(dt){const p=P.ped;
   if(p.st==='down'){p.t-=dt;pedMove(p,p.vx,p.vy,dt);const kk=Math.exp(-5*dt);p.vx*=kk;p.vy*=kk;if(p.t<=0)p.st='walk';return;}
   const k=IN.keys;let mx=IN.jx,my=IN.jy,m=IN.jm;
   if(k.up||k.down||k.left||k.right){mx=(k.right?1:0)-(k.left?1:0);my=(k.down?1:0)-(k.up?1:0);m=Math.hypot(mx,my)?1:0;if(m){const l=Math.hypot(mx,my);mx/=l;my/=l;}if(k.walk)m=.5;}
-  if(VT.sitP)m=m<.3?0:m;const sp=(m<.08?0:m>.72?195:60+150*m)*speedMul();
+  if(VT.sitP)m=m<.3?0:m;const sp=(m<.08?0:m>.72?195:60+150*m)*speedMul()*(p.swim?.45:1)*(VT.chute?.35:1);
   if(sp>0){p.a=Math.atan2(my,mx);const l=Math.hypot(mx,my)||1;pedMove(p,mx/l*sp,my/l*sp,dt);}
   p.moving=sp>0;p.ph+=dt*sp*.1;
   P.fireT-=dt;if(p.aimT>0){p.aimT-=dt;p.aim=true;}else p.aim=false;
-  if((IN.A||k.fire)&&P.fireT<=0)playerFire();
+  if((IN.A||k.fire)&&P.fireT<=0&&!p.swim&&!VT.chute)playerFire();
   if(IN.bPress){IN.bPress=false;tryEnter();}}
 function playerFire(){const p=P.ped,w=P.weap;
   if(w==='pugni'){P.fireT=.4;const ca=Math.cos(p.a),sa=Math.sin(p.a);let hit=false;
@@ -48,14 +48,14 @@ function enterCar(c){
   if(c.ems&&!c.mis){const e=c.ems;emsEnd(e,true);}
   if(!c.mis)S.st.cars++;
   c.drv='P';c.ai=null;c.parked=false;c.keep=true;c.siren=false;if(c.slot){c.slot.car=null;c.slot.st=2;c.slot=null;}
-  P.car=c;P.ped.inCar=true;showCarName(c.t.n);sfxDoor();updButtons();radioOn();if(c.type==='taxi')toast('Taxi: cerca i clienti con la freccia verde',2200);else if(c.type==='ambul')toast('Ambulanza: porta i feriti all\'ospedale',2200);else if(c.type==='police'&&WL.lvl===0)toast('Pattuglia: ferma i criminali segnati in rosso',2200);else if(c.type==='gelati')toast('Furgone dei gelati: musica inclusa',1800);}
+  P.car=c;P.ped.inCar=true;crewEnter(c);showCarName(c.t.n);sfxDoor();updButtons();radioOn();if(c.type==='taxi')toast('Taxi: cerca i clienti con la freccia verde',2200);else if(c.type==='ambul')toast('Ambulanza: porta i feriti all\'ospedale',2200);else if(c.type==='police'&&WL.lvl===0)toast('Pattuglia: ferma i criminali segnati in rosso',2200);else if(c.type==='gelati')toast('Furgone dei gelati: musica inclusa',1800);}
 function exitCar(){const c=P.car;if(!c)return;const sp=cspd(c),ca=Math.cos(c.a),sa=Math.sin(c.a);
   const spots=[[sa*(c.t.w/2+12),-ca*(c.t.w/2+12)],[-sa*(c.t.w/2+12),ca*(c.t.w/2+12)],[ca*(c.t.l/2+12),sa*(c.t.l/2+12)],[-ca*(c.t.l/2+12),-sa*(c.t.l/2+12)]];
   let pos=null;for(const s of spots){const x=c.x+s[0],y=c.y+s[1];if(!circleWorld(x,y,7)){pos=[x,y];break;}}
   if(!pos)pos=[c.x+spots[0][0],c.y+spots[0][1]];
-  const p=P.ped;p.x=pos[0];p.y=pos[1];p.a=c.a;p.inCar=false;p.st='walk';
-  c.drv=null;c.thr=0;c.steer=0;c.hb=false;P.car=null;sfxDoor();updButtons();radioOff();
-  if(sp>150){hurtPlayer((sp-150)*.07);knockPlayer(c.vx*.6,c.vy*.6);}
+  const p=P.ped;p.x=pos[0];p.y=pos[1];p.a=c.a;p.inCar=false;p.st='walk';if(c.t.fly&&c.z>30){p.x=c.x;p.y=c.y;VT.chute={t:2.6};toast('Ti sei lanciato col paracadute!',1600);}else if(c.t.boat){p.x=c.x+Math.sin(c.a)*(c.t.w/2+10);p.y=c.y-Math.cos(c.a)*(c.t.w/2+10);}
+  c.drv=null;c.thr=0;c.steer=0;c.hb=false;P.car=null;sfxDoor();updButtons();radioOff();crewExit(c);
+  if(sp>150&&!c.t.fly&&!c.t.boat){hurtPlayer((sp-150)*.07);knockPlayer(c.vx*.6,c.vy*.6);}
   if(taxi.st==='ride')taxiLost('Il cliente è sceso dal taxi');}
 function knockPlayer(vx,vy){const p=P.ped;if(P.car)return;p.st='down';p.t=1.1;p.vx=vx;p.vy=vy;p.a=Math.atan2(vy,vx)+Math.PI;}
 function hurtPlayer(d){if(P.dead||MODE!=='play')return;if(P.armor>0){const a=Math.min(P.armor,d*.7);P.armor-=a;d-=a;}P.hp-=d;
@@ -82,7 +82,7 @@ function camUpd(dt){let f,vx=0,vy=0;
   const look=P.car||MODE==='title'?.55:0,lx=clamp(vx*look,-320,320),ly=clamp(vy*look,-320,320);
   cam.lx+=(lx-cam.lx)*Math.min(1,dt*2.2);cam.ly+=(ly-cam.ly)*Math.min(1,dt*2.2);
   const tx=f.x+cam.lx,ty=f.y+cam.ly;cam.x+=(tx-cam.x)*Math.min(1,dt*5);cam.y+=(ty-cam.y)*Math.min(1,dt*5);
-  const sp=Math.hypot(vx,vy),zin=MODE!=='title'&&!P.car&&P.ped&&P.ped.inB!=null?1.75:!P.car&&MODE==='play'?1.12:1,zt=Z0*zin*(1-.3*Math.min(1,sp/460));ZOOM+=(zt-ZOOM)*Math.min(1,dt*1.5);
+  const sp=Math.hypot(vx,vy),fz=P.car&&P.car.t.fly&&MODE==='play'?1-Math.min(.5,(P.car.z||0)/500):1,zin=fz*(MODE!=='title'&&!P.car&&P.ped&&P.ped.inB!=null?1.75:!P.car&&MODE==='play'?1.12:1),zt=Z0*zin*(1-.3*Math.min(1,sp/460));ZOOM+=(zt-ZOOM)*Math.min(1,dt*1.5);
   cam.shake=Math.max(0,cam.shake-dt*40);}
 function shakeCam(n){cam.shake=Math.min(30,Math.max(cam.shake,n));}
 let attract=null;

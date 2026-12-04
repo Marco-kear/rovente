@@ -260,7 +260,7 @@ function genWorld(){
   const keep=trees.filter(t=>map[ti(t.tx,t.ty)]===TR);trees.length=0;tTr.fill(-1);
   for(const t of keep){tTr[ti(t.tx,t.ty)]=trees.length;trees.push(t);}
   for(let i=0;i<NTILE;i++)if(map[i]===TR&&tTr[i]<0)map[i]=G;
-  uniqueLook();buildIndex();renderMini();genInteriors();genLife();
+  uniqueLook();buildIndex();renderMini();genInteriors();genLife();genVehicles();
 }
 /* indice spaziale per pezzi (8x8 caselle): edifici (con l'ombra) e alberi */
 const CXN=MW/CS,CYN=MH/CS,bldIdx=[],treeIdx=[];

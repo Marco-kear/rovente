@@ -10,19 +10,19 @@ let cwStamp=0,lastSolid=null,AIR=false;
 function circleWorld(x,y,r){let px=0,py=0,pen=0,nx=0,ny=0,hit=false;cwStamp++;lastSolid=null;
   const tx0=Math.floor((x-r)/T),tx1=Math.floor((x+r)/T),ty0=Math.floor((y-r)/T),ty1=Math.floor((y+r)/T);
   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const cx=x+px,cy=y+py;
-    if(AIR?map[ti(clamp(tx,0,MW-1),clamp(ty,0,MH-1))]===BL||!inMap(tx,ty):solidCar(tx,ty)){const qx=clamp(cx,tx*T,tx*T+T),qy=clamp(cy,ty*T,ty*T+T);let dx=cx-qx,dy=cy-qy,d=Math.hypot(dx,dy);if(d>=r)continue;
+    if(AIR?map[ti(clamp(tx,0,MW-1),clamp(ty,0,MH-1))]===BL||!inMap(tx,ty):BOATW?(!inMap(tx,ty)||map[ti(tx,ty)]!==WA):SWIMOK&&inMap(tx,ty)&&map[ti(tx,ty)]===WA?false:solidCar(tx,ty)){const qx=clamp(cx,tx*T,tx*T+T),qy=clamp(cy,ty*T,ty*T+T);let dx=cx-qx,dy=cy-qy,d=Math.hypot(dx,dy);if(d>=r)continue;
       if(d<1e-3){const l=cx-tx*T,rt=tx*T+T-cx,u=cy-ty*T,dn=ty*T+T-cy,m=Math.min(l,rt,u,dn);
         if(m===l){dx=-1;dy=0;d=-l;}else if(m===rt){dx=1;dy=0;d=-rt;}else if(m===u){dx=0;dy=-1;d=-u;}else{dx=0;dy=1;d=-dn;}}
       else{dx/=d;dy/=d;}
       const p=r-d;px+=dx*p;py+=dy*p;if(p>pen){pen=p;nx=dx;ny=dy;}hit=true;}
-    else if(inMap(tx,ty)&&!AIR){const ii=ti(tx,ty);
+    else if(inMap(tx,ty)&&!AIR&&!BOATW){const ii=ti(tx,ty);
       if(map[ii]===TR){const tr=trees[tTr[ii]];if(tr){let dx=cx-tr.x,dy=cy-tr.y,d=Math.hypot(dx,dy);const rr2=r+9;
         if(d<rr2&&d>1e-3){dx/=d;dy/=d;const p=rr2-d;px+=dx*p;py+=dy*p;if(p>pen){pen=p;nx=dx;ny=dy;}hit=true;}}}
       const sl=SOLT.get(ii);if(sl)for(const id of sl){const so=solids[id];if(so.off||so._st===cwStamp)continue;so._st=cwStamp;const qx=x+px,qy=y+py;let dx=qx-so.x,dy=qy-so.y,d=Math.hypot(dx,dy);const rr2=r+so.r;
         if(d<rr2&&d>1e-3){dx/=d;dy/=d;const p=rr2-d;px+=dx*p;py+=dy*p;if(p>pen){pen=p;nx=dx;ny=dy;}hit=true;lastSolid=so;}}}}
   return hit?{dx:px,dy:py,nx,ny,pen}:null;}
 const ROUGH={[G]:1,[TR]:1,[DT]:1,[SD]:1,[VN]:1,[FL]:1,[RK]:1,[NV]:1};
-function carStep(c,dt){const t=c.t,ca=Math.cos(c.a),sa=Math.sin(c.a);
+function carStep(c,dt){if(c.t.fly){flyStep(c,dt);return;}const t=c.t,ca=Math.cos(c.a),sa=Math.sin(c.a);
   if(c.crush!=null){c.vx=c.vy=0;return;}
   if(c.z>0){c.vz-=700*dt;c.z+=c.vz*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.spin*dt*.3;carWorld(c);if(c.z<=0)carLand(c);return;}
   let vf=c.vx*ca+c.vy*sa,vr=-c.vx*sa+c.vy*ca;
@@ -49,16 +49,16 @@ function carLand(c){const vz=c.vz;c.z=0;c.vz=0;const tx=Math.floor(c.x/T),ty=Mat
 let jumpCount=0;
 function sinkCar(c){c.dead=true;c.sink=gt;c.burn=0;for(let k=0;k<20;k++){const a=R()*TAU,v=rnd(40,200);part({x:c.x,y:c.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.4,.9),t:0,ty:'water',s:rnd(4,8),dr:2});}
   sfxSplash(c.x,c.y);if(c.drv==='P'){P.car=null;c.drv=null;P.ped.inCar=false;P.ped.x=c.x;P.ped.y=c.y;wasted('Sei finito in acqua');}c.drv=null;setTimeout(()=>removeCar(c),1600);}
-function carWorld(c){const ca=Math.cos(c.a),sa=Math.sin(c.a),r=c.t.w/2,off=c.t.l/2-r;let best=null;AIR=c.z>0;
+function carWorld(c){const ca=Math.cos(c.a),sa=Math.sin(c.a),r=Math.min(c.t.w,c.t.l)/2,off=Math.max(0,c.t.l/2-r);let best=null;AIR=c.z>0&&!c.t.fly;BOATW=!!c.t.boat;
   for(let k=-1;k<=1;k++){const o=k*off,res=circleWorld(c.x+ca*o,c.y+sa*o,r);if(res){c.x+=res.dx;c.y+=res.dy;if(!best||res.pen>best.pen){best=res;best.o=o;}}}
-  AIR=false;if(!best)return;const nx=best.nx,ny=best.ny,vn=c.vx*nx+c.vy*ny;if(vn>=0)return;
+  AIR=false;BOATW=false;if(!best)return;const nx=best.nx,ny=best.ny,vn=c.vx*nx+c.vy*ny;if(vn>=0)return;
   if(lastSolid&&lastSolid.k==='pump'&&-vn>150&&!lastSolid.off){lastSolid.off=true;lastSolid.offT=gt;explosionAt(lastSolid.x,lastSolid.y,c.drv==='P'?'P':null,1.3);}
   if(c.z>0){c.z=Math.min(c.z,1);c.vz=Math.min(c.vz,0);}
   const j=-1.3*vn;c.vx+=nx*j;c.vy+=ny*j;c.vx*=.94;c.vy*=.94;c.spin+=best.o*(ca*ny-sa*nx)*j*.0006;
   const imp=-vn;if(imp>80)carDamage(c,(imp-80)*.08,c.drv==='P'?'P':null);if(c.t.bike&&imp>140)bikeFall(c);
   if(imp>55&&gt-c.lastCrash>.25){c.lastCrash=gt;const px=c.x+ca*best.o-nx*r,py=c.y+sa*best.o-ny*r;sfxCrash(imp,px,py);sparks(px,py,Math.min(9,imp/45));
     if(c.drv==='P'){shakeCam(imp*.025);vib(imp>220?50:20);}}}
-function carPairs(){const n=cars.length;for(let i=0;i<n;i++){const a=cars[i];for(let j=i+1;j<n;j++){const b=cars[j],dx=b.x-a.x,dy=b.y-a.y,rr2=(a.t.l+b.t.l)/2;if(dx*dx+dy*dy<rr2*rr2)carPair(a,b);}}}
+function carPairs(){const n=cars.length;for(let i=0;i<n;i++){const a=cars[i];if((a.z||0)>20)continue;for(let j=i+1;j<n;j++){const b=cars[j];if((b.z||0)>20)continue;const dx=b.x-a.x,dy=b.y-a.y,rr2=(a.t.l+b.t.l)/2;if(dx*dx+dy*dy<rr2*rr2)carPair(a,b);}}}
 function bikeFall(c){if(!c.drv)return;if(c.drv==='P'){const vx=c.vx,vy=c.vy;exitCar();knockPlayer(vx*.7,vy*.7);hurtPlayer(12);toast('Sei caduto dalla moto!',1400);}else{const p=ejectDriver(c,false);injure(p,R()<.5?0:1,c.vx*.6,c.vy*.6);}c.vx*=.5;c.vy*=.5;}
 function carPair(a,b){if((a.z>0)!==(b.z>0)||a.crush!=null||b.crush!=null)return;const ca=Math.cos(a.a),sa=Math.sin(a.a),cb=Math.cos(b.a),sb=Math.sin(b.a),ra=a.t.w/2,rb=b.t.w/2,oa=a.t.l/2-ra,ob=b.t.l/2-rb;
   let best=0,nx=0,ny=0,boa=0,bob=0;
@@ -125,11 +125,11 @@ function knock(p,vx,vy){if(p.kind==='fare'&&taxi.ped===p){taxiLost('Il cliente Ã
   if(p.goal)lifeEnd(p);p.sit=false;p.st='down';p.t=rnd(4,6.5);p.vx=vx;p.vy=vy;p.a=Math.atan2(vy,vx)+Math.PI;sfxThump(p.x,p.y);}
 function scare(p,x,y){if(isDown(p)||p.kind==='crew'||p.kind==='cop'||p.st==='chase'||p.kind==='fare'||p.st==='call')return;if(p.goal)lifeEnd(p);p.sit=false;p.st='flee';p.t=rnd(3,5);p.fx=x;p.fy=y;}
 function alarmPeds(x,y,r){for(const p of peds)if(D2(p.x,p.y,x,y)<r*r)scare(p,x,y);}
-function pedMove(p,vx,vy,dt){const ox=p.x,oy=p.y;p.x+=vx*dt;p.y+=vy*dt;
+function pedMove(p,vx,vy,dt){const ox=p.x,oy=p.y;p.x+=vx*dt;p.y+=vy*dt;SWIMOK=p.kind==='player';
   if(p.inB!=null){const I=INTS[p.inB],acc={px:0,py:0,pen:0,nx:0,ny:0,hit:false};collideInt(I,p.x,p.y,7,acc);p.x+=acc.px;p.y+=acc.py;
     if(!inI(I,p.x,p.y)){const t=map[ti(Math.floor(p.x/T),Math.floor(p.y/T))];if(t===BL||t===WA){p.x=ox;p.y=oy;return true;}p.inB=null;if(p.onExit)p.onExit(p,I);}
     return acc.hit;}
-  const r=circleWorld(p.x,p.y,7);if(r){
+  const r=circleWorld(p.x,p.y,7);SWIMOK=false;if(r){
     if(r.nx||r.ny){const I=intAt(p.x-r.nx*12,p.y-r.ny*12);if(I&&(p.kind==='player'||p.wantI===I.id||(p.kind==='cop'&&p.st==='chase'))){for(const o of I.doors){const n=D4[o.d],sx=(p.x-o.x)*n[0]+(p.y-o.y)*n[1],lat=Math.abs((p.x-o.x)*-n[1]+(p.y-o.y)*n[0]);
       if(sx>-2&&sx<14&&lat<20&&vx*n[0]+vy*n[1]<0){p.inB=I.id;p.x=o.x-n[0]*10;p.y=o.y-n[1]*10;if(p.onEnter)p.onEnter(p,I,o);return false;}}}}
     p.x+=r.dx;p.y+=r.dy;return true;}return false;}

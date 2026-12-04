@@ -131,7 +131,7 @@ function genLand(){const rg=mulberry(777);
   OVL.push({t:'wheel',x:134*T,y:(Math.floor(coastS(134))-4)*T,r:150,h:40,l:300});
   {const wx=134,wy=Math.floor(coastS(134))-4;for(let y=wy-3;y<wy+3;y++)for(let x=wx-3;x<wx+3;x++)if(inMap(x,y)&&map[ti(x,y)]!==WA&&map[ti(x,y)]!==RD)map[ti(x,y)]=PZ;addSolid('wheelb',wx*T,wy*T,30,{});}
   {for(let x=290;x<318;x++)for(let y=722;y<727;y++)if(inMap(x,y)&&map[ti(x,y)]!==WA)map[ti(x,y)]=PK;APT.push({x0:290*T,x1:318*T,y0:722*T,y1:727*T,isl:1});
-   for(let y=741;y<748;y++)for(let x=246;x<249;x++)if(map[ti(x,y)]===WA||map[ti(x,y)]===SD)map[ti(x,y)]=DK;for(let k=0;k<4;k++)OVL.push({t:'boat',x:(244+k%2*6)*T,y:(744+k)*T,a:Math.PI/2,col:pickr(rg,['#f4f1ea','#2f7fbf','#d6453a'])});
+   let py=741;while(py<MH-2&&tile(247,py)!==WA)py++;ISLPORT.y=py;for(let y=py-3;y<py+5;y++)for(let x=246;x<249;x++)if(inMap(x,y)&&(map[ti(x,y)]===WA||map[ti(x,y)]===SD||map[ti(x,y)]===G))map[ti(x,y)]=DK;for(let k=0;k<4;k++)OVL.push({t:'boat',x:(243+k%2*8)*T,y:(py+1+k)*T,a:Math.PI/2,col:pickr(rg,['#f4f1ea','#2f7fbf','#d6453a'])});
    for(let x=200;x<330;x+=4){for(let y=690;y<770;y++){if(tile(x,y)===SD&&tile(x,y+1)===WA&&rg()<.5){OVL.push({t:'umb',x:(x+.5)*T,y:(y-.3)*T,r:22,col:pickr(rg,['#e94e3c','#2f7fbf','#f2c230','#3fa35a'])});break;}}}}
   // 9) colli: pale eoliche, castello, distributori, motel
   for(let k=0;k<26;k++){const x=345+Math.floor(rg()*270),y=330+Math.floor(rg()*270),t=tile(x,y);if((t===G||t===FL)&&th[ti(x,y)]>70){OVL.push({t:'wind',x:(x+.5)*T,y:(y+.5)*T,h:260,a:rg()*TAU,sp:.8+rg()*.6,l:240});addSolid('pole',(x+.5)*T,(y+.5)*T,10,{});}}
@@ -149,6 +149,7 @@ function genLand(){const rg=mulberry(777);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(x<146&&y<226)continue;const i=ti(x,y);if(tdis[i]===255&&map[i]!==WA&&tBr[i]<0)tdis[i]=regionOf(x,y)&255;}
   // case sparse lungo le statali, ai margini dei paesi
   for(const R of ROADS){if(R.kind!=='s')continue;for(let k=8;k<R.pts.length-8;k+=9){if(rg()>.18)continue;const p=R.pts[k],x=Math.floor(p.x/T),y=Math.floor(p.y/T);const s2=nearRoadSpot(x+(rg()<.5?-4:2),y,3,3,4);if(!s2)continue;fillR(s2.x,s2.y,s2.x+3,s2.y+3,G);addBld(s2.x,s2.y,s2.x+2,s2.y+2,30+rg()*10,'house',pickr(rg,['#a3523a','#b5653a','#9c5a3c','#7d8b8f','#c06a45']),pickr(rg,['#efe0c0','#e3c08a','#f2d9b0','#e8e2d8']),null,rg);if(rg()<.6)addTree(s2.x+2,s2.y+2,rg);}}}
+const ISLPORT={x:247,y:760};
 function pick2(rg,a){return a[Math.floor(rg()*a.length)];}
 /* ogni edificio diverso dagli altri: tinta del tetto spostata di poco e dettagli sul tetto scelti a caso */
 function hexHsl(h){let[r,g,b]=hexRgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S2=0;if(mx!==mn){const d=mx-mn;S2=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H/=6;}return[H,S2,l];}

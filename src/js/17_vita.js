@@ -113,15 +113,18 @@ function homeSpots(I){if(!I.home)return;const c=I.furn.find(f=>f.k==='bed');if(!
 function nearWater(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(tile(tx+dx,ty+dy)!==WA)continue;const cx=clamp(x,(tx+dx)*T,(tx+dx+1)*T),cy=clamp(y,(ty+dy)*T,(ty+dy+1)*T);if(D2(x,y,cx,cy)<46*46)return{x:cx,y:cy};}return null;}
 function findAct(){const p=P.ped;if(!p||P.car||P.dead||MODE!=='play')return null;
   if(VT.fish)return{k:'fishing',t:'TIRA SU'};
+  let tq=null,tb=30*30;for(const q of peds){if(q.kind!=='civ'||isDown(q)||q.st==='flee'||q.st==='fight'||(q.inB??null)!==(p.inB??null)||q.staff&&q.inB!=null&&I_near(q))continue;const d=D2(q.x,q.y,p.x,p.y);if(d<tb){tb=d;tq=q;}}
   if(p.inB!=null){const I=INTS[p.inB];if(I.home&&!I.starter&&!owns(I))return{k:'buyhome',t:'VENDESI',I};if(I.home&&owns(I))return{k:'home',t:'CASA',I};
     if(I.cassa&&D2(p.x,p.y,I.cassa.x,I.cassa.y)<34*34){if(I.use==='armeria')return{k:'gun',t:'ARMERIA',I};const sh=shopFor(I);if(sh.serv.length||sh.stock.length||sh.job||I.use==='banca')return{k:'shop',t:I.use==='banca'?'BANCA':'COMPRA',I};}
-    return null;}
+    if(tq)return{k:'talk',t:'PARLA',p:tq};return null;}
+  if(tq)return{k:'talk',t:'PARLA',p:tq};
   for(const s of solids)if(s.k==='fount'&&D2(s.x,s.y,p.x,p.y)<(s.r+26)**2)return{k:'drink',t:'BEVI'};
   if(invHas('canna')){const w=nearWater(p.x,p.y);if(w)return{k:'fish',t:'PESCA',w};}
   if(invHas('attrezzi')){for(const c of cars)if(!c.dead&&!c.drv&&c.hp<c.t.hp*.8&&D2(c.x,c.y,p.x,p.y)<60*60)return{k:'fix',t:'RIPARA',c};}
   let bench=null;propsNear(p.x,p.y,q=>{if(q.t==='bench'&&!q.st&&D2(q.x,q.y,p.x,p.y)<30*30)bench=q;});if(bench)return{k:'sit',t:'SIEDITI',b:bench};
   return null;}
 function doAct(){const a=VT.act;if(!a||modalOpen)return;const p=P.ped;
+  if(a.k==='talk'){if(a.p.hench)crewModal(a.p);else talkModal(a.p);return;}
   if(a.k==='shop')shopModal2(a.I);else if(a.k==='gun')shopModal();else if(a.k==='home'||a.k==='buyhome')homeModal(a.I);
   else if(a.k==='drink'){needAdd({s:100});toast('Acqua fresca della fontana',1300);}
   else if(a.k==='fish'){VT.fish={t:rnd(3.5,8),x:a.w.x,y:a.w.y,bite:0};p.a=Math.atan2(a.w.y-p.y,a.w.x-p.x);toast('Aspetta che abbocchi…',1500);}
@@ -136,6 +139,7 @@ function vitaUpd(dt){if(MODE!=='play'||!S.need)return;const N=S.need,p=P.ped,hot
   if(VT.sitP){if(p.moving||P.car){VT.sitP=null;}else N.e=Math.min(100,N.e+dt*1.2);}
   if(N.f<=0||N.s<=0){P.hp-=dt*.9;if(P.hp<=0&&!P.dead)wasted();}
   for(const[k,t,m]of[['f',25,'Hai fame: mangia qualcosa'],['s',25,'Hai sete: bevi qualcosa'],['e',20,'Sei stanco: dormi o riposa'],['f',5,'Stai morendo di fame!'],['s',5,'Stai morendo di sete!']]){const key=k+t;if(N[k]<t&&!VT.warn[key]){VT.warn[key]=1;toast(m,2200);}else if(N[k]>t+10)VT.warn[key]=0;}
+  if(VT.task&&D2(focus().x,focus().y,VT.task.x,VT.task.y)<70*70){addMoney(VT.task.pay);sfxCash();toast(`Pacco consegnato a ${VT.task.to}: + $ ${VT.task.pay}`,2000);S.st.lavoretti=(S.st.lavoretti||0)+1;VT.task=null;gpsClear();}
   // pesca: abbocca dopo un po', poi hai un secondo e mezzo per tirare
   if(VT.fish){const f=VT.fish;if(p.moving||P.car){VT.fish=null;}else{f.t-=dt;if(f.t<=0&&!f.bite){f.bite=1.6;vib(30);sfxCp();}else if(f.bite>0){f.bite-=dt;if(f.bite<=0){VT.fish=null;toast('Ha abboccato ed è scappato…',1400);}}}}
   // ombrello e torcia

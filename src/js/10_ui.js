@@ -29,7 +29,7 @@ let tmrLast=null;function showTimer(t){const el=$('tmr');if(t==null){if(tmrLast!
 let cnT=0;function showCarName(n){const el=$('cname');el.textContent=n;el.classList.add('on');clearTimeout(cnT);cnT=setTimeout(()=>el.classList.remove('on'),1800);}
 function updButtons(){const inCar=!!P.car,wheel=S.set.ctrl==='wheel';document.body.classList.toggle('incar',inCar);document.body.classList.toggle('wheel',wheel);
   $('bBt').textContent=inCar?'ESCI':'ENTRA';
-  let ai,at;if(inCar){if(wheel){ai=IC.gas;at='GAS';}else{ai=IC.hb;at='FRENO';}}else if(P.weap==='pugni'){ai=IC.fist;at='PUGNO';}else{ai=IC.fire;at='SPARA';}
+  let ai,at;if(inCar){if(P.car.t.fly){ai=IC.hb;at=P.car.t.fly==='heli'?'SCENDI':'ATTERRA';}else if(wheel){ai=IC.gas;at='GAS';}else{ai=IC.hb;at='FRENO';}}else if(P.weap==='pugni'){ai=IC.fist;at='PUGNO';}else{ai=IC.fire;at='SPARA';}
   $('bAi').innerHTML=ai;$('bAt').textContent=at;$('bC').hidden=!(inCar&&wheel);$('bD').hidden=!(inCar&&wheel);hudRadio();}
 /* radar */
 const rc=$('radar'),rx=rc.getContext('2d');
