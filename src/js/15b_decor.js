@@ -122,13 +122,34 @@ function genInterior(I){if(I.gen)return;I.gen=true;const rg=mulberry(I.seed+77),
   else if(u==='castello'){RUG.push({x:X0+20,y:Y0+20,w:X1-X0-40,h:Y1-Y0-40,c:'#7a1a2a'});add('throne',(X0+X1)/2-14,Y0+18,28,26,'#c9a227',{m:4});F.push({k:'chand',x:(X0+X1)/2-20,y:(Y0+Y1)/2-20,w:40,h:40,solid:false});
     for(const[ax,ay]of[[X0+14,Y1-30],[X1-30,Y1-30]])add('armor',ax,ay,16,16,'#9aa0a6',{m:2});}
   else if(u==='stadio'){const m=26;for(const r of[[X0+8,Y0+8,X1-X0-16,m-10],[X0+8,Y1-m+2,X1-X0-16,m-10]])add('stand',...r,'#9a9ea6',{m:2});}
-  I.furn=F;I.spots=S2;I.rugs=RUG;for(const f of F)if(f.solid)I.cols.push(f.circle?{c:1,x:f.x+f.r,y:f.y+f.r,r:f.r}:[f.x,f.y,f.w,f.h]);I.cv=null;}
+  // ogni posto dove si compra, si lavora o si usa un servizio deve avere un bancone raggiungibile: se manca, una scrivania vicino all'ingresso
+  if(!I.cassa&&door&&deskUse(I)){const cand=[];for(let y=Y0+30;y<Y1-20;y+=16)for(let x=X0+30;x<X1-20;x+=16){const d=Math.hypot(x-door.ix,y-door.iy);if(d>=70&&d<=230)cand.push([d,x,y]);}cand.sort((a,b)=>a[0]-b[0]);
+    for(const[,x,y]of cand){const f=add('desk',x-20,y-11,40,22,'#7a6a5a',{pc:1,m:6});if(!f)continue;const vx=door.ix-x,vy=door.iy-y,l=Math.hypot(vx,vy)||1,cx=x+vx/l*30,cy=y+vy/l*30;
+      if(inI(I,cx,cy)&&!F.some(q=>q!==f&&q.solid&&cx>q.x-8&&cx<q.x+q.w+8&&cy>q.y-8&&cy<q.y+q.h+8)){I.cassa={x:cx,y:cy};spot(x-vx/l*24,y-vy/l*24,Math.atan2(vy,vx),'staff');break;}F.pop();}
+    if(!I.cassa)I.cassa={x:door.ix+(door.ix-door.ox)*.6,y:door.iy+(door.iy-door.oy)*.6};}
+  I.furn=F;I.spots=S2;I.rugs=RUG;for(const f of F)if(f.solid)I.cols.push(f.circle?{c:1,x:f.x+f.r,y:f.y+f.r,r:f.r}:[f.x,f.y,f.w,f.h]);I.cv=null;
+  // il bancone deve essere raggiungibile a piedi dalla porta: prima si prova a spostare il punto davanti al bancone, poi si tolgono i mobili che chiudono il passaggio
+  const rebuild=()=>{I.cols=I.walls.slice();if(I.part)I.cols.push(...I.part);for(const f of F)if(f.solid)I.cols.push(f.circle?{c:1,x:f.x+f.r,y:f.y+f.r,r:f.r}:[f.x,f.y,f.w,f.h]);};
+  const okPt=(x,y)=>{if(!inI(I,x,y))return false;const acc={px:0,py:0,pen:0,nx:0,ny:0,hit:false};collideInt(I,x,y,8,acc);return acc.pen<1&&intReach(I,door.ix,door.iy,x,y);};
+  if(I.cassa&&door&&!okPt(I.cassa.x,I.cassa.y)){const cf=F.find(f=>(f.k==='counter'||f.k==='checkout'||f.k==='desk')&&Math.hypot(f.x+f.w/2-I.cassa.x,f.y+f.h/2-I.cassa.y)<70);let moved=false;
+    if(cf){const cx=cf.x+cf.w/2,cy=cf.y+cf.h/2;for(const r of[Math.max(cf.w,cf.h)/2+16,Math.max(cf.w,cf.h)/2+26,40])for(let a=0;a<16&&!moved;a++){const x=cx+Math.cos(a*TAU/16)*r,y=cy+Math.sin(a*TAU/16)*r;if(okPt(x,y)){I.cassa={x,y};moved=true;}}
+      if(!moved){F.splice(F.indexOf(cf),1);rebuild();}}
+    if(!moved){const mx=(X0+X1)/2,my=(Y0+Y1)/2;for(const[x,y]of[[mx,my],[door.ix+(mx-door.ix)*.5,door.iy+(my-door.iy)*.5],[door.ix,door.iy]])if(okPt(x,y)){I.cassa={x,y};moved=true;break;}}
+    if(!moved)I.cassa={x:door.ix,y:door.iy};}
+  if(I.cassa&&door)for(let k=0;k<8&&!intReach(I,door.ix,door.iy,I.cassa.x,I.cassa.y);k++){const ax=door.ix,ay=door.iy,bx=I.cassa.x,by=I.cassa.y,L=Math.hypot(bx-ax,by-ay)||1;let best=null,bd=1e9;
+    for(const f of F){if(!f.solid||f.k==='counter'||f.k==='checkout'||(f.k==='desk'&&Math.hypot(f.x+f.w/2-bx,f.y+f.h/2-by)<40))continue;const fx=f.x+f.w/2,fy=f.y+f.h/2,t=clamp(((fx-ax)*(bx-ax)+(fy-ay)*(by-ay))/(L*L),0,1),d=Math.hypot(ax+(bx-ax)*t-fx,ay+(by-ay)*t-fy)-Math.max(f.w,f.h)/2;if(d<bd){bd=d;best=f;}}
+    if(!best)break;F.splice(F.indexOf(best),1);rebuild();}}
+function intReach(I,ax,ay,bx,by){const S6=6,X0=I.x0*T,Y0=I.y0*T,W=Math.ceil((I.x1-I.x0)*T/S6),H=Math.ceil((I.y1-I.y0)*T/S6),seen=new Uint8Array(W*H),q=[];
+  const free=(x,y)=>{if(!inI(I,x,y))return false;const acc={px:0,py:0,pen:0,nx:0,ny:0,hit:false};collideInt(I,x,y,7,acc);return acc.pen<1.5;};
+  let sx=Math.floor((ax-X0)/S6),sy=Math.floor((ay-Y0)/S6),ok=false;for(let r=0;r<6&&!ok;r++)for(let dy=-r;dy<=r&&!ok;dy++)for(let dx=-r;dx<=r;dx++){const cx=sx+dx,cy=sy+dy;if(cx<0||cy<0||cx>=W||cy>=H)continue;if(free(X0+cx*S6+3,Y0+cy*S6+3)){sx=cx;sy=cy;ok=true;break;}}
+  if(!ok)return false;const tx=Math.floor((bx-X0)/S6),ty=Math.floor((by-Y0)/S6);seen[sy*W+sx]=1;q.push(sx,sy);
+  while(q.length){const cy=q.pop(),cx=q.pop();if(Math.abs(cx-tx)<=3&&Math.abs(cy-ty)<=3)return true;for(const[dx,dy]of D4){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H||seen[ny*W+nx])continue;seen[ny*W+nx]=1;if(free(X0+nx*S6+3,Y0+ny*S6+3))q.push(nx,ny);}}return false;}
 /* ---------------- DISEGNO ---------------- */
 const IQ=2.2;
 function drawInterior(I){if(!I.gen)genInterior(I);if(!I.cv)I.cv=renderInterior(I);const X0=I.x0*T,Y0=I.y0*T;ctx.drawImage(I.cv,X0-2,Y0-2,(I.x1-I.x0)*T+4,(I.y1-I.y0)*T+4);
   for(const f of I.furn)animFurn(f,I);
   for(const o of I.doors){ctx.fillStyle='rgba(255,210,63,.5)';if(o.d%2===0)ctx.fillRect(o.x-3,o.y-22,6,44);else ctx.fillRect(o.x-22,o.y-3,44,6);}
-  if(I.cassa&&SHOPUSE[I.use]){const pul=.5+.5*Math.sin(gt*4);ctx.strokeStyle=`rgba(94,227,138,${.5+pul*.4})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(I.cassa.x,I.cassa.y,18,0,TAU);ctx.stroke();}
+  if(I.cassa&&deskUse(I)){const pul=.5+.5*Math.sin(gt*4);ctx.strokeStyle=`rgba(94,227,138,${.5+pul*.4})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(I.cassa.x,I.cassa.y,18,0,TAU);ctx.stroke();}
   if(typeof homeSpots==='function')homeSpots(I);}
 function renderInterior(I){const X0=I.x0*T-2,Y0=I.y0*T-2,W=(I.x1-I.x0)*T+4,H=(I.y1-I.y0)*T+4,c=document.createElement('canvas');c.width=Math.ceil(W*IQ);c.height=Math.ceil(H*IQ);
   const g=c.getContext('2d');g.setTransform(IQ,0,0,IQ,-X0*IQ,-Y0*IQ);{
@@ -266,3 +287,6 @@ function animFurn(f,I){const g=ctx;
   else if(f.k==='tv'){g.fillStyle=`rgba(${120+Math.sin(gt*3)*60|0},${140+Math.sin(gt*2.3)*60|0},220,.6)`;g.fillRect(f.x+2,f.y+2,f.w-4,f.h-4);}
   else if(f.k==='fireplace'||f.k==='candle'||f.k==='altar'&&f.cand){const cx=f.x+f.w/2,cy=f.y+f.h/2,r=f.k==='fireplace'?Math.min(f.w,f.h)*.3:3;for(let q=0;q<3;q++){g.fillStyle=['rgba(255,120,30,.8)','rgba(255,200,60,.8)','rgba(255,240,180,.9)'][q];g.beginPath();g.arc(cx+Math.sin(gt*9+q)*1.5,cy+Math.cos(gt*7+q)*1.5,r*(1-q*.28)*(.85+.15*Math.sin(gt*13+q)),0,TAU);g.fill();}}
   else if(f.k==='desk'&&f.pc){g.fillStyle=Math.sin(gt*2+f.x)>-.6?'#4aa8ff':'#5ee38a';g.fillRect(f.x+f.w/2-7,f.y+3,14,4);}}
+
+/* posti con un bancone: si compra, si mangia, si lavora, si versa in banca, si comprano armi */
+function deskUse(I){const u=I.use;if(u==='banca'||u==='armeria'||JOBS[u]||SERV[u])return true;const sh=shopFor(I);return!!(sh.stock.length||sh.serv.length||sh.job);}

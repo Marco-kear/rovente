@@ -6,10 +6,10 @@ function openMini(game,onEnd){const h=`<h2>${esc(game.title)}</h2><p class="sub"
   const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*200];};
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(!MGM.over&&game.down)game.down(...pos(e));};c.onpointermove=e=>{if(!MGM.over&&game.move)game.move(...pos(e));};c.onpointerup=e=>{if(!MGM.over&&game.up)game.up(...pos(e));};
   $('mgX').onclick=()=>{if(MGM&&!MGM.over&&game.quit)game.quit();closeModal();};$('mgA').onclick=()=>{closeModal();setTimeout(()=>openMini(game.again?game.again():game,onEnd),50);};
-  const loop=t=>{if(!MGM||MGM.game!==game)return;const dt=Math.min(.05,(t-MGM.last)/1000);MGM.last=t;if(!MGM.over)game.update(dt);g.setTransform(2,0,0,2,0,0);game.draw(g);
+  const loop=t=>{if(!MGM||MGM.game!==game)return;if(!c.isConnected){MGM=null;return;}const dt=Math.min(.05,(t-MGM.last)/1000);MGM.last=t;if(!MGM.over)game.update(dt);g.setTransform(2,0,0,2,0,0);game.draw(g);
     if(MGM.over){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,70,320,60);g.fillStyle='#ffd23f';g.font="400 24px 'Bebas Neue',sans-serif";g.textAlign='center';g.fillText(MGM.msg,160,100);g.fillStyle='#fff';g.font="700 12px 'Barlow Condensed',sans-serif";g.fillText(MGM.sub||'',160,118);}
     requestAnimationFrame(loop);};requestAnimationFrame(loop);}
-function miniEnd(msg,sub,res){if(!MGM||MGM.over)return;MGM.over=true;MGM.msg=msg;MGM.sub=sub;$('mgA').hidden=false;if(MGM.onEnd)MGM.onEnd(res);save();}
+function miniEnd(msg,sub,res){if(!MGM||MGM.over)return;MGM.over=true;MGM.msg=msg;MGM.sub=sub;const mA=$('mgA');if(mA)mA.hidden=false;S.st.giochi=(S.st.giochi||0)+1;if(MGM.onEnd)MGM.onEnd(res);save();}
 const txt=(g,s,x,y,sz,col,al)=>{g.fillStyle=col||'#fff';g.font=`700 ${sz||12}px 'Barlow Condensed',sans-serif`;g.textAlign=al||'left';g.fillText(s,x,y);};
 /* BILIARDO: imbuca tutte le palle in 8 tiri */
 function gPool(bet){const G={title:'Biliardo',help:`Trascina indietro dalla bianca per tirare. Imbuca le 6 palle in 8 tiri. Posta $ ${bet}.`,init(){const C=['#f2c230','#2f7fbf','#e94e3c','#6b2e8a','#ff7a1a','#27ae60'];
@@ -40,7 +40,7 @@ function gDarts(bet){const G={title:'Freccette',help:`Tocca per tirare quando il
 function gSlot(bet){const SY=['🍒','🍋','🔔','⭐','7️⃣','🍀'],G={title:'Slot machine',help:`Tocca per tirare la leva ($ ${bet} a giro). Tre uguali vincono; due uguali rendono la posta.`,
     init(){this.r=[0,1,2].map(()=>Math.floor(R()*6));this.spin=0;this.st=[0,0,0];this.won=0;this.played=0;},down(){if(this.spin>0||MGM.over)return;if(S.money<bet){toast('Non hai abbastanza soldi',1200);return;}addMoney(-bet,true);this.played+=bet;this.spin=1.6;this.st=[.6,1.1,1.6];sfxCp();},
     update(dt){if(this.spin<=0)return;this.spin-=dt;for(let k=0;k<3;k++){if(this.st[k]>0){this.st[k]-=dt;this.r[k]=Math.floor(R()*6);}}
-      if(this.spin<=0){const[a,b,c]=this.r;let w=0;if(a===b&&b===c)w=bet*(a===4?50:a===3?15:8);else if(a===b||b===c||a===c)w=bet;if(w){addMoney(w);sfxCash();}this.won+=w;this.msg=w?`+ $ ${w}`:'Niente';}},
+      if(this.spin<=0){const[a,b,c]=this.r;let w=0;if(a===b&&b===c)w=bet*(a===4?50:a===3?15:8);else if(a===b||b===c||a===c)w=bet;if(w){addMoney(w);sfxCash();}this.won+=w;this.msg=w?`+ $ ${w}`:'Niente';if(!this.counted){this.counted=1;S.st.giochi=(S.st.giochi||0)+1;}}},
     quit(){},draw(g){g.fillStyle='#2a1030';g.fillRect(0,0,320,200);g.fillStyle='#c0392b';rr(g,40,30,240,130,14);g.fill();g.fillStyle='#f4f1ea';for(let k=0;k<3;k++){rr(g,60+k*70,55,60,70,8);g.fill();}
       g.font='38px sans-serif';g.textAlign='center';for(let k=0;k<3;k++)g.fillText(SY[this.r[k]],90+k*70,104);txt(g,this.msg||'Tocca per giocare',160,150,16,'#ffd23f','center');txt(g,`Giocati $ ${this.played} · vinti $ ${this.won}`,160,190,11,'#ffd9b8','center');}};return G;}
 /* BLACKJACK */
@@ -83,7 +83,7 @@ function gRhythm(title,help,n,onScore){const G={title,help,init(){this.t=0;this.
     draw(g){g.fillStyle='#1d1a24';g.fillRect(0,0,320,200);g.fillStyle='#3a3d44';g.fillRect(30,90,260,20);g.fillStyle='#27ae60';g.fillRect(30+(this.z-.08)*260,90,.16*260,20);g.fillStyle='#ffd23f';g.fillRect(30+this.p*260-2,82,4,36);
       txt(g,`${this.ok} giusti · ${n-this.n} rimasti`,160,60,14,'#fff','center');txt(g,this.fb,160,145,16,this.fb==='Bene!'?'#5ee38a':'#ff7a6b','center');}};return G;}
 /* ---------------- dove si gioca ---------------- */
-function playBet(make,label,bet){if(S.money<bet){toast('Non hai abbastanza soldi per la posta',1400);return;}openMini(make(bet),res=>{if(typeof res==='number'&&res!==0){addMoney(res,res<0);if(res>0)sfxCash();S.st.giochi=(S.st.giochi||0)+1;}});}
+function playBet(make,label,bet){if(S.money<bet){toast('Non hai abbastanza soldi per la posta',1400);return;}openMini(make(bet),res=>{if(typeof res==='number'&&res!==0){addMoney(res,res<0);if(res>0)sfxCash();}});}
 function actsFor(I){const u=I.use,s=I.sub,A=[];const add=(ic,n,d,fn)=>A.push({ic,n,d,fn});
   if(u==='bar'||I.bl[0].lido){add('🎱','Biliardo','posta $ 20, tre volte tanto se le imbuchi tutte',()=>playBet(gPool,'',20));add('🎯','Freccette','posta $ 10',()=>playBet(gDarts,'',10));add('🎰','Slot machine','$ 5 a giro',()=>openMini(gSlot(5)));add('🃏','Blackjack con gli amici','posta $ 25',()=>playBet(gBJ,'',25));}
   if(u==='hotel')add('🃏','Blackjack al bar dell’hotel','posta $ 50',()=>playBet(gBJ,'',50));

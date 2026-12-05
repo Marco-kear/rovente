@@ -10,6 +10,13 @@ Nome, città, personaggi, storia, grafica e musica sono originali. Nelle imposta
 - **iPhone e iPad:** aprilo in Safari, tocca *Condividi* e poi *Aggiungi alla schermata Home*. Si apre a schermo intero e funziona anche offline. Si gioca meglio col telefono in orizzontale.
 - **Android:** https://marco-kear.github.io/rovente/android/ (download diretto dell'APK, sempre in orizzontale). In alternativa aprilo in Chrome e scegli *Installa app* dal menu.
 
+## Novità della versione 6.1
+
+- Ogni locale dove si lavora, si compra o si usa un servizio ha un bancone raggiungibile, segnato dal cerchio verde (magazzini, fabbriche e officine non lo avevano: la missione «Il primo stipendio» poteva bloccarsi). Dentro al locale giusto una freccia verde porta al bancone.
+- Toccando la scritta dell'obiettivo si apre l'aiuto della missione: cosa fare adesso, ricominciare la missione o saltare un passaggio.
+- Poligono di tiro anche dal bancone dell'armeria; la slot machine conta come partita; se finisci una missione davanti al contatto ti propone subito la successiva; castello dell'ultimo capitolo nel posto giusto.
+- Collaudo: le 53 missioni giocate da un programma che usa i pulsanti veri del gioco (COMPRA, AFFITTA, CASA, PARLA, BANCA, ARMERIA, PESCA, mappa e navigatore), più un controllo di tutti i 439 locali con bancone, dei luoghi delle missioni, delle auto e dei nemici piazzati.
+
 ## Novità della versione 6.0
 
 - **Storia nuova**: sette capitoli e 53 missioni. Le prime insegnano a vivere in città: mangiare al bar, affittare un appartamento usando la mappa e il navigatore, dormire, fare un turno di lavoro, comprare lo zaino e usarlo, parlare con la gente e fare un lavoretto, guidare, giocare al bar, versare in banca, comprare vestiti. Poi il lavoro onesto per Consegne Lampo (furgone, taxi, pesca, ambulanza, camion in montagna, pacco per l'isola, motoscafo), i debiti con il Corvo e via via il crimine: la Volpe al porto, Nina in Centro, il Dottore sulle Colline, il Capitano a Marina Chiara (barche, elicottero, aereo, lanciarazzi) e la resa dei conti con il Corvo. Le missioni arrivano per telefono o dai contatti segnati con una lettera; quelle di prova si possono saltare, le altre dopo tre fallimenti.

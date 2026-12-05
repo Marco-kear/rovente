@@ -65,8 +65,9 @@ function shopModal(cat){cat=cat||shopModal.cat||'pistole';shopModal.cat=cat;let 
   if(cat==='prot'){h+=SHOP.filter(s=>s.k==='armor'||s.k==='med').map(s=>`<button class="opt" type="button" data-p="${s.k}" ${S.money<s.p?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22">${s.ic}</svg></span><span><b>${s.n}</b><span>${s.d}</span></span><span class="pr">$ ${fmt(s.p)}</span></button>`).join('');}
   else for(const k in WEAP){const W=WEAP[k];if(W.cat!==cat||!PRICE[k])continue;const pr=PRICE[k],have=P.ammo[k]>0;
     h+=`<button class="opt" type="button" data-k="${k}" ${S.money<pr[0]?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" style="color:#ff9a2e">${IC[k]||IC.pistola}</svg></span><span><b>${esc(W.n)}</b><span>${W.melee?(have?'ce l’hai già':'arma da mano'):`${pr[1]} colpi${have?` · ne hai ${P.ammo[k]}`:''}`}${wDesc(W)}</span></span><span class="pr">$ ${fmt(pr[0])}</span></button>`;}
-  h+=`</div><div class="row"><button class="btn sec" id="shM" type="button">Accessori armi</button><button class="btn sec" id="shX" type="button">Esci</button></div>`;
+  h+=`</div><div class="row"><button class="btn sec" id="shP" type="button">🎯 Poligono di tiro ($ 10)</button><button class="btn sec" id="shM" type="button">Accessori armi</button><button class="btn sec" id="shX" type="button">Esci</button></div>`;
   openModal(h);$('shM').onclick=wmodsModal;$('shX').onclick=closeModal;
+  $('shP').onclick=()=>{if(S.money<10){toast('Non hai abbastanza soldi',1300);return;}addMoney(-10,true);S.st.poligono=(S.st.poligono||0)+1;openMini(gShoot(40),r=>{if(r>0)addMoney(r);});};
   $('wCat').querySelectorAll('button').forEach(b=>b.onclick=()=>shopModal(b.dataset.c));
   $('mdc').querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(WEAP[k].melee&&P.ammo[k]>0){P.weap=k;hudWeapon();closeModal();return;}if(buyWeapon(k))shopModal(cat);});
   $('mdc').querySelectorAll('.opt[data-p]').forEach(b=>b.onclick=()=>{const s=SHOP.find(q=>q.k===b.dataset.p);if(S.money<s.p)return;addMoney(-s.p,true);s.f();sfxCash();hudBars&&hudBars();save();shopModal('prot');});}

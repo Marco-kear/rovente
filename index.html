@@ -164,7 +164,8 @@ ul.news{margin:4px 0 12px;padding-left:1.2em;font-size:17px;line-height:1.3}
 ul.news li{margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){#big,#toast,#cname,.bar i{transition:none}}
 
-#obj.tap{pointer-events:auto;cursor:pointer;animation:ring 1.2s ease-in-out infinite}
+#obj{pointer-events:auto;cursor:pointer}
+#obj.tap{animation:ring 1.2s ease-in-out infinite}
 @keyframes ring{0%,100%{transform:translateX(0)}10%{transform:translateX(-3px)}20%{transform:translateX(3px)}30%{transform:translateX(-2px)}40%{transform:translateX(0)}}
 </style>
 </head>
@@ -1724,8 +1725,8 @@ const CAMP=[
     {t:'stat',k:'sonni',n:1,msg:'Tocca CASA e scegli «Dormi fino al mattino»'}]},
 {ch:1,who:'zio',at:'phone',tut:1,t:'Il primo stipendio',rew:120,
   b:"Buongiorno! Qui si lavora a turni: supermercati, bar, ristoranti, uffici, fabbriche, magazzini, officine e hotel cercano sempre qualcuno. Entra, vai al bancone e scegli «Lavora un turno»: quattro ore, pagate subito.",
-  steps:[{t:'enter',u:'job',msg:'Entra in un posto di lavoro: supermercato, bar, ristorante, ufficio…'},
-    {t:'stat',k:'turni',n:1,u:'job',msg:'Fermati al bancone, tocca COMPRA e scegli «Lavora un turno»'},
+  steps:[{t:'enter',u:'job',hint:'jobT',msg:'Entra in un posto di lavoro: supermercato, bar, ristorante, ufficio…'},
+    {t:'stat',k:'turni',n:1,u:'job',hint:'jobT',msg:'Sul cerchio verde davanti al bancone tocca COMPRA e scegli «Lavora un turno»'},
     {t:'say',who:'zio',txt:"Lavorare stanca e mette fame: tienilo d'occhio. Ogni posto paga in modo diverso; gli uffici pagano meglio. Più avanti troverai lavori pagati molto di più… e meno onesti."}]},
 {ch:1,who:'zio',at:'phone',tut:1,t:'Zaino in spalla',rew:150,
   b:"Senza zaino in tasca ci stanno quattro cose. Nei negozi di sport vendono zainetti e zaini da montagna. Poi comprati qualcosa da mangiare o da bere e consumalo per strada, quando ti serve.",
@@ -1797,7 +1798,7 @@ const CAMP=[
 {ch:3,who:'volpe',at:'site',t:'Ferro',give:450,rew:800,
   b:"Hai sentito come parlano? Ti serve una pistola. All'Armeria del Porto compri armi e munizioni; al poligono ti alleni. Ti regalo i soldi per la prima.",
   steps:[{t:'enter',site:'arm0',msg:'Entra nell’Armeria del Porto'},{t:'chk',k:'gun',u:'arm',msg:'Al bancone tocca ARMERIA e compra un’arma da fuoco'},
-    {t:'stat',k:'poligono',n:1,u:'arm',msg:'Tocca ATTIVITÀ e prova il poligono di tiro'}]},
+    {t:'stat',k:'poligono',n:1,u:'arm',msg:'Al bancone tocca ARMERIA e scegli «Poligono di tiro»'}]},
 {ch:3,who:'volpe',at:'site',t:'L’ombra',rew:1800,
   b:"Un furgone dei Gabbiani, gli uomini del Corvo, gira qui intorno. Voglio sapere dove scarica. Seguilo, ma resta a distanza: se ti vede, addio.",
   steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'tail',car:'gang',dest:'cont0',msg:'Segui il furgone verde senza farti vedere'}]},
@@ -1912,7 +1913,7 @@ function misSpawn(f,rmin,rmax){const sp=spawnRoadNear(f.x,f.y,rmin,rmax,true)||s
   for(let k=0;k<60;k++){const a=R()*TAU,r=rnd(rmin,rmax),q=reachPt(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r);if(circleWorld(q.x,q.y,16)||inView(q.x,q.y,30))continue;return{x:q.x,y:q.y,dir:((Math.round(a/(Math.PI/2))%4)+4)%4,free:1};}
   const q=reachPt(f.x+rmin,f.y);return{x:q.x,y:q.y,dir:0,free:1};}
 const UT={apt:I=>I.use==='casa'&&!I.home,eat:I=>!!(SERV[I.use]&&['bar','risto','gelateria','cascina','terminal'].includes(I.use)),bar:I=>I.use==='bar',
-  job:I=>!!JOBS[I.use],sport:I=>I.use==='negozio'&&I.sub==='sport',moda:I=>I.use==='negozio'&&I.sub==='moda',ferr:I=>I.use==='negozio'&&I.sub==='ferramenta',
+  job:I=>!!JOBS[I.use],jobT:I=>['super','bar','risto','uffici','hotel'].includes(I.use),sport:I=>I.use==='negozio'&&I.sub==='sport',moda:I=>I.use==='negozio'&&I.sub==='moda',ferr:I=>I.use==='negozio'&&I.sub==='ferramenta',
   bank:I=>I.use==='banca',cascina:I=>I.use==='cascina'||I.use==='fienile',arm:I=>I.use==='armeria',fish:I=>!!BUYFISH[I.use],hotel:I=>I.use==='hotel',
   capitano:I=>I.use==='bar'&&distAt(I.bl[0].cx,I.bl[0].cy)===D_MARINA};
 const ptCache={};
@@ -1937,7 +1938,7 @@ function PT(k,from){const f=from||focus();
   if(k.startsWith('d:')){const c=distCenter(+k.slice(2));p={x:c.x,y:c.y,r:110,n:DIST[+k.slice(2)].n};}
   else if(k.startsWith('w:')){const q=k.slice(2),c=/^\d+$/.test(q)?distCenter(+q):SITES[q];const w=waterNear(c.x,c.y);p={x:w.x,y:w.y,r:120,n:'in acqua'};}
   else if(k==='isl'){const B=APT.find(q=>q.isl);p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:200,n:'la pista dell’isola'};}
-  else if(k==='castle'){const b=blds.find(b=>b.st==='castle'&&b.keep)||blds.find(b=>b.st==='castle');p=b?Object.assign(reachPt(b.cx*T,(b.y1+2)*T),{r:150,n:'il castello'}):distCenter(D_BORGO);}
+  else if(k==='castle'){const b=blds.find(b=>b.st==='castle'&&b.keep)||blds.find(b=>b.st==='castle');p=b?Object.assign(reachPt(b.cx,b.y1+2*T),{r:150,n:'il castello'}):distCenter(D_BORGO);}
   if(p){ptCache[k]=p;return p;}
   return{x:f.x,y:f.y,r:60};}
 /* ---------------- stato della campagna ---------------- */
@@ -1951,7 +1952,7 @@ function startMission(i){if(i==null)i=S.cmp|0;const m=CAMP[i];if(!m)return;close
   if(m.give){addMoney(m.give);toast(`${WHO[m.who].n} ti dà $ ${fmt(m.give)}`,2200);}
   if(m.ammo)for(const k in m.ammo){P.ammo[k]=(P.ammo[k]||0)+m.ammo[k];P.weap=k;hudWeapon();}
   const first=CAMP.findIndex(q=>q.ch===m.ch)===i;if(first&&!m.tut)big(`CAPITOLO ${m.ch}`,'#ffd23f',CHAP[m.ch]);
-  nextStep();sfxMission();}
+  nextStep();sfxMission();if(i===0)setTimeout(()=>toast('Se non sai cosa fare, tocca la scritta dell’obiettivo in alto',4200),3500);}
 function nextStep(){$('obj').classList.remove('tap');MS.si++;if(MS.si>=MS.m.steps.length){missionPass();return;}const s=MS.m.steps[MS.si];MS.st={};objHint='';setObj(s.msg||'');showTimer(null);
   if(s.skip&&CHK[s.skip]&&CHK[s.skip].ok({})){nextStep();return;}
   const h=STEP[s.t];if(h.init)h.init(s,MS.st);if(s.gps){const p=PT(s.site||('u:'+s.u));gpsSet(p.x,p.y);}}
@@ -1961,7 +1962,9 @@ function missionUpd(dt){TG.length=0;
   if(!MS&&MODE==='play')offerUpd(dt);}
 /* chi ti cerca: segnale sulla mappa (contatti) o telefonata */
 function offerUpd(dt){const m=curM();if(!m){setObj('');return;}const w=WHO[m.who];
-  if(m.at==='site'){$('obj').classList.remove('tap');const p=giverPt(m);TG.push({x:p.x,y:p.y,kind:'contact',col:w.col,lab:w.ini,side:true});setObj(`${w.n} ti aspetta: segui la lettera ${w.ini} sulla mappa`);return;}
+  if(m.at==='site'){$('obj').classList.remove('tap');const p=giverPt(m);TG.push({x:p.x,y:p.y,kind:'contact',col:w.col,lab:w.ini,side:true});setObj(`${w.n} ti aspetta: segui la lettera ${w.ini} sulla mappa`);
+    // se sei già lì (per esempio hai appena finito un lavoro davanti al suo locale), ti chiama lui
+    ring.t-=dt;if(ring.t<=0&&siteInside()===GIVSITE&&!modalOpen&&!P.dead&&WL.lvl===0){ring.t=75;briefing(m,S.cmp|0,false);}return;}
   if(m.at==='start'&&!S.intro)return;
   ring.t-=dt;setObj(`📞 ${w.n} vuole parlarti: tocca qui`);$('obj').classList.add('tap');
   if(ring.t<=0&&!modalOpen&&!P.dead&&WL.lvl===0&&!(P.car&&cspd(P.car)>260)){ring.t=ring.off>0?75:6;ring.off++;phoneRing();}}
@@ -2002,14 +2005,14 @@ const CHK={rent:{ok:()=>!!S.rent},bag10:{ok:()=>S.bag>=10},food:{ok:()=>S.inv.so
   canna:{ok:()=>invHas('canna')},gun:{ok:()=>GUNS.some(w=>P.ammo[w]>0)},crew:{ok:()=>(S.crew||[]).length>0},
   tune:{ok:()=>[P.car,P.lastCar].some(c=>c&&c.mod&&(c.mod.eng||c.mod.nitro||c.mod.arm))},sniper:{ok:()=>(P.ammo.cecchino||0)+(P.ammo.antimat||0)+(P.ammo.caccia||0)>0},
   rocket:{ok:()=>(P.ammo.lanciarazzi||0)>0}};
-function hintPlace(s,st){if(!s.u&&!s.site)return;const inside=P.ped&&P.ped.inB!=null?INTS[P.ped.inB]:null;if(inside&&s.u&&UT[s.u](inside))return;
-  st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=3;st.p=PT(s.site||('u:'+s.u));}tg(st.p.x,st.p.y);}
+function hintPlace(s,st){if(!s.u&&!s.site)return;const inside=P.ped&&P.ped.inB!=null?INTS[P.ped.inB]:null;if(inside&&s.u&&UT[s.u](inside)){if(inside.cassa&&D2(P.ped.x,P.ped.y,inside.cassa.x,inside.cassa.y)>34*34){tg(inside.cassa.x,inside.cassa.y,'ring','#5ee38a');objHint='Vai sul cerchio verde davanti al bancone';}return;}
+  st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=3;st.p=PT(s.site||('u:'+(s.hint||s.u)));}tg(st.p.x,st.p.y);}
 const STEP={
-  enter:{upd(s,st){const p=P.ped;if(P.car){if(!st.p){st.p=PT(s.site||('u:'+s.u));}tg(st.p.x,st.p.y);objHint='Scendi dall’auto ed entra a piedi';return 0;}
+  enter:{upd(s,st){const p=P.ped;if(P.car){if(!st.p){st.p=PT(s.site||('u:'+(s.hint||s.u)));}tg(st.p.x,st.p.y);objHint='Scendi dall’auto ed entra a piedi';return 0;}
       const I=p.inB!=null?INTS[p.inB]:null;
       if(I){if(s.site==='home'&&owns(I))return 1;if(s.site==='home'&&!S.rent&&!(S.homes||[]).length&&I.use==='hotel')return 1;
         if(s.site&&s.site!=='home'&&I.bl.some(b=>b.site===s.site))return 1;if(s.u&&UT[s.u](I))return 1;}
-      st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=2;st.p=PT(s.site||('u:'+s.u));if(!st.gps&&D2(st.p.x,st.p.y,focus().x,focus().y)>700*700){st.gps=1;gpsSet(st.p.x,st.p.y);}}
+      st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=2;st.p=PT(s.site||('u:'+(s.hint||s.u)));if(!st.gps&&D2(st.p.x,st.p.y,focus().x,focus().y)>700*700){st.gps=1;gpsSet(st.p.x,st.p.y);}}
       tg(st.p.x,st.p.y);if(st.p.n)objHint=`${s.msg} · ${st.p.n}`;return 0;}},
   stat:{init(s,st){st.b=S.st[s.k]||0;},upd(s,st){const n=(S.st[s.k]||0)-st.b;if(n>=s.n)return 1;hintPlace(s,st);if(s.n>1)objHint=`${s.msg}: ${n} su ${s.n}`;return 0;}},
   chk:{init(s,st){const c=CHK[s.k];if(c.init)c.init(st);},upd(s,st){if(CHK[s.k].ok(st))return 1;hintPlace(s,st);
@@ -2059,7 +2062,7 @@ const STEP={
       if(near(s.site,r)&&(!s.clean||WL.lvl===0)){if(s.land&&P.car&&(P.car.z>1||cspd(P.car)>90)){objHint=P.car.t.fly==='heli'?'Ci sei: tieni premuto SCENDI per atterrare':'Ci sei: rallenta e tocca terra';return 0;}P.pkg=false;return 1;}return 0;}},
   heat:{init(s){setWanted(Math.max(WL.lvl,s.w));},upd(){return 1;}},
   wait:{init(s,st){st.t=s.s;},upd(s,st,dt){const p=PT(s.site);tg(p.x,p.y);
-      if(near(s.site,p.r+20)&&P.car){st.t-=dt;showTimer(st.t);if(st.t<=0){toast('I complici sono saliti!',1500);sfxDoor();return 1;}}else{objHint='Resta fermo nel cerchio';showTimer(null);}return 0;}},
+      if(near(s.site,p.r+20)&&P.car){st.t-=dt;showTimer(st.t);if(st.t<=0){toast('I complici sono saliti!',1500);sfxDoor();return 1;}}else{objHint=P.car?'Entra nel cerchio e resta fermo':'Ti serve un’auto: entra nel cerchio in macchina e resta fermo';showTimer(null);}return 0;}},
   destroy:{init(s,st){st.list=[];const f=focus();const D=DIST[s.d];
       for(let k=0;k<s.n;k++){let sp=null;for(let tries=0;tries<300&&!sp;tries++){const x=D.x0+Math.floor(R()*(D.x1-D.x0)),y=Y0+Math.floor(R()*(Y1-Y0));
           if(!isRoad(x,y)||isX(x,y)||tBr[ti(x,y)]>=0)continue;const dir=laneDirAt(x,y);if(dir<0)continue;const lc=laneCoord(dir,x,y),px=dir%2?lc:(x+.5)*T,py=dir%2?(y+.5)*T:lc;
@@ -2221,7 +2224,7 @@ function siteInside(){const f=focus();const m=!MS&&curM();if(m&&m.at==='site'){c
   for(const k in SITES){const s=SITES[k];if(s.k!=='paint'&&s.k!=='gun')continue;if(D2(f.x,f.y,s.x,s.y)<s.r*s.r)return s;}return null;}
 function sitesUpd(){const inside=siteInside();if(inside!==siteIn){siteIn=inside;if(inside)enterSite(inside);}}
 function enterSite(s){
-  if(s.k==='contact'){if(MS)return;const m=curM();if(m)briefing(m,S.cmp|0,false);}
+  if(s.k==='contact'){if(MS||modalOpen)return;const m=curM();if(m){ring.t=75;briefing(m,S.cmp|0,false);}}
   else if(s.k==='paint'){if(!P.car){toast("In carrozzeria si entra con un'auto",1800);return;}const cost=400;
     if(S.money<cost){toast('Riparazione e vernice: servono $ '+fmt(cost),2000);return;}
     const c=P.car,cols=c.t.cols.filter(x=>x!==c.col);addMoney(-cost,true);c.hp=c.t.hp;c.fire=0;if(cols.length)c.col=pick(cols);
@@ -2391,8 +2394,21 @@ function pauseModal(){if(MODE!=='play')return;sfxDoor();
   <button class="btn sec wide" id="pM" type="button">Mappa della città</button>
   <button class="btn sec wide" id="pJ" type="button">Lavori e statistiche</button>
   <button class="btn sec wide" id="pS" type="button">Impostazioni</button>
-  <button class="btn sec wide" id="pH" type="button">Comandi</button></div><p class="sub" style="margin-top:10px">La partita si salva da sola.</p>`);
-  $('pR').onclick=closeModal;$('pM').onclick=mapModal;$('pJ').onclick=statsModal;$('pS').onclick=settingsModal;$('pH').onclick=()=>helpModal(pauseModal);}
+  <button class="btn sec wide" id="pH" type="button">Comandi</button>${MS?`<button class="btn sec wide" id="pQ" type="button">Missione: cosa devo fare?</button>`:''}</div><p class="sub" style="margin-top:10px">La partita si salva da sola.</p>`);
+  $('pR').onclick=closeModal;$('pM').onclick=mapModal;$('pJ').onclick=statsModal;$('pS').onclick=settingsModal;$('pH').onclick=()=>helpModal(pauseModal);if($('pQ'))$('pQ').onclick=missionHelp;}
+/* aiuto sulla missione in corso: cosa fare adesso, e vie d'uscita se ci si blocca */
+const SAFE_SKIP={enter:1,stat:1,chk:1,gps:1,say:1,pay:1,recruit:1,pickup:1};
+function missionHelp(){if(!MS){closeModal();return;}const s=MS.m.steps[MS.si],w=WHO[MS.m.who];
+  const tips={enter:'Segui la freccia gialla fino alla porta indicata ed entra camminando.',stat:'Dentro al locale vai sul cerchio verde davanti al bancone: compare il pulsante verde in basso (COMPRA, CASA, PARLA…). Toccalo e scegli la voce indicata.',
+    chk:'Vai sul cerchio verde davanti al bancone e tocca il pulsante verde in basso; nel menu scegli quello che chiede la missione.',gps:'Tocca il radar in alto a destra: si apre la mappa. Tocca il punto giallo: comparirà la strada viola da seguire.',
+    getcar:'Avvicinati a un’auto e tocca ENTRA.',goto:'Segui la freccia gialla o il percorso viola sul radar.',deliver:'Porta il mezzo dentro al cerchio giallo e rallenta.',tail:'Resta tra 20 e 100 metri dal mezzo: né troppo vicino né troppo lontano.',
+    kill:'I nemici sono segnati in rosso. Compra un’arma in armeria se non ne hai, e tieniti al riparo.',cp:'Passa dentro i cerchi gialli, uno dopo l’altro.'};
+  openModal(`<div class="who"><div class="av" style="background:${w.col}">${w.ini}</div><div><b>${esc(MS.m.t)}</b><span>passo ${MS.si+1} di ${MS.m.steps.length}</span></div></div>
+  <p class="quote">${esc(objHint||s.msg||'')}</p><p class="sub">${esc(tips[s.t]||'Segui la freccia gialla e l’obiettivo scritto in alto.')}</p>
+  <div class="list"><button class="btn wide" id="qB" type="button">Ho capito</button><button class="btn sec wide" id="qR" type="button">Ricomincia la missione</button>${SAFE_SKIP[s.t]?`<button class="btn sec wide" id="qS" type="button">Salta questo passaggio</button>`:''}${MS.m.tut?`<button class="btn sec wide" id="qT" type="button">Salta tutta la missione</button>`:''}</div>`);
+  $('qB').onclick=closeModal;$('qR').onclick=()=>{const i=MS.i;closeModal();missionCleanup();MS=null;setObj('');showTimer(null);if(P.car&&P.car.mis)exitCar();startMission(i);};
+  if($('qS'))$('qS').onclick=()=>{closeModal();if(s.t==='chk'&&s.k==='rent'&&!S.rent){const I=PT('u:apt').I;if(I)S.rent={id:I.id,cost:rentPrice(I),due:(S.day||1)+7};}if(s.t==='chk'&&s.k==='bag10'&&S.bag<10)S.bag=10;if(s.t==='recruit')hireCrew(MS.st.p);toast('Passaggio saltato',1400);nextStep();};
+  if($('qT'))$('qT').onclick=()=>{closeModal();const m=MS.m;missionCleanup();MS=null;setObj('');showTimer(null);campAdvance(m,Math.round(m.rew*.5),true);};}
 let MAPV=null;
 function mapModal(){openModal(`<div class="mapw"><div id="mapbox" style="position:relative;overflow:hidden;touch-action:none;border-radius:10px"><canvas id="mapc" style="display:block"></canvas>
   <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button class="btn sec" id="mZi" type="button" style="padding:4px 12px">+</button><button class="btn sec" id="mZo" type="button" style="padding:4px 12px">−</button><button class="btn sec" id="mZc" type="button" style="padding:4px 8px">◎</button></div></div>
@@ -2449,7 +2465,7 @@ function helpModal(back){const touch=!document.body.classList.contains('desk');
   <kbd>ENTRA / ESCI</kbd><span>sali sull'auto più vicina, anche se c'è qualcuno al volante</span><kbd>SPARA / PUGNO</kbd><span>a piedi; mira da sola sul bersaglio più vicino</span>
   <kbd>FRENO</kbd><span>in auto: freno a mano per le derapate</span><kbd>Arma e radio</kbd><span>tocca l’arma in alto per scegliere tra quelle che hai; tocca la radio per cambiare stazione</span><kbd>Radar</kbd><span>toccalo per aprire la mappa</span></div>`:''}
   <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma (o tocca l’arma in alto)</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>X</kbd><span>azione: parla, compra, dormi, bevi, pesca, gioca</span><kbd>N</kbd><span>nitro (se montato)</span><kbd>I</kbd><span>zaino</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
-  <p class="sub"><b>Missioni.</b> L’obiettivo è sempre scritto in alto, e la freccia gialla ti porta dove serve. Le missioni arrivano per telefono (se l’hai rimandata, tocca la scritta in alto) o dai contatti segnati sulla mappa con una lettera: entra nel cerchio per parlarci. La mappa si apre toccando il radar: tocca un punto per farti guidare. Le missioni di prova si possono saltare; dopo tre tentativi falliti puoi saltare anche le altre, con metà paga.</p>
+  <p class="sub"><b>Missioni.</b> L’obiettivo è sempre scritto in alto, e la freccia gialla ti porta dove serve. Se non sai cosa fare tocca la scritta dell’obiettivo: si apre l’aiuto, da cui puoi anche ricominciare la missione o saltare un passaggio. Le missioni arrivano per telefono (se l’hai rimandata, tocca la scritta in alto) o dai contatti segnati sulla mappa con una lettera: entra nel cerchio per parlarci. La mappa si apre toccando il radar: tocca un punto per farti guidare. Le missioni di prova si possono saltare; dopo tre tentativi falliti puoi saltare anche le altre, con metà paga.</p>
   <p class="sub"><b>Polizia.</b> Gli agenti ti vedono solo se hanno la visuale libera. Quando ti perdono di vista le stelle lampeggiano e vanno a cercarti dove ti hanno visto l'ultima volta: gira dietro agli edifici o entra in un locale e resta nascosto qualche secondo, e le stelle spariscono. Un reato senza testimoni resta impunito; se un passante ti vede, chiama la polizia (e se lo fermi prima, niente stelle). La carrozzeria ripara l'auto e ti toglie la polizia di dosso.</p>
   <p class="sub"><b>Vita di tutti i giorni.</b> Sotto la salute ci sono fame, sete ed energia: scendono col tempo, e se fame o sete arrivano a zero perdi salute. Mangi e bevi nei bar, nei ristoranti e nei negozi (o con quello che hai nello zaino), alle fontane bevi gratis, dormi a casa tua o in hotel. Quando puoi fare qualcosa compare un pulsante verde in basso. Lo zaino (in alto a sinistra) tiene gli oggetti: zaini più grandi nei negozi di sport. Negli appartamenti dei condomini si va in affitto; le case con il cartello VENDESI si comprano. Nei locali puoi anche lavorare a turni, in banca versare i soldi, con la canna pescare vicino all'acqua e col telefono chiamare un taxi.</p>
   <p class="sub"><b>Volare e navigare.</b> Elicottero: il joystick (o le frecce) lo sposta e sale da solo; tieni premuto SCENDI (o Spazio) per atterrare. Aereo: accelera sulla pista finché decolla, il joystick sterza; ATTERRA lo fa scendere: tocca terra piano e su un terreno piatto. Se scendi in volo apri il paracadute. Le barche si guidano come le auto; in acqua nuoti, ma consumi energia.</p>
@@ -2475,7 +2491,7 @@ document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.b;
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}IN[k]=true;b.classList.add('on');if(k==='B')IN.bPress=true;initAudio();desk(false);});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{IN[k]=false;b.classList.remove('on');});
   b.addEventListener('contextmenu',e=>e.preventDefault());});
-$('wpn').onclick=()=>{if(MODE==='play'&&!modalOpen)weaponPicker();};$('radarW').onclick=()=>{if(MODE==='play'&&!modalOpen)mapModal();};$('obj').onclick=()=>{if(MODE==='play'&&!modalOpen&&!MS&&curM()&&curM().at!=='site')phoneRing();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
+$('wpn').onclick=()=>{if(MODE==='play'&&!modalOpen)weaponPicker();};$('radarW').onclick=()=>{if(MODE==='play'&&!modalOpen)mapModal();};$('obj').onclick=()=>{if(MODE!=='play'||modalOpen)return;if(MS){missionHelp();return;}if(curM()&&curM().at!=='site')phoneRing();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
 $('pause').onclick=()=>{if(!modalOpen)pauseModal();};
 function cycleWeapon(){const list=['pugni'].concat(Object.keys(WEAP).filter(w=>w!=='pugni'&&P.ammo[w]>0));const i=list.indexOf(P.weap);P.weap=list[(i+1)%list.length];hudWeapon();sfxDoor();}
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hb',KeyF:'fire',ControlLeft:'fire',ControlRight:'fire',ShiftLeft:'walk'};
@@ -2489,14 +2505,14 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='6.0',GAME_NEWS=[
-  'Storia nuova in sette capitoli e 53 missioni: le prime ti insegnano a vivere in città (mangiare, affittare casa, dormire, lavorare, lo zaino, parlare, guidare, i giochi del bar, la banca, i vestiti)',
-  'Poi il lavoro onesto per Consegne Lampo, i debiti con il Corvo, la Volpe, Nina, il Dottore, il Capitano e la resa dei conti. Le missioni arrivano per telefono o dai contatti segnati con una lettera; quelle di prova si possono saltare',
-  'Corretto il pedinamento che restava bloccato al deposito container: ora chi segui arriva sempre e, se si incastra, si sblocca da solo',
-  'Corretta la mappa, che in certi casi restava vuota; ora si apre toccando il radar',
-  'Oltre 45 armi: lanciarazzi che aggancia i mezzi, lanciagranate, lanciafiamme, minigun, mitragliatrice, balestra, taser, pistola lanciarazzi, katana, ascia, machete, molotov, bombe adesive, fumogeni, fuochi d’artificio e molte altre; armeria divisa per categorie; tocca l’arma in alto per sceglierla; alcune armi sono nascoste in giro per la mappa',
-  'Scontri a fuoco con i Gabbiani armati e un elicottero nemico da abbattere',
-  'Ambiente più vivo: ombre delle nuvole, stormi, piccioni che si alzano in volo, farfalle e lucciole, neve sui monti, fumo dai comignoli, foglie, schiuma e riflessi sull’acqua, acqua bassa turchese, grano mosso dal vento, luci rosse sui grattacieli'];
+const GAME_VER='6.1',GAME_NEWS=[
+  'Ogni posto dove si lavora, si compra o si usa un servizio ha ora un bancone raggiungibile con il cerchio verde (prima magazzini, fabbriche e officine non lo avevano e la missione del primo stipendio si bloccava)',
+  'Dentro al locale giusto una freccia verde ti porta al bancone e l’obiettivo ti dice cosa toccare',
+  'Tocca la scritta dell’obiettivo in alto: si apre l’aiuto della missione, da cui puoi ricominciarla o saltare un passaggio se ti blocchi',
+  'Il poligono di tiro si apre anche dal bancone dell’armeria; la slot machine conta come partita giocata',
+  'Se finisci una missione davanti al contatto, ti propone subito la successiva',
+  'Corretti la posizione del castello nell’ultimo capitolo e un raro blocco audio',
+  'Tutte le 53 missioni provate da capo a fondo usando i pulsanti veri del gioco, e controllati uno per uno i 439 locali con bancone'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;
@@ -2666,7 +2682,7 @@ function boot(){S=loadSave();ENV.tod=S.tod!=null?S.tod:18.2;genWorld();P.ped=new
     ema=ema*.95+ft*.05;if(ema>26&&QDPR>1){slow+=ft;if(slow>4000){QDPR=Math.max(1,QDPR-.5);resize();slow=0;}}else slow=0;
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
-  window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,CAMP,PT,WHO,startMission:i=>startMission(i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden,trees,VT,useItem,invAdd,shopModal2,homeModal,doAct,findAct,DIST,th,tv,taxiCall,gps:(x,y)=>gpsSet(x,y),GPSo:()=>GPS,ROADS,tRd,hireCrew,genInterior,UT,WEAP,get ISL(){return ISLPORT.y}};}
+  window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,CAMP,PT,WHO,startMission:i=>startMission(i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden,trees,VT,useItem,invAdd,shopModal2,homeModal,doAct,findAct,DIST,th,tv,taxiCall,gps:(x,y)=>gpsSet(x,y),GPSo:()=>GPS,ROADS,tRd,hireCrew,genInterior,UT,WEAP,collideInt,inI,shopFor,actsFor,deskUse,placeMisCar,reachPt,passField:(x,y)=>passField(x,y),bfs,STEP,get ISL(){return ISLPORT.y}};}
 
 
 /* ---------------- ARREDO URBANO, SEMAFORI, RAMPE, NAVI E GRU ---------------- */
@@ -3265,13 +3281,34 @@ function genInterior(I){if(I.gen)return;I.gen=true;const rg=mulberry(I.seed+77),
   else if(u==='castello'){RUG.push({x:X0+20,y:Y0+20,w:X1-X0-40,h:Y1-Y0-40,c:'#7a1a2a'});add('throne',(X0+X1)/2-14,Y0+18,28,26,'#c9a227',{m:4});F.push({k:'chand',x:(X0+X1)/2-20,y:(Y0+Y1)/2-20,w:40,h:40,solid:false});
     for(const[ax,ay]of[[X0+14,Y1-30],[X1-30,Y1-30]])add('armor',ax,ay,16,16,'#9aa0a6',{m:2});}
   else if(u==='stadio'){const m=26;for(const r of[[X0+8,Y0+8,X1-X0-16,m-10],[X0+8,Y1-m+2,X1-X0-16,m-10]])add('stand',...r,'#9a9ea6',{m:2});}
-  I.furn=F;I.spots=S2;I.rugs=RUG;for(const f of F)if(f.solid)I.cols.push(f.circle?{c:1,x:f.x+f.r,y:f.y+f.r,r:f.r}:[f.x,f.y,f.w,f.h]);I.cv=null;}
+  // ogni posto dove si compra, si lavora o si usa un servizio deve avere un bancone raggiungibile: se manca, una scrivania vicino all'ingresso
+  if(!I.cassa&&door&&deskUse(I)){const cand=[];for(let y=Y0+30;y<Y1-20;y+=16)for(let x=X0+30;x<X1-20;x+=16){const d=Math.hypot(x-door.ix,y-door.iy);if(d>=70&&d<=230)cand.push([d,x,y]);}cand.sort((a,b)=>a[0]-b[0]);
+    for(const[,x,y]of cand){const f=add('desk',x-20,y-11,40,22,'#7a6a5a',{pc:1,m:6});if(!f)continue;const vx=door.ix-x,vy=door.iy-y,l=Math.hypot(vx,vy)||1,cx=x+vx/l*30,cy=y+vy/l*30;
+      if(inI(I,cx,cy)&&!F.some(q=>q!==f&&q.solid&&cx>q.x-8&&cx<q.x+q.w+8&&cy>q.y-8&&cy<q.y+q.h+8)){I.cassa={x:cx,y:cy};spot(x-vx/l*24,y-vy/l*24,Math.atan2(vy,vx),'staff');break;}F.pop();}
+    if(!I.cassa)I.cassa={x:door.ix+(door.ix-door.ox)*.6,y:door.iy+(door.iy-door.oy)*.6};}
+  I.furn=F;I.spots=S2;I.rugs=RUG;for(const f of F)if(f.solid)I.cols.push(f.circle?{c:1,x:f.x+f.r,y:f.y+f.r,r:f.r}:[f.x,f.y,f.w,f.h]);I.cv=null;
+  // il bancone deve essere raggiungibile a piedi dalla porta: prima si prova a spostare il punto davanti al bancone, poi si tolgono i mobili che chiudono il passaggio
+  const rebuild=()=>{I.cols=I.walls.slice();if(I.part)I.cols.push(...I.part);for(const f of F)if(f.solid)I.cols.push(f.circle?{c:1,x:f.x+f.r,y:f.y+f.r,r:f.r}:[f.x,f.y,f.w,f.h]);};
+  const okPt=(x,y)=>{if(!inI(I,x,y))return false;const acc={px:0,py:0,pen:0,nx:0,ny:0,hit:false};collideInt(I,x,y,8,acc);return acc.pen<1&&intReach(I,door.ix,door.iy,x,y);};
+  if(I.cassa&&door&&!okPt(I.cassa.x,I.cassa.y)){const cf=F.find(f=>(f.k==='counter'||f.k==='checkout'||f.k==='desk')&&Math.hypot(f.x+f.w/2-I.cassa.x,f.y+f.h/2-I.cassa.y)<70);let moved=false;
+    if(cf){const cx=cf.x+cf.w/2,cy=cf.y+cf.h/2;for(const r of[Math.max(cf.w,cf.h)/2+16,Math.max(cf.w,cf.h)/2+26,40])for(let a=0;a<16&&!moved;a++){const x=cx+Math.cos(a*TAU/16)*r,y=cy+Math.sin(a*TAU/16)*r;if(okPt(x,y)){I.cassa={x,y};moved=true;}}
+      if(!moved){F.splice(F.indexOf(cf),1);rebuild();}}
+    if(!moved){const mx=(X0+X1)/2,my=(Y0+Y1)/2;for(const[x,y]of[[mx,my],[door.ix+(mx-door.ix)*.5,door.iy+(my-door.iy)*.5],[door.ix,door.iy]])if(okPt(x,y)){I.cassa={x,y};moved=true;break;}}
+    if(!moved)I.cassa={x:door.ix,y:door.iy};}
+  if(I.cassa&&door)for(let k=0;k<8&&!intReach(I,door.ix,door.iy,I.cassa.x,I.cassa.y);k++){const ax=door.ix,ay=door.iy,bx=I.cassa.x,by=I.cassa.y,L=Math.hypot(bx-ax,by-ay)||1;let best=null,bd=1e9;
+    for(const f of F){if(!f.solid||f.k==='counter'||f.k==='checkout'||(f.k==='desk'&&Math.hypot(f.x+f.w/2-bx,f.y+f.h/2-by)<40))continue;const fx=f.x+f.w/2,fy=f.y+f.h/2,t=clamp(((fx-ax)*(bx-ax)+(fy-ay)*(by-ay))/(L*L),0,1),d=Math.hypot(ax+(bx-ax)*t-fx,ay+(by-ay)*t-fy)-Math.max(f.w,f.h)/2;if(d<bd){bd=d;best=f;}}
+    if(!best)break;F.splice(F.indexOf(best),1);rebuild();}}
+function intReach(I,ax,ay,bx,by){const S6=6,X0=I.x0*T,Y0=I.y0*T,W=Math.ceil((I.x1-I.x0)*T/S6),H=Math.ceil((I.y1-I.y0)*T/S6),seen=new Uint8Array(W*H),q=[];
+  const free=(x,y)=>{if(!inI(I,x,y))return false;const acc={px:0,py:0,pen:0,nx:0,ny:0,hit:false};collideInt(I,x,y,7,acc);return acc.pen<1.5;};
+  let sx=Math.floor((ax-X0)/S6),sy=Math.floor((ay-Y0)/S6),ok=false;for(let r=0;r<6&&!ok;r++)for(let dy=-r;dy<=r&&!ok;dy++)for(let dx=-r;dx<=r;dx++){const cx=sx+dx,cy=sy+dy;if(cx<0||cy<0||cx>=W||cy>=H)continue;if(free(X0+cx*S6+3,Y0+cy*S6+3)){sx=cx;sy=cy;ok=true;break;}}
+  if(!ok)return false;const tx=Math.floor((bx-X0)/S6),ty=Math.floor((by-Y0)/S6);seen[sy*W+sx]=1;q.push(sx,sy);
+  while(q.length){const cy=q.pop(),cx=q.pop();if(Math.abs(cx-tx)<=3&&Math.abs(cy-ty)<=3)return true;for(const[dx,dy]of D4){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H||seen[ny*W+nx])continue;seen[ny*W+nx]=1;if(free(X0+nx*S6+3,Y0+ny*S6+3))q.push(nx,ny);}}return false;}
 /* ---------------- DISEGNO ---------------- */
 const IQ=2.2;
 function drawInterior(I){if(!I.gen)genInterior(I);if(!I.cv)I.cv=renderInterior(I);const X0=I.x0*T,Y0=I.y0*T;ctx.drawImage(I.cv,X0-2,Y0-2,(I.x1-I.x0)*T+4,(I.y1-I.y0)*T+4);
   for(const f of I.furn)animFurn(f,I);
   for(const o of I.doors){ctx.fillStyle='rgba(255,210,63,.5)';if(o.d%2===0)ctx.fillRect(o.x-3,o.y-22,6,44);else ctx.fillRect(o.x-22,o.y-3,44,6);}
-  if(I.cassa&&SHOPUSE[I.use]){const pul=.5+.5*Math.sin(gt*4);ctx.strokeStyle=`rgba(94,227,138,${.5+pul*.4})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(I.cassa.x,I.cassa.y,18,0,TAU);ctx.stroke();}
+  if(I.cassa&&deskUse(I)){const pul=.5+.5*Math.sin(gt*4);ctx.strokeStyle=`rgba(94,227,138,${.5+pul*.4})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(I.cassa.x,I.cassa.y,18,0,TAU);ctx.stroke();}
   if(typeof homeSpots==='function')homeSpots(I);}
 function renderInterior(I){const X0=I.x0*T-2,Y0=I.y0*T-2,W=(I.x1-I.x0)*T+4,H=(I.y1-I.y0)*T+4,c=document.createElement('canvas');c.width=Math.ceil(W*IQ);c.height=Math.ceil(H*IQ);
   const g=c.getContext('2d');g.setTransform(IQ,0,0,IQ,-X0*IQ,-Y0*IQ);{
@@ -3409,6 +3446,9 @@ function animFurn(f,I){const g=ctx;
   else if(f.k==='tv'){g.fillStyle=`rgba(${120+Math.sin(gt*3)*60|0},${140+Math.sin(gt*2.3)*60|0},220,.6)`;g.fillRect(f.x+2,f.y+2,f.w-4,f.h-4);}
   else if(f.k==='fireplace'||f.k==='candle'||f.k==='altar'&&f.cand){const cx=f.x+f.w/2,cy=f.y+f.h/2,r=f.k==='fireplace'?Math.min(f.w,f.h)*.3:3;for(let q=0;q<3;q++){g.fillStyle=['rgba(255,120,30,.8)','rgba(255,200,60,.8)','rgba(255,240,180,.9)'][q];g.beginPath();g.arc(cx+Math.sin(gt*9+q)*1.5,cy+Math.cos(gt*7+q)*1.5,r*(1-q*.28)*(.85+.15*Math.sin(gt*13+q)),0,TAU);g.fill();}}
   else if(f.k==='desk'&&f.pc){g.fillStyle=Math.sin(gt*2+f.x)>-.6?'#4aa8ff':'#5ee38a';g.fillRect(f.x+f.w/2-7,f.y+3,14,4);}}
+
+/* posti con un bancone: si compra, si mangia, si lavora, si versa in banca, si comprano armi */
+function deskUse(I){const u=I.use;if(u==='banca'||u==='armeria'||JOBS[u]||SERV[u])return true;const sh=shopFor(I);return!!(sh.stock.length||sh.serv.length||sh.job);}
 
 /* ---------------- VITA IN CITTÀ: ognuno ha i suoi impegni ----------------
    Le persone vanno al bar, al ristorante e a fare la spesa (ed escono con le buste), tornano a casa,
@@ -3946,10 +3986,10 @@ function openMini(game,onEnd){const h=`<h2>${esc(game.title)}</h2><p class="sub"
   const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*200];};
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(!MGM.over&&game.down)game.down(...pos(e));};c.onpointermove=e=>{if(!MGM.over&&game.move)game.move(...pos(e));};c.onpointerup=e=>{if(!MGM.over&&game.up)game.up(...pos(e));};
   $('mgX').onclick=()=>{if(MGM&&!MGM.over&&game.quit)game.quit();closeModal();};$('mgA').onclick=()=>{closeModal();setTimeout(()=>openMini(game.again?game.again():game,onEnd),50);};
-  const loop=t=>{if(!MGM||MGM.game!==game)return;const dt=Math.min(.05,(t-MGM.last)/1000);MGM.last=t;if(!MGM.over)game.update(dt);g.setTransform(2,0,0,2,0,0);game.draw(g);
+  const loop=t=>{if(!MGM||MGM.game!==game)return;if(!c.isConnected){MGM=null;return;}const dt=Math.min(.05,(t-MGM.last)/1000);MGM.last=t;if(!MGM.over)game.update(dt);g.setTransform(2,0,0,2,0,0);game.draw(g);
     if(MGM.over){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,70,320,60);g.fillStyle='#ffd23f';g.font="400 24px 'Bebas Neue',sans-serif";g.textAlign='center';g.fillText(MGM.msg,160,100);g.fillStyle='#fff';g.font="700 12px 'Barlow Condensed',sans-serif";g.fillText(MGM.sub||'',160,118);}
     requestAnimationFrame(loop);};requestAnimationFrame(loop);}
-function miniEnd(msg,sub,res){if(!MGM||MGM.over)return;MGM.over=true;MGM.msg=msg;MGM.sub=sub;$('mgA').hidden=false;if(MGM.onEnd)MGM.onEnd(res);save();}
+function miniEnd(msg,sub,res){if(!MGM||MGM.over)return;MGM.over=true;MGM.msg=msg;MGM.sub=sub;const mA=$('mgA');if(mA)mA.hidden=false;S.st.giochi=(S.st.giochi||0)+1;if(MGM.onEnd)MGM.onEnd(res);save();}
 const txt=(g,s,x,y,sz,col,al)=>{g.fillStyle=col||'#fff';g.font=`700 ${sz||12}px 'Barlow Condensed',sans-serif`;g.textAlign=al||'left';g.fillText(s,x,y);};
 /* BILIARDO: imbuca tutte le palle in 8 tiri */
 function gPool(bet){const G={title:'Biliardo',help:`Trascina indietro dalla bianca per tirare. Imbuca le 6 palle in 8 tiri. Posta $ ${bet}.`,init(){const C=['#f2c230','#2f7fbf','#e94e3c','#6b2e8a','#ff7a1a','#27ae60'];
@@ -3980,7 +4020,7 @@ function gDarts(bet){const G={title:'Freccette',help:`Tocca per tirare quando il
 function gSlot(bet){const SY=['🍒','🍋','🔔','⭐','7️⃣','🍀'],G={title:'Slot machine',help:`Tocca per tirare la leva ($ ${bet} a giro). Tre uguali vincono; due uguali rendono la posta.`,
     init(){this.r=[0,1,2].map(()=>Math.floor(R()*6));this.spin=0;this.st=[0,0,0];this.won=0;this.played=0;},down(){if(this.spin>0||MGM.over)return;if(S.money<bet){toast('Non hai abbastanza soldi',1200);return;}addMoney(-bet,true);this.played+=bet;this.spin=1.6;this.st=[.6,1.1,1.6];sfxCp();},
     update(dt){if(this.spin<=0)return;this.spin-=dt;for(let k=0;k<3;k++){if(this.st[k]>0){this.st[k]-=dt;this.r[k]=Math.floor(R()*6);}}
-      if(this.spin<=0){const[a,b,c]=this.r;let w=0;if(a===b&&b===c)w=bet*(a===4?50:a===3?15:8);else if(a===b||b===c||a===c)w=bet;if(w){addMoney(w);sfxCash();}this.won+=w;this.msg=w?`+ $ ${w}`:'Niente';}},
+      if(this.spin<=0){const[a,b,c]=this.r;let w=0;if(a===b&&b===c)w=bet*(a===4?50:a===3?15:8);else if(a===b||b===c||a===c)w=bet;if(w){addMoney(w);sfxCash();}this.won+=w;this.msg=w?`+ $ ${w}`:'Niente';if(!this.counted){this.counted=1;S.st.giochi=(S.st.giochi||0)+1;}}},
     quit(){},draw(g){g.fillStyle='#2a1030';g.fillRect(0,0,320,200);g.fillStyle='#c0392b';rr(g,40,30,240,130,14);g.fill();g.fillStyle='#f4f1ea';for(let k=0;k<3;k++){rr(g,60+k*70,55,60,70,8);g.fill();}
       g.font='38px sans-serif';g.textAlign='center';for(let k=0;k<3;k++)g.fillText(SY[this.r[k]],90+k*70,104);txt(g,this.msg||'Tocca per giocare',160,150,16,'#ffd23f','center');txt(g,`Giocati $ ${this.played} · vinti $ ${this.won}`,160,190,11,'#ffd9b8','center');}};return G;}
 /* BLACKJACK */
@@ -4023,7 +4063,7 @@ function gRhythm(title,help,n,onScore){const G={title,help,init(){this.t=0;this.
     draw(g){g.fillStyle='#1d1a24';g.fillRect(0,0,320,200);g.fillStyle='#3a3d44';g.fillRect(30,90,260,20);g.fillStyle='#27ae60';g.fillRect(30+(this.z-.08)*260,90,.16*260,20);g.fillStyle='#ffd23f';g.fillRect(30+this.p*260-2,82,4,36);
       txt(g,`${this.ok} giusti · ${n-this.n} rimasti`,160,60,14,'#fff','center');txt(g,this.fb,160,145,16,this.fb==='Bene!'?'#5ee38a':'#ff7a6b','center');}};return G;}
 /* ---------------- dove si gioca ---------------- */
-function playBet(make,label,bet){if(S.money<bet){toast('Non hai abbastanza soldi per la posta',1400);return;}openMini(make(bet),res=>{if(typeof res==='number'&&res!==0){addMoney(res,res<0);if(res>0)sfxCash();S.st.giochi=(S.st.giochi||0)+1;}});}
+function playBet(make,label,bet){if(S.money<bet){toast('Non hai abbastanza soldi per la posta',1400);return;}openMini(make(bet),res=>{if(typeof res==='number'&&res!==0){addMoney(res,res<0);if(res>0)sfxCash();}});}
 function actsFor(I){const u=I.use,s=I.sub,A=[];const add=(ic,n,d,fn)=>A.push({ic,n,d,fn});
   if(u==='bar'||I.bl[0].lido){add('🎱','Biliardo','posta $ 20, tre volte tanto se le imbuchi tutte',()=>playBet(gPool,'',20));add('🎯','Freccette','posta $ 10',()=>playBet(gDarts,'',10));add('🎰','Slot machine','$ 5 a giro',()=>openMini(gSlot(5)));add('🃏','Blackjack con gli amici','posta $ 25',()=>playBet(gBJ,'',25));}
   if(u==='hotel')add('🃏','Blackjack al bar dell’hotel','posta $ 50',()=>playBet(gBJ,'',50));
@@ -4206,8 +4246,9 @@ function shopModal(cat){cat=cat||shopModal.cat||'pistole';shopModal.cat=cat;let 
   if(cat==='prot'){h+=SHOP.filter(s=>s.k==='armor'||s.k==='med').map(s=>`<button class="opt" type="button" data-p="${s.k}" ${S.money<s.p?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22">${s.ic}</svg></span><span><b>${s.n}</b><span>${s.d}</span></span><span class="pr">$ ${fmt(s.p)}</span></button>`).join('');}
   else for(const k in WEAP){const W=WEAP[k];if(W.cat!==cat||!PRICE[k])continue;const pr=PRICE[k],have=P.ammo[k]>0;
     h+=`<button class="opt" type="button" data-k="${k}" ${S.money<pr[0]?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" style="color:#ff9a2e">${IC[k]||IC.pistola}</svg></span><span><b>${esc(W.n)}</b><span>${W.melee?(have?'ce l’hai già':'arma da mano'):`${pr[1]} colpi${have?` · ne hai ${P.ammo[k]}`:''}`}${wDesc(W)}</span></span><span class="pr">$ ${fmt(pr[0])}</span></button>`;}
-  h+=`</div><div class="row"><button class="btn sec" id="shM" type="button">Accessori armi</button><button class="btn sec" id="shX" type="button">Esci</button></div>`;
+  h+=`</div><div class="row"><button class="btn sec" id="shP" type="button">🎯 Poligono di tiro ($ 10)</button><button class="btn sec" id="shM" type="button">Accessori armi</button><button class="btn sec" id="shX" type="button">Esci</button></div>`;
   openModal(h);$('shM').onclick=wmodsModal;$('shX').onclick=closeModal;
+  $('shP').onclick=()=>{if(S.money<10){toast('Non hai abbastanza soldi',1300);return;}addMoney(-10,true);S.st.poligono=(S.st.poligono||0)+1;openMini(gShoot(40),r=>{if(r>0)addMoney(r);});};
   $('wCat').querySelectorAll('button').forEach(b=>b.onclick=()=>shopModal(b.dataset.c));
   $('mdc').querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(WEAP[k].melee&&P.ammo[k]>0){P.weap=k;hudWeapon();closeModal();return;}if(buyWeapon(k))shopModal(cat);});
   $('mdc').querySelectorAll('.opt[data-p]').forEach(b=>b.onclick=()=>{const s=SHOP.find(q=>q.k===b.dataset.p);if(S.money<s.p)return;addMoney(-s.p,true);s.f();sfxCash();hudBars&&hudBars();save();shopModal('prot');});}

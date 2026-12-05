@@ -65,8 +65,21 @@ function pauseModal(){if(MODE!=='play')return;sfxDoor();
   <button class="btn sec wide" id="pM" type="button">Mappa della città</button>
   <button class="btn sec wide" id="pJ" type="button">Lavori e statistiche</button>
   <button class="btn sec wide" id="pS" type="button">Impostazioni</button>
-  <button class="btn sec wide" id="pH" type="button">Comandi</button></div><p class="sub" style="margin-top:10px">La partita si salva da sola.</p>`);
-  $('pR').onclick=closeModal;$('pM').onclick=mapModal;$('pJ').onclick=statsModal;$('pS').onclick=settingsModal;$('pH').onclick=()=>helpModal(pauseModal);}
+  <button class="btn sec wide" id="pH" type="button">Comandi</button>${MS?`<button class="btn sec wide" id="pQ" type="button">Missione: cosa devo fare?</button>`:''}</div><p class="sub" style="margin-top:10px">La partita si salva da sola.</p>`);
+  $('pR').onclick=closeModal;$('pM').onclick=mapModal;$('pJ').onclick=statsModal;$('pS').onclick=settingsModal;$('pH').onclick=()=>helpModal(pauseModal);if($('pQ'))$('pQ').onclick=missionHelp;}
+/* aiuto sulla missione in corso: cosa fare adesso, e vie d'uscita se ci si blocca */
+const SAFE_SKIP={enter:1,stat:1,chk:1,gps:1,say:1,pay:1,recruit:1,pickup:1};
+function missionHelp(){if(!MS){closeModal();return;}const s=MS.m.steps[MS.si],w=WHO[MS.m.who];
+  const tips={enter:'Segui la freccia gialla fino alla porta indicata ed entra camminando.',stat:'Dentro al locale vai sul cerchio verde davanti al bancone: compare il pulsante verde in basso (COMPRA, CASA, PARLA…). Toccalo e scegli la voce indicata.',
+    chk:'Vai sul cerchio verde davanti al bancone e tocca il pulsante verde in basso; nel menu scegli quello che chiede la missione.',gps:'Tocca il radar in alto a destra: si apre la mappa. Tocca il punto giallo: comparirà la strada viola da seguire.',
+    getcar:'Avvicinati a un’auto e tocca ENTRA.',goto:'Segui la freccia gialla o il percorso viola sul radar.',deliver:'Porta il mezzo dentro al cerchio giallo e rallenta.',tail:'Resta tra 20 e 100 metri dal mezzo: né troppo vicino né troppo lontano.',
+    kill:'I nemici sono segnati in rosso. Compra un’arma in armeria se non ne hai, e tieniti al riparo.',cp:'Passa dentro i cerchi gialli, uno dopo l’altro.'};
+  openModal(`<div class="who"><div class="av" style="background:${w.col}">${w.ini}</div><div><b>${esc(MS.m.t)}</b><span>passo ${MS.si+1} di ${MS.m.steps.length}</span></div></div>
+  <p class="quote">${esc(objHint||s.msg||'')}</p><p class="sub">${esc(tips[s.t]||'Segui la freccia gialla e l’obiettivo scritto in alto.')}</p>
+  <div class="list"><button class="btn wide" id="qB" type="button">Ho capito</button><button class="btn sec wide" id="qR" type="button">Ricomincia la missione</button>${SAFE_SKIP[s.t]?`<button class="btn sec wide" id="qS" type="button">Salta questo passaggio</button>`:''}${MS.m.tut?`<button class="btn sec wide" id="qT" type="button">Salta tutta la missione</button>`:''}</div>`);
+  $('qB').onclick=closeModal;$('qR').onclick=()=>{const i=MS.i;closeModal();missionCleanup();MS=null;setObj('');showTimer(null);if(P.car&&P.car.mis)exitCar();startMission(i);};
+  if($('qS'))$('qS').onclick=()=>{closeModal();if(s.t==='chk'&&s.k==='rent'&&!S.rent){const I=PT('u:apt').I;if(I)S.rent={id:I.id,cost:rentPrice(I),due:(S.day||1)+7};}if(s.t==='chk'&&s.k==='bag10'&&S.bag<10)S.bag=10;if(s.t==='recruit')hireCrew(MS.st.p);toast('Passaggio saltato',1400);nextStep();};
+  if($('qT'))$('qT').onclick=()=>{closeModal();const m=MS.m;missionCleanup();MS=null;setObj('');showTimer(null);campAdvance(m,Math.round(m.rew*.5),true);};}
 let MAPV=null;
 function mapModal(){openModal(`<div class="mapw"><div id="mapbox" style="position:relative;overflow:hidden;touch-action:none;border-radius:10px"><canvas id="mapc" style="display:block"></canvas>
   <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button class="btn sec" id="mZi" type="button" style="padding:4px 12px">+</button><button class="btn sec" id="mZo" type="button" style="padding:4px 12px">−</button><button class="btn sec" id="mZc" type="button" style="padding:4px 8px">◎</button></div></div>
@@ -123,7 +136,7 @@ function helpModal(back){const touch=!document.body.classList.contains('desk');
   <kbd>ENTRA / ESCI</kbd><span>sali sull'auto più vicina, anche se c'è qualcuno al volante</span><kbd>SPARA / PUGNO</kbd><span>a piedi; mira da sola sul bersaglio più vicino</span>
   <kbd>FRENO</kbd><span>in auto: freno a mano per le derapate</span><kbd>Arma e radio</kbd><span>tocca l’arma in alto per scegliere tra quelle che hai; tocca la radio per cambiare stazione</span><kbd>Radar</kbd><span>toccalo per aprire la mappa</span></div>`:''}
   <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma (o tocca l’arma in alto)</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>X</kbd><span>azione: parla, compra, dormi, bevi, pesca, gioca</span><kbd>N</kbd><span>nitro (se montato)</span><kbd>I</kbd><span>zaino</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
-  <p class="sub"><b>Missioni.</b> L’obiettivo è sempre scritto in alto, e la freccia gialla ti porta dove serve. Le missioni arrivano per telefono (se l’hai rimandata, tocca la scritta in alto) o dai contatti segnati sulla mappa con una lettera: entra nel cerchio per parlarci. La mappa si apre toccando il radar: tocca un punto per farti guidare. Le missioni di prova si possono saltare; dopo tre tentativi falliti puoi saltare anche le altre, con metà paga.</p>
+  <p class="sub"><b>Missioni.</b> L’obiettivo è sempre scritto in alto, e la freccia gialla ti porta dove serve. Se non sai cosa fare tocca la scritta dell’obiettivo: si apre l’aiuto, da cui puoi anche ricominciare la missione o saltare un passaggio. Le missioni arrivano per telefono (se l’hai rimandata, tocca la scritta in alto) o dai contatti segnati sulla mappa con una lettera: entra nel cerchio per parlarci. La mappa si apre toccando il radar: tocca un punto per farti guidare. Le missioni di prova si possono saltare; dopo tre tentativi falliti puoi saltare anche le altre, con metà paga.</p>
   <p class="sub"><b>Polizia.</b> Gli agenti ti vedono solo se hanno la visuale libera. Quando ti perdono di vista le stelle lampeggiano e vanno a cercarti dove ti hanno visto l'ultima volta: gira dietro agli edifici o entra in un locale e resta nascosto qualche secondo, e le stelle spariscono. Un reato senza testimoni resta impunito; se un passante ti vede, chiama la polizia (e se lo fermi prima, niente stelle). La carrozzeria ripara l'auto e ti toglie la polizia di dosso.</p>
   <p class="sub"><b>Vita di tutti i giorni.</b> Sotto la salute ci sono fame, sete ed energia: scendono col tempo, e se fame o sete arrivano a zero perdi salute. Mangi e bevi nei bar, nei ristoranti e nei negozi (o con quello che hai nello zaino), alle fontane bevi gratis, dormi a casa tua o in hotel. Quando puoi fare qualcosa compare un pulsante verde in basso. Lo zaino (in alto a sinistra) tiene gli oggetti: zaini più grandi nei negozi di sport. Negli appartamenti dei condomini si va in affitto; le case con il cartello VENDESI si comprano. Nei locali puoi anche lavorare a turni, in banca versare i soldi, con la canna pescare vicino all'acqua e col telefono chiamare un taxi.</p>
   <p class="sub"><b>Volare e navigare.</b> Elicottero: il joystick (o le frecce) lo sposta e sale da solo; tieni premuto SCENDI (o Spazio) per atterrare. Aereo: accelera sulla pista finché decolla, il joystick sterza; ATTERRA lo fa scendere: tocca terra piano e su un terreno piatto. Se scendi in volo apri il paracadute. Le barche si guidano come le auto; in acqua nuoti, ma consumi energia.</p>
@@ -149,7 +162,7 @@ document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.b;
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}IN[k]=true;b.classList.add('on');if(k==='B')IN.bPress=true;initAudio();desk(false);});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{IN[k]=false;b.classList.remove('on');});
   b.addEventListener('contextmenu',e=>e.preventDefault());});
-$('wpn').onclick=()=>{if(MODE==='play'&&!modalOpen)weaponPicker();};$('radarW').onclick=()=>{if(MODE==='play'&&!modalOpen)mapModal();};$('obj').onclick=()=>{if(MODE==='play'&&!modalOpen&&!MS&&curM()&&curM().at!=='site')phoneRing();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
+$('wpn').onclick=()=>{if(MODE==='play'&&!modalOpen)weaponPicker();};$('radarW').onclick=()=>{if(MODE==='play'&&!modalOpen)mapModal();};$('obj').onclick=()=>{if(MODE!=='play'||modalOpen)return;if(MS){missionHelp();return;}if(curM()&&curM().at!=='site')phoneRing();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
 $('pause').onclick=()=>{if(!modalOpen)pauseModal();};
 function cycleWeapon(){const list=['pugni'].concat(Object.keys(WEAP).filter(w=>w!=='pugni'&&P.ammo[w]>0));const i=list.indexOf(P.weap);P.weap=list[(i+1)%list.length];hudWeapon();sfxDoor();}
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hb',KeyF:'fire',ControlLeft:'fire',ControlRight:'fire',ShiftLeft:'walk'};
@@ -163,14 +176,14 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='6.0',GAME_NEWS=[
-  'Storia nuova in sette capitoli e 53 missioni: le prime ti insegnano a vivere in città (mangiare, affittare casa, dormire, lavorare, lo zaino, parlare, guidare, i giochi del bar, la banca, i vestiti)',
-  'Poi il lavoro onesto per Consegne Lampo, i debiti con il Corvo, la Volpe, Nina, il Dottore, il Capitano e la resa dei conti. Le missioni arrivano per telefono o dai contatti segnati con una lettera; quelle di prova si possono saltare',
-  'Corretto il pedinamento che restava bloccato al deposito container: ora chi segui arriva sempre e, se si incastra, si sblocca da solo',
-  'Corretta la mappa, che in certi casi restava vuota; ora si apre toccando il radar',
-  'Oltre 45 armi: lanciarazzi che aggancia i mezzi, lanciagranate, lanciafiamme, minigun, mitragliatrice, balestra, taser, pistola lanciarazzi, katana, ascia, machete, molotov, bombe adesive, fumogeni, fuochi d’artificio e molte altre; armeria divisa per categorie; tocca l’arma in alto per sceglierla; alcune armi sono nascoste in giro per la mappa',
-  'Scontri a fuoco con i Gabbiani armati e un elicottero nemico da abbattere',
-  'Ambiente più vivo: ombre delle nuvole, stormi, piccioni che si alzano in volo, farfalle e lucciole, neve sui monti, fumo dai comignoli, foglie, schiuma e riflessi sull’acqua, acqua bassa turchese, grano mosso dal vento, luci rosse sui grattacieli'];
+const GAME_VER='6.1',GAME_NEWS=[
+  'Ogni posto dove si lavora, si compra o si usa un servizio ha ora un bancone raggiungibile con il cerchio verde (prima magazzini, fabbriche e officine non lo avevano e la missione del primo stipendio si bloccava)',
+  'Dentro al locale giusto una freccia verde ti porta al bancone e l’obiettivo ti dice cosa toccare',
+  'Tocca la scritta dell’obiettivo in alto: si apre l’aiuto della missione, da cui puoi ricominciarla o saltare un passaggio se ti blocchi',
+  'Il poligono di tiro si apre anche dal bancone dell’armeria; la slot machine conta come partita giocata',
+  'Se finisci una missione davanti al contatto, ti propone subito la successiva',
+  'Corretti la posizione del castello nell’ultimo capitolo e un raro blocco audio',
+  'Tutte le 53 missioni provate da capo a fondo usando i pulsanti veri del gioco, e controllati uno per uno i 439 locali con bancone'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;

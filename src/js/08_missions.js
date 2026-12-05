@@ -38,8 +38,8 @@ const CAMP=[
     {t:'stat',k:'sonni',n:1,msg:'Tocca CASA e scegli «Dormi fino al mattino»'}]},
 {ch:1,who:'zio',at:'phone',tut:1,t:'Il primo stipendio',rew:120,
   b:"Buongiorno! Qui si lavora a turni: supermercati, bar, ristoranti, uffici, fabbriche, magazzini, officine e hotel cercano sempre qualcuno. Entra, vai al bancone e scegli «Lavora un turno»: quattro ore, pagate subito.",
-  steps:[{t:'enter',u:'job',msg:'Entra in un posto di lavoro: supermercato, bar, ristorante, ufficio…'},
-    {t:'stat',k:'turni',n:1,u:'job',msg:'Fermati al bancone, tocca COMPRA e scegli «Lavora un turno»'},
+  steps:[{t:'enter',u:'job',hint:'jobT',msg:'Entra in un posto di lavoro: supermercato, bar, ristorante, ufficio…'},
+    {t:'stat',k:'turni',n:1,u:'job',hint:'jobT',msg:'Sul cerchio verde davanti al bancone tocca COMPRA e scegli «Lavora un turno»'},
     {t:'say',who:'zio',txt:"Lavorare stanca e mette fame: tienilo d'occhio. Ogni posto paga in modo diverso; gli uffici pagano meglio. Più avanti troverai lavori pagati molto di più… e meno onesti."}]},
 {ch:1,who:'zio',at:'phone',tut:1,t:'Zaino in spalla',rew:150,
   b:"Senza zaino in tasca ci stanno quattro cose. Nei negozi di sport vendono zainetti e zaini da montagna. Poi comprati qualcosa da mangiare o da bere e consumalo per strada, quando ti serve.",
@@ -111,7 +111,7 @@ const CAMP=[
 {ch:3,who:'volpe',at:'site',t:'Ferro',give:450,rew:800,
   b:"Hai sentito come parlano? Ti serve una pistola. All'Armeria del Porto compri armi e munizioni; al poligono ti alleni. Ti regalo i soldi per la prima.",
   steps:[{t:'enter',site:'arm0',msg:'Entra nell’Armeria del Porto'},{t:'chk',k:'gun',u:'arm',msg:'Al bancone tocca ARMERIA e compra un’arma da fuoco'},
-    {t:'stat',k:'poligono',n:1,u:'arm',msg:'Tocca ATTIVITÀ e prova il poligono di tiro'}]},
+    {t:'stat',k:'poligono',n:1,u:'arm',msg:'Al bancone tocca ARMERIA e scegli «Poligono di tiro»'}]},
 {ch:3,who:'volpe',at:'site',t:'L’ombra',rew:1800,
   b:"Un furgone dei Gabbiani, gli uomini del Corvo, gira qui intorno. Voglio sapere dove scarica. Seguilo, ma resta a distanza: se ti vede, addio.",
   steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'tail',car:'gang',dest:'cont0',msg:'Segui il furgone verde senza farti vedere'}]},
@@ -226,7 +226,7 @@ function misSpawn(f,rmin,rmax){const sp=spawnRoadNear(f.x,f.y,rmin,rmax,true)||s
   for(let k=0;k<60;k++){const a=R()*TAU,r=rnd(rmin,rmax),q=reachPt(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r);if(circleWorld(q.x,q.y,16)||inView(q.x,q.y,30))continue;return{x:q.x,y:q.y,dir:((Math.round(a/(Math.PI/2))%4)+4)%4,free:1};}
   const q=reachPt(f.x+rmin,f.y);return{x:q.x,y:q.y,dir:0,free:1};}
 const UT={apt:I=>I.use==='casa'&&!I.home,eat:I=>!!(SERV[I.use]&&['bar','risto','gelateria','cascina','terminal'].includes(I.use)),bar:I=>I.use==='bar',
-  job:I=>!!JOBS[I.use],sport:I=>I.use==='negozio'&&I.sub==='sport',moda:I=>I.use==='negozio'&&I.sub==='moda',ferr:I=>I.use==='negozio'&&I.sub==='ferramenta',
+  job:I=>!!JOBS[I.use],jobT:I=>['super','bar','risto','uffici','hotel'].includes(I.use),sport:I=>I.use==='negozio'&&I.sub==='sport',moda:I=>I.use==='negozio'&&I.sub==='moda',ferr:I=>I.use==='negozio'&&I.sub==='ferramenta',
   bank:I=>I.use==='banca',cascina:I=>I.use==='cascina'||I.use==='fienile',arm:I=>I.use==='armeria',fish:I=>!!BUYFISH[I.use],hotel:I=>I.use==='hotel',
   capitano:I=>I.use==='bar'&&distAt(I.bl[0].cx,I.bl[0].cy)===D_MARINA};
 const ptCache={};
@@ -251,7 +251,7 @@ function PT(k,from){const f=from||focus();
   if(k.startsWith('d:')){const c=distCenter(+k.slice(2));p={x:c.x,y:c.y,r:110,n:DIST[+k.slice(2)].n};}
   else if(k.startsWith('w:')){const q=k.slice(2),c=/^\d+$/.test(q)?distCenter(+q):SITES[q];const w=waterNear(c.x,c.y);p={x:w.x,y:w.y,r:120,n:'in acqua'};}
   else if(k==='isl'){const B=APT.find(q=>q.isl);p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:200,n:'la pista dell’isola'};}
-  else if(k==='castle'){const b=blds.find(b=>b.st==='castle'&&b.keep)||blds.find(b=>b.st==='castle');p=b?Object.assign(reachPt(b.cx*T,(b.y1+2)*T),{r:150,n:'il castello'}):distCenter(D_BORGO);}
+  else if(k==='castle'){const b=blds.find(b=>b.st==='castle'&&b.keep)||blds.find(b=>b.st==='castle');p=b?Object.assign(reachPt(b.cx,b.y1+2*T),{r:150,n:'il castello'}):distCenter(D_BORGO);}
   if(p){ptCache[k]=p;return p;}
   return{x:f.x,y:f.y,r:60};}
 /* ---------------- stato della campagna ---------------- */
@@ -265,7 +265,7 @@ function startMission(i){if(i==null)i=S.cmp|0;const m=CAMP[i];if(!m)return;close
   if(m.give){addMoney(m.give);toast(`${WHO[m.who].n} ti dà $ ${fmt(m.give)}`,2200);}
   if(m.ammo)for(const k in m.ammo){P.ammo[k]=(P.ammo[k]||0)+m.ammo[k];P.weap=k;hudWeapon();}
   const first=CAMP.findIndex(q=>q.ch===m.ch)===i;if(first&&!m.tut)big(`CAPITOLO ${m.ch}`,'#ffd23f',CHAP[m.ch]);
-  nextStep();sfxMission();}
+  nextStep();sfxMission();if(i===0)setTimeout(()=>toast('Se non sai cosa fare, tocca la scritta dell’obiettivo in alto',4200),3500);}
 function nextStep(){$('obj').classList.remove('tap');MS.si++;if(MS.si>=MS.m.steps.length){missionPass();return;}const s=MS.m.steps[MS.si];MS.st={};objHint='';setObj(s.msg||'');showTimer(null);
   if(s.skip&&CHK[s.skip]&&CHK[s.skip].ok({})){nextStep();return;}
   const h=STEP[s.t];if(h.init)h.init(s,MS.st);if(s.gps){const p=PT(s.site||('u:'+s.u));gpsSet(p.x,p.y);}}
@@ -275,7 +275,9 @@ function missionUpd(dt){TG.length=0;
   if(!MS&&MODE==='play')offerUpd(dt);}
 /* chi ti cerca: segnale sulla mappa (contatti) o telefonata */
 function offerUpd(dt){const m=curM();if(!m){setObj('');return;}const w=WHO[m.who];
-  if(m.at==='site'){$('obj').classList.remove('tap');const p=giverPt(m);TG.push({x:p.x,y:p.y,kind:'contact',col:w.col,lab:w.ini,side:true});setObj(`${w.n} ti aspetta: segui la lettera ${w.ini} sulla mappa`);return;}
+  if(m.at==='site'){$('obj').classList.remove('tap');const p=giverPt(m);TG.push({x:p.x,y:p.y,kind:'contact',col:w.col,lab:w.ini,side:true});setObj(`${w.n} ti aspetta: segui la lettera ${w.ini} sulla mappa`);
+    // se sei già lì (per esempio hai appena finito un lavoro davanti al suo locale), ti chiama lui
+    ring.t-=dt;if(ring.t<=0&&siteInside()===GIVSITE&&!modalOpen&&!P.dead&&WL.lvl===0){ring.t=75;briefing(m,S.cmp|0,false);}return;}
   if(m.at==='start'&&!S.intro)return;
   ring.t-=dt;setObj(`📞 ${w.n} vuole parlarti: tocca qui`);$('obj').classList.add('tap');
   if(ring.t<=0&&!modalOpen&&!P.dead&&WL.lvl===0&&!(P.car&&cspd(P.car)>260)){ring.t=ring.off>0?75:6;ring.off++;phoneRing();}}
@@ -316,14 +318,14 @@ const CHK={rent:{ok:()=>!!S.rent},bag10:{ok:()=>S.bag>=10},food:{ok:()=>S.inv.so
   canna:{ok:()=>invHas('canna')},gun:{ok:()=>GUNS.some(w=>P.ammo[w]>0)},crew:{ok:()=>(S.crew||[]).length>0},
   tune:{ok:()=>[P.car,P.lastCar].some(c=>c&&c.mod&&(c.mod.eng||c.mod.nitro||c.mod.arm))},sniper:{ok:()=>(P.ammo.cecchino||0)+(P.ammo.antimat||0)+(P.ammo.caccia||0)>0},
   rocket:{ok:()=>(P.ammo.lanciarazzi||0)>0}};
-function hintPlace(s,st){if(!s.u&&!s.site)return;const inside=P.ped&&P.ped.inB!=null?INTS[P.ped.inB]:null;if(inside&&s.u&&UT[s.u](inside))return;
-  st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=3;st.p=PT(s.site||('u:'+s.u));}tg(st.p.x,st.p.y);}
+function hintPlace(s,st){if(!s.u&&!s.site)return;const inside=P.ped&&P.ped.inB!=null?INTS[P.ped.inB]:null;if(inside&&s.u&&UT[s.u](inside)){if(inside.cassa&&D2(P.ped.x,P.ped.y,inside.cassa.x,inside.cassa.y)>34*34){tg(inside.cassa.x,inside.cassa.y,'ring','#5ee38a');objHint='Vai sul cerchio verde davanti al bancone';}return;}
+  st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=3;st.p=PT(s.site||('u:'+(s.hint||s.u)));}tg(st.p.x,st.p.y);}
 const STEP={
-  enter:{upd(s,st){const p=P.ped;if(P.car){if(!st.p){st.p=PT(s.site||('u:'+s.u));}tg(st.p.x,st.p.y);objHint='Scendi dall’auto ed entra a piedi';return 0;}
+  enter:{upd(s,st){const p=P.ped;if(P.car){if(!st.p){st.p=PT(s.site||('u:'+(s.hint||s.u)));}tg(st.p.x,st.p.y);objHint='Scendi dall’auto ed entra a piedi';return 0;}
       const I=p.inB!=null?INTS[p.inB]:null;
       if(I){if(s.site==='home'&&owns(I))return 1;if(s.site==='home'&&!S.rent&&!(S.homes||[]).length&&I.use==='hotel')return 1;
         if(s.site&&s.site!=='home'&&I.bl.some(b=>b.site===s.site))return 1;if(s.u&&UT[s.u](I))return 1;}
-      st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=2;st.p=PT(s.site||('u:'+s.u));if(!st.gps&&D2(st.p.x,st.p.y,focus().x,focus().y)>700*700){st.gps=1;gpsSet(st.p.x,st.p.y);}}
+      st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=2;st.p=PT(s.site||('u:'+(s.hint||s.u)));if(!st.gps&&D2(st.p.x,st.p.y,focus().x,focus().y)>700*700){st.gps=1;gpsSet(st.p.x,st.p.y);}}
       tg(st.p.x,st.p.y);if(st.p.n)objHint=`${s.msg} · ${st.p.n}`;return 0;}},
   stat:{init(s,st){st.b=S.st[s.k]||0;},upd(s,st){const n=(S.st[s.k]||0)-st.b;if(n>=s.n)return 1;hintPlace(s,st);if(s.n>1)objHint=`${s.msg}: ${n} su ${s.n}`;return 0;}},
   chk:{init(s,st){const c=CHK[s.k];if(c.init)c.init(st);},upd(s,st){if(CHK[s.k].ok(st))return 1;hintPlace(s,st);
@@ -373,7 +375,7 @@ const STEP={
       if(near(s.site,r)&&(!s.clean||WL.lvl===0)){if(s.land&&P.car&&(P.car.z>1||cspd(P.car)>90)){objHint=P.car.t.fly==='heli'?'Ci sei: tieni premuto SCENDI per atterrare':'Ci sei: rallenta e tocca terra';return 0;}P.pkg=false;return 1;}return 0;}},
   heat:{init(s){setWanted(Math.max(WL.lvl,s.w));},upd(){return 1;}},
   wait:{init(s,st){st.t=s.s;},upd(s,st,dt){const p=PT(s.site);tg(p.x,p.y);
-      if(near(s.site,p.r+20)&&P.car){st.t-=dt;showTimer(st.t);if(st.t<=0){toast('I complici sono saliti!',1500);sfxDoor();return 1;}}else{objHint='Resta fermo nel cerchio';showTimer(null);}return 0;}},
+      if(near(s.site,p.r+20)&&P.car){st.t-=dt;showTimer(st.t);if(st.t<=0){toast('I complici sono saliti!',1500);sfxDoor();return 1;}}else{objHint=P.car?'Entra nel cerchio e resta fermo':'Ti serve un’auto: entra nel cerchio in macchina e resta fermo';showTimer(null);}return 0;}},
   destroy:{init(s,st){st.list=[];const f=focus();const D=DIST[s.d];
       for(let k=0;k<s.n;k++){let sp=null;for(let tries=0;tries<300&&!sp;tries++){const x=D.x0+Math.floor(R()*(D.x1-D.x0)),y=Y0+Math.floor(R()*(Y1-Y0));
           if(!isRoad(x,y)||isX(x,y)||tBr[ti(x,y)]>=0)continue;const dir=laneDirAt(x,y);if(dir<0)continue;const lc=laneCoord(dir,x,y),px=dir%2?lc:(x+.5)*T,py=dir%2?(y+.5)*T:lc;
@@ -535,7 +537,7 @@ function siteInside(){const f=focus();const m=!MS&&curM();if(m&&m.at==='site'){c
   for(const k in SITES){const s=SITES[k];if(s.k!=='paint'&&s.k!=='gun')continue;if(D2(f.x,f.y,s.x,s.y)<s.r*s.r)return s;}return null;}
 function sitesUpd(){const inside=siteInside();if(inside!==siteIn){siteIn=inside;if(inside)enterSite(inside);}}
 function enterSite(s){
-  if(s.k==='contact'){if(MS)return;const m=curM();if(m)briefing(m,S.cmp|0,false);}
+  if(s.k==='contact'){if(MS||modalOpen)return;const m=curM();if(m){ring.t=75;briefing(m,S.cmp|0,false);}}
   else if(s.k==='paint'){if(!P.car){toast("In carrozzeria si entra con un'auto",1800);return;}const cost=400;
     if(S.money<cost){toast('Riparazione e vernice: servono $ '+fmt(cost),2000);return;}
     const c=P.car,cols=c.t.cols.filter(x=>x!==c.col);addMoney(-cost,true);c.hp=c.t.hp;c.fire=0;if(cols.length)c.col=pick(cols);

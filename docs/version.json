@@ -1,12 +1,12 @@
 {
- "v": "6.0",
+ "v": "6.1",
  "notes": [
-  "Storia nuova in sette capitoli e 53 missioni: le prime ti insegnano a vivere in città (mangiare, affittare casa, dormire, lavorare, lo zaino, parlare, guidare, i giochi del bar, la banca, i vestiti)",
-  "Poi il lavoro onesto per Consegne Lampo, i debiti con il Corvo, la Volpe, Nina, il Dottore, il Capitano e la resa dei conti. Le missioni arrivano per telefono o dai contatti segnati con una lettera; quelle di prova si possono saltare",
-  "Corretto il pedinamento che restava bloccato al deposito container: ora chi segui arriva sempre e, se si incastra, si sblocca da solo",
-  "Corretta la mappa, che in certi casi restava vuota; ora si apre toccando il radar",
-  "Oltre 45 armi: lanciarazzi che aggancia i mezzi, lanciagranate, lanciafiamme, minigun, mitragliatrice, balestra, taser, pistola lanciarazzi, katana, ascia, machete, molotov, bombe adesive, fumogeni, fuochi d’artificio e molte altre; armeria divisa per categorie; tocca l’arma in alto per sceglierla; alcune armi sono nascoste in giro per la mappa",
-  "Scontri a fuoco con i Gabbiani armati e un elicottero nemico da abbattere",
-  "Ambiente più vivo: ombre delle nuvole, stormi, piccioni che si alzano in volo, farfalle e lucciole, neve sui monti, fumo dai comignoli, foglie, schiuma e riflessi sull’acqua, acqua bassa turchese, grano mosso dal vento, luci rosse sui grattacieli"
+  "Ogni posto dove si lavora, si compra o si usa un servizio ha ora un bancone raggiungibile con il cerchio verde (prima magazzini, fabbriche e officine non lo avevano e la missione del primo stipendio si bloccava)",
+  "Dentro al locale giusto una freccia verde ti porta al bancone e l’obiettivo ti dice cosa toccare",
+  "Tocca la scritta dell’obiettivo in alto: si apre l’aiuto della missione, da cui puoi ricominciarla o saltare un passaggio se ti blocchi",
+  "Il poligono di tiro si apre anche dal bancone dell’armeria; la slot machine conta come partita giocata",
+  "Se finisci una missione davanti al contatto, ti propone subito la successiva",
+  "Corretti la posizione del castello nell’ultimo capitolo e un raro blocco audio",
+  "Tutte le 53 missioni provate da capo a fondo usando i pulsanti veri del gioco, e controllati uno per uno i 439 locali con bancone"
  ]
 }
