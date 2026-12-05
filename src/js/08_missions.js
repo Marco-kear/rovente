@@ -192,7 +192,7 @@ const CAMP=[
   steps:[{t:'getveh',cat:'heli',near:'aeroporto',msg:'Sali sull’elicottero all’aeroporto'},{t:'goto',site:'isl',veh:'heli',land:1,msg:'Atterra sulla pista dell’Isola Smeralda (tieni premuto SCENDI)'}]},
 {ch:6,who:'capitano',at:'site',t:'Contrabbando in quota',rew:9000,
   b:"Sull'isola c'è il mio aereo. Passa dentro gli anelli sopra la costa e il lago, fino ai monti: i miei amici lanciano giù la merce. Poi atterra all'aeroporto. Accelera sulla pista finché decolla.",
-  steps:[{t:'getveh',cat:'plane',near:'isl',msg:'Sali sull’aereo sulla pista dell’isola'},{t:'cp',pts:'air',time:260,veh:'plane',msg:'Vola dentro gli anelli'},{t:'goto',site:'aeroporto',veh:'plane',land:1,msg:'Atterra all’aeroporto: scendi piano e dritto sulla pista'}]},
+  steps:[{t:'getveh',cat:'plane',near:'isl',msg:'Sali sull’aereo sulla pista dell’isola'},{t:'cp',pts:'air',time:260,veh:'plane',msg:'Vola dentro gli anelli'},{t:'goto',site:'pista',veh:'plane',land:1,msg:'Atterra sulla pista dell’aeroporto: allineati e tieni premuto ATTERRA'}]},
 {ch:6,who:'capitano',at:'site',t:'Lo yacht del Corvo',rew:10000,
   b:"Il Corvo tiene uno yacht al porticciolo dell'isola. Rubalo e portalo davanti a Marina Chiara: la guardia costiera ti verrà dietro, tu non fermarti.",
   steps:[{t:'getveh',cat:'boat',type:'yacht',near:'isl',steal:1,msg:'Ruba lo yacht al porticciolo dell’isola'},{t:'heat',w:3},{t:'goto',site:'w:13',veh:'boat',msg:'Porta lo yacht a Marina Chiara'}]},
@@ -211,7 +211,7 @@ const CAMP=[
 {ch:7,who:'volpe',at:'phone',t:'Resa dei conti',rew:20000,
   b:"Il Corvo è scappato dal retro su una limousine blindata nera e corre verso il suo yacht, a Porto Smeraldo. Fermalo prima che ci arrivi. Con un lanciarazzi è più facile.",
   steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'chase',car:'limo',col:'#14141a',hp:3,dest:'d:15',msg:'Ferma la limousine del Corvo prima che arrivi all’isola'},{t:'heat',w:4}]},
-{ch:7,who:'capitano',at:'phone',t:'L’ultimo traghetto',rew:30000,
+{ch:7,who:'capitano',at:'phone',hot:1,t:'L’ultimo traghetto',rew:30000,
   b:"Tutta la polizia ti cerca. Raggiungi Porto Smeraldo, sull'isola: ti nascondo io finché si calmano le acque. In auto, in barca o in volo: basta che arrivi.",
   steps:[{t:'goto',site:'d:15',gps:1,msg:'Raggiungi Porto Smeraldo, sull’Isola Smeralda'}]}];
 /* ---------------- luoghi delle missioni ---------------- */
@@ -250,7 +250,8 @@ function PT(k,from){const f=from||focus();
     const I=nearestInt(test,f.x,f.y,extra)||nearestInt(test,f.x,f.y);if(I)return{x:I.doors[0].ox,y:I.doors[0].oy,r:50,n:I.name,I};return{x:f.x,y:f.y,r:50};}
   if(k.startsWith('d:')){const c=distCenter(+k.slice(2));p={x:c.x,y:c.y,r:110,n:DIST[+k.slice(2)].n};}
   else if(k.startsWith('w:')){const q=k.slice(2),c=/^\d+$/.test(q)?distCenter(+q):SITES[q];const w=waterNear(c.x,c.y);p={x:w.x,y:w.y,r:120,n:'in acqua'};}
-  else if(k==='isl'){const B=APT.find(q=>q.isl);p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:200,n:'la pista dell’isola'};}
+  else if(k==='isl'){const B=APT.find(q=>q.isl);p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:Math.max(B.x1-B.x0,B.y1-B.y0)/2+150,n:'la pista dell’isola'};}
+  else if(k==='pista'){const B=APT[0];p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:Math.max(B.x1-B.x0,B.y1-B.y0)/2+150,n:'la pista dell’aeroporto'};}
   else if(k==='castle'){const b=blds.find(b=>b.st==='castle'&&b.keep)||blds.find(b=>b.st==='castle');p=b?Object.assign(reachPt(b.cx,b.y1+2*T),{r:150,n:'il castello'}):distCenter(D_BORGO);}
   if(p){ptCache[k]=p;return p;}
   return{x:f.x,y:f.y,r:60};}
@@ -280,7 +281,7 @@ function offerUpd(dt){const m=curM();if(!m){setObj('');return;}const w=WHO[m.who
     ring.t-=dt;if(ring.t<=0&&siteInside()===GIVSITE&&!modalOpen&&!P.dead&&WL.lvl===0){ring.t=75;briefing(m,S.cmp|0,false);}return;}
   if(m.at==='start'&&!S.intro)return;
   ring.t-=dt;setObj(`📞 ${w.n} vuole parlarti: tocca qui`);$('obj').classList.add('tap');
-  if(ring.t<=0&&!modalOpen&&!P.dead&&WL.lvl===0&&!(P.car&&cspd(P.car)>260)){ring.t=ring.off>0?75:6;ring.off++;phoneRing();}}
+  if(ring.t<=0&&!modalOpen&&!P.dead&&(WL.lvl===0||m.hot)&&!(P.car&&cspd(P.car)>260&&!m.hot)){ring.t=ring.off>0?75:6;ring.off++;phoneRing();}}
 function phoneRing(){const m=curM();if(!m||MS||modalOpen||MODE!=='play')return;sfxBeep(1);vib(80);briefing(m,S.cmp|0,true);}
 function briefing(m,i,phone){
   const w=WHO[m.who],fails=(S.cfail&&S.cfail[i])||0,canSkip=m.tut||fails>=3;

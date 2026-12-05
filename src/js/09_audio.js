@@ -46,9 +46,10 @@ function sfxThunder(){if(!AC||!S.set.sfx)return;noise(.6,2.6,'lowpass',400,40,.5
 function sfxZap(x,y){tone(sfxVol(x,y,.08),300,1800,.18,'square');}
 function sfxCrush(x,y){const v=sfxVol(x,y,.5);noise(v,1.6,'lowpass',600,80,.8);[0,.4,.8,1.2].forEach(d=>tone(v*.5,90,50,.25,'square',d));}
 let skidT=0;function sfxSkid(s){if(gt<skidT)return;skidT=gt+.12;noise(S.set.sfx?Math.min(.1,s/2500):0,.14,'bandpass',1500,1300,4);}
-function audioUpd(){if(!AC)return;const t=AC.currentTime;
+function audioUpd(){try{audioUpd0();}catch(e){}}
+function audioUpd0(){if(!AC)return;const t=AC.currentTime;
   const c=P.car,on=c&&MODE==='play'&&!c.dead;
-  if(on){const sp=Math.abs(c.vf),gear=sp/120,ph=gear-Math.floor(gear),f=48+ph*70+Math.floor(gear)*10+Math.abs(c.thr)*14;
+  if(on){const sp=Math.abs(c.vf)||0,gear=sp/120,ph=gear-Math.floor(gear),f=48+ph*70+Math.floor(gear)*10+Math.abs(c.thr)*14;
     eng.o1.frequency.setTargetAtTime(f,t,.05);eng.o2.frequency.setTargetAtTime(f*.5,t,.05);eng.f.frequency.setTargetAtTime(500+sp*3,t,.1);eng.g.gain.setTargetAtTime(.035+Math.abs(c.thr)*.03,t,.08);}
   else eng.g.gain.setTargetAtTime(0,t,.1);
   let near=1e9;if(MODE==='play')for(const o of cars)if(o.siren&&!o.dead&&o.drv){const d=Math.hypot(o.x-cam.x,o.y-cam.y);if(d<near)near=d;}

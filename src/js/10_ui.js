@@ -176,14 +176,11 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='6.1',GAME_NEWS=[
-  'Ogni posto dove si lavora, si compra o si usa un servizio ha ora un bancone raggiungibile con il cerchio verde (prima magazzini, fabbriche e officine non lo avevano e la missione del primo stipendio si bloccava)',
-  'Dentro al locale giusto una freccia verde ti porta al bancone e l’obiettivo ti dice cosa toccare',
-  'Tocca la scritta dell’obiettivo in alto: si apre l’aiuto della missione, da cui puoi ricominciarla o saltare un passaggio se ti blocchi',
-  'Il poligono di tiro si apre anche dal bancone dell’armeria; la slot machine conta come partita giocata',
-  'Se finisci una missione davanti al contatto, ti propone subito la successiva',
-  'Corretti la posizione del castello nell’ultimo capitolo e un raro blocco audio',
-  'Tutte le 53 missioni provate da capo a fondo usando i pulsanti veri del gioco, e controllati uno per uno i 439 locali con bancone'];
+const GAME_VER='6.2',GAME_NEWS=[
+  'Corretto il blocco del gioco quando si saliva su un elicottero o un aereo: al primo istante i comandi non erano ancora pronti e il mezzo finiva fuori dalla mappa, bloccando tutto',
+  'Il gioco non si ferma più se qualcosa va storto in un fotogramma: si rimette a posto da solo',
+  'Atterraggio dell’aereo più facile: tenendo premuto ATTERRA rallenta da solo fino alla velocità giusta; nella missione dell’aereo vale tutta la pista',
+  'Provati con le dita (joystick e pulsanti veri) elicottero, aereo, paracadute, barca e nuoto, e tutti i 28 mezzi del gioco su strada, in acqua e in pista'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;

@@ -88,7 +88,7 @@ function bustCheck(dt){if(!P.car||WL.lvl===0||P.dead){P.bustT=Math.max(0,P.bustT
   let touch=false;for(const c of cars){if(c.type!=='police'||!c.ai||c.ai.mode!=='chase'||c.dead)continue;const r=c.t.l/2+P.car.t.l/2+8;if(D2(c.x,c.y,P.car.x,P.car.y)<r*r){touch=true;break;}}
   if(touch&&cspd(P.car)<60)P.bustT+=dt;else P.bustT=Math.max(0,P.bustT-dt*.4);
   if(P.bustT>1.7){P.bustT=0;busted();}}
-function update(dt){gt+=dt;
+function update(dt){gt+=dt;if(!isFinite(cam.x)||!isFinite(cam.y)||P.ped&&!isFinite(P.ped.x))frameErr(new Error('coordinate non valide'));
   if(MODE==='dead'&&P.car){P.car.thr=0;P.car.hb=true;P.car.steer=0;}
   if(MODE==='play'&&!P.dead){if(P.car){if(FREEZE){P.car.thr=0;P.car.hb=true;P.car.steer=0;IN.bPress=false;}else playerDrive(P.car,dt);}else playerFoot(dt);}
   if(MODE==='title'&&(!attract||attract.gone||attract.dead||!attract.ai)){attract=null;for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&!c.dead){attract=c;break;}}
@@ -142,10 +142,17 @@ function boot(){S=loadSave();ENV.tod=S.tod!=null?S.tod:18.2;genWorld();P.ped=new
     $('nN').onclick=closeModal;$('nY').onclick=()=>{const set=S.set;S=defSave();S.set=set;closeModal();startPlay();};};
   let last=performance.now(),ema=16,slow=0;
   function frame(t){const ft=t-last;last=t;const dt=Math.min(.05,ft/1000);lastRdt=modalOpen?0:dt;
-    if(!modalOpen)update(dt);else if(MODE==='title')update(dt*.5);
-    render();
+    try{if(!modalOpen)update(dt);else if(MODE==='title')update(dt*.5);}catch(e){frameErr(e);}
+    try{render();}catch(e){frameErr(e);}
     ema=ema*.95+ft*.05;if(ema>26&&QDPR>1){slow+=ft;if(slow>4000){QDPR=Math.max(1,QDPR-.5);resize();slow=0;}}else slow=0;
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
   window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,CAMP,PT,WHO,startMission:i=>startMission(i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden,trees,VT,useItem,invAdd,shopModal2,homeModal,doAct,findAct,DIST,th,tv,taxiCall,gps:(x,y)=>gpsSet(x,y),GPSo:()=>GPS,ROADS,tRd,hireCrew,genInterior,UT,WEAP,collideInt,inI,shopFor,actsFor,deskUse,placeMisCar,reachPt,passField:(x,y)=>passField(x,y),bfs,STEP,get ISL(){return ISLPORT.y}};}
 
+
+/* se qualcosa va storto in un fotogramma, il gioco continua: si rimette a posto la camera e chi ha coordinate non valide */
+let errN=0;function frameErr(e){errN++;if(errN<5)console.error(e);
+  if(!isFinite(cam.x)||!isFinite(cam.y)){const o=P.car||P.ped;if(o&&isFinite(o.x)&&isFinite(o.y)){cam.x=o.x;cam.y=o.y;}else{const s=SITES.volpe;cam.x=s.x;cam.y=s.y;}}
+  if(P.ped&&(!isFinite(P.ped.x)||!isFinite(P.ped.y))){P.ped.x=cam.x;P.ped.y=cam.y;}
+  for(const p of peds)if(!isFinite(p.x)||!isFinite(p.y)){p.x=cam.x;p.y=cam.y;p.vx=p.vy=0;}
+  try{ctx.setTransform(1,0,0,1,0,0);}catch(_){}}

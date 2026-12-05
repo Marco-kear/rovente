@@ -48,7 +48,7 @@ function enterCar(c){
   if((c.type==='police'||c.type==='blindato')&&!c.drv&&!c.mis)crime(.6,c.x,c.y);
   if(c.ems&&!c.mis){const e=c.ems;emsEnd(e,true);}
   if(!c.mis)S.st.cars++;
-  c.drv='P';c.ai=null;c.parked=false;c.keep=true;c.siren=false;if(c.slot){c.slot.car=null;c.slot.st=2;c.slot=null;}
+  c.drv='P';c.ai=null;c.parked=false;c.ix=0;c.iy=0;c.thr=0;c.steer=0;c.down=false;c.keep=true;c.siren=false;if(c.slot){c.slot.car=null;c.slot.st=2;c.slot=null;}
   P.car=c;P.ped.inCar=true;crewEnter(c);showCarName(c.t.n);sfxDoor();updButtons();radioOn();if(c.type==='taxi')toast('Taxi: cerca i clienti con la freccia verde',2200);else if(c.type==='ambul')toast('Ambulanza: porta i feriti all\'ospedale',2200);else if(c.type==='police'&&WL.lvl===0)toast('Pattuglia: ferma i criminali segnati in rosso',2200);else if(c.type==='gelati')toast('Furgone dei gelati: musica inclusa',1800);}
 function exitCar(){const c=P.car;if(!c)return;const sp=cspd(c),ca=Math.cos(c.a),sa=Math.sin(c.a);
   const spots=[[sa*(c.t.w/2+12),-ca*(c.t.w/2+12)],[-sa*(c.t.w/2+12),ca*(c.t.w/2+12)],[ca*(c.t.l/2+12),sa*(c.t.l/2+12)],[-ca*(c.t.l/2+12),-sa*(c.t.l/2+12)]];

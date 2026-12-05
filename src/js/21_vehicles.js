@@ -16,7 +16,7 @@ function flyInput(c,dt){const k=IN.keys,key=k.up||k.down||k.left||k.right;c.down
   else if(IN.jm>.15){const tgt=Math.atan2(IN.jy,IN.jx),d=angDiff(tgt,c.a);c.steer=clamp(d*2,-1,1);c.thr=Math.min(1,IN.jm*1.2);}else{c.steer=0;c.thr=c.z>5?.55:0;}}
 function airCrash(c){if(c.dead)return;c.z=0;c.vz=0;explode(c);shakeCam(18);if(c.drv==='P'){toast('Schianto!',1600);}}
 function landOK(x,y){const t=tile(Math.floor(x/T),Math.floor(y/T));return!(t===BL||t===WA&&!tRd[ti(Math.floor(x/T),Math.floor(y/T))]||t===TR||t===PO);}
-function flyStep(c,dt){const t=c.t,P0=c.drv==='P';c.rot=(c.rot||0)+dt*(c.z>1||c.thr>.05?34:c.rot%TAU>.2?6:0);c.z=c.z||0;c.vz=c.vz||0;
+function flyStep(c,dt){const t=c.t,P0=c.drv==='P';if(!(c.ix===c.ix&&c.ix!=null))c.ix=0;if(!(c.iy===c.iy&&c.iy!=null))c.iy=0;if(!isFinite(c.thr))c.thr=0;c.rot=(c.rot||0)+dt*(c.z>1||c.thr>.05?34:c.rot%TAU>.2?6:0);c.z=c.z||0;c.vz=c.vz||0;
   if(c.dead){if(c.z>0){c.z=Math.max(0,c.z-240*dt);}c.vx*=Math.exp(-2*dt);c.vy*=Math.exp(-2*dt);c.x+=c.vx*dt;c.y+=c.vy*dt;return;}
   if(!c.drv){if(c.z>0){c.vz-=420*dt;c.z+=c.vz*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;if(c.z<=0){c.z=0;airCrash(c);}return;}c.vx*=Math.exp(-4*dt);c.vy*=Math.exp(-4*dt);c.x+=c.vx*dt;c.y+=c.vy*dt;carWorld(c);return;}
   if(t.fly==='heli'){const air=c.z>2,tz=c.down?0:(c.thr>.05||air?(c.tzH||260):0);c.z+=clamp(tz-c.z,-140*dt,(c.z<40?90:150)*dt);
@@ -27,12 +27,12 @@ function flyStep(c,dt){const t=c.t,P0=c.drv==='P';c.rot=(c.rot||0)+dt*(c.z>1||c.
     if(c.z<=0){c.z=0;}return;}
   // aereo
   const ca=Math.cos(c.a),sa=Math.sin(c.a);let vf=c.vx*ca+c.vy*sa;const air=c.z>1;
-  vf+=(c.thr>0?t.acc*c.thr:c.thr*360)*dt-vf*(air?.06:.22)*dt;if(!air&&c.thr<=0)vf-=Math.sign(vf)*Math.min(Math.abs(vf),90*dt);vf=clamp(vf,-60,t.top);
+  vf+=(c.thr>0?t.acc*c.thr:c.thr*360)*dt-vf*(air?.06:.22)*dt;if(air&&c.down&&vf>300)vf+=(300-vf)*Math.min(1,dt*1.1);if(!air&&c.thr<=0)vf-=Math.sign(vf)*Math.min(Math.abs(vf),90*dt);vf=clamp(vf,-60,t.top);
   const tr=air?t.turn:t.turn*Math.min(1,Math.abs(vf)/120)*.8;c.a+=c.steer*tr*dt;
   if(!air){if(vf>330&&!c.down){c.z=3;c.vz=70;}else{const tx=Math.floor(c.x/T),ty=Math.floor(c.y/T);if(tile(tx,ty)===WA&&!tRd[ti(tx,ty)]){sinkCar(c);return;}}}
   else{let tz=c.down?0:vf>300?430:vf>230?c.z:0;if(vf<200)tz=0;c.vz+=(clamp((tz-c.z)*.8,-180,140)-c.vz)*Math.min(1,dt*1.5);c.z+=c.vz*dt;
     if(c.z<70){const tl=tile(Math.floor(c.x/T),Math.floor(c.y/T));if(tl===BL&&c.z<40){airCrash(c);return;}}
-    if(c.z<=0){c.z=0;c.vz=0;if(vf>420||!landOK(c.x,c.y)){airCrash(c);return;}if(P0)toast('Atterrato',1200);}}
+    if(c.z<=0){c.z=0;c.vz=0;if(vf>470||!landOK(c.x,c.y)){airCrash(c);return;}if(P0)toast('Atterrato',1200);}}
   c.vx=Math.cos(c.a)*vf;c.vy=Math.sin(c.a)*vf;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vf=vf;if(!air&&c.z===0){carWorld(c);}
   if(c.x<0||c.y<0||c.x>MW*T||c.y>MH*T){c.x=clamp(c.x,10,MW*T-10);c.y=clamp(c.y,10,MH*T-10);c.a+=Math.PI;}}
 /* ---------------- disegno ---------------- */

@@ -1250,7 +1250,8 @@ function circleWorld(x,y,r){let px=0,py=0,pen=0,nx=0,ny=0,hit=false;cwStamp++;la
         if(d<rr2&&d>1e-3){dx/=d;dy/=d;const p=rr2-d;px+=dx*p;py+=dy*p;if(p>pen){pen=p;nx=dx;ny=dy;}hit=true;lastSolid=so;}}}}
   return hit?{dx:px,dy:py,nx,ny,pen}:null;}
 const ROUGH={[G]:1,[TR]:1,[DT]:1,[SD]:1,[VN]:1,[FL]:1,[RK]:1,[NV]:1};
-function carStep(c,dt){if(c.t.fly){flyStep(c,dt);return;}const t=c.t,ca=Math.cos(c.a),sa=Math.sin(c.a);
+function carStep(c,dt){carStep0(c,dt);if(!(isFinite(c.x)&&isFinite(c.y)&&isFinite(c.vx)&&isFinite(c.vy)&&isFinite(c.a))){c.x=c.lx??c.x;c.y=c.ly??c.y;if(!isFinite(c.x)||!isFinite(c.y)){c.x=cam.x;c.y=cam.y;}c.vx=c.vy=0;c.vf=0;c.spin=0;if(!isFinite(c.a))c.a=0;if(!isFinite(c.z))c.z=0;c.vz=0;c.ix=c.iy=0;}else{c.lx=c.x;c.ly=c.y;}}
+function carStep0(c,dt){if(c.t.fly){flyStep(c,dt);return;}const t=c.t,ca=Math.cos(c.a),sa=Math.sin(c.a);
   if(c.crush!=null){c.vx=c.vy=0;return;}
   if(c.z>0){c.vz-=700*dt;c.z+=c.vz*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.spin*dt*.3;carWorld(c);if(c.z<=0)carLand(c);return;}
   let vf=c.vx*ca+c.vy*sa,vr=-c.vx*sa+c.vy*ca;
@@ -1645,7 +1646,7 @@ function enterCar(c){
   if((c.type==='police'||c.type==='blindato')&&!c.drv&&!c.mis)crime(.6,c.x,c.y);
   if(c.ems&&!c.mis){const e=c.ems;emsEnd(e,true);}
   if(!c.mis)S.st.cars++;
-  c.drv='P';c.ai=null;c.parked=false;c.keep=true;c.siren=false;if(c.slot){c.slot.car=null;c.slot.st=2;c.slot=null;}
+  c.drv='P';c.ai=null;c.parked=false;c.ix=0;c.iy=0;c.thr=0;c.steer=0;c.down=false;c.keep=true;c.siren=false;if(c.slot){c.slot.car=null;c.slot.st=2;c.slot=null;}
   P.car=c;P.ped.inCar=true;crewEnter(c);showCarName(c.t.n);sfxDoor();updButtons();radioOn();if(c.type==='taxi')toast('Taxi: cerca i clienti con la freccia verde',2200);else if(c.type==='ambul')toast('Ambulanza: porta i feriti all\'ospedale',2200);else if(c.type==='police'&&WL.lvl===0)toast('Pattuglia: ferma i criminali segnati in rosso',2200);else if(c.type==='gelati')toast('Furgone dei gelati: musica inclusa',1800);}
 function exitCar(){const c=P.car;if(!c)return;const sp=cspd(c),ca=Math.cos(c.a),sa=Math.sin(c.a);
   const spots=[[sa*(c.t.w/2+12),-ca*(c.t.w/2+12)],[-sa*(c.t.w/2+12),ca*(c.t.w/2+12)],[ca*(c.t.l/2+12),sa*(c.t.l/2+12)],[-ca*(c.t.l/2+12),-sa*(c.t.l/2+12)]];
@@ -1879,7 +1880,7 @@ const CAMP=[
   steps:[{t:'getveh',cat:'heli',near:'aeroporto',msg:'Sali sull’elicottero all’aeroporto'},{t:'goto',site:'isl',veh:'heli',land:1,msg:'Atterra sulla pista dell’Isola Smeralda (tieni premuto SCENDI)'}]},
 {ch:6,who:'capitano',at:'site',t:'Contrabbando in quota',rew:9000,
   b:"Sull'isola c'è il mio aereo. Passa dentro gli anelli sopra la costa e il lago, fino ai monti: i miei amici lanciano giù la merce. Poi atterra all'aeroporto. Accelera sulla pista finché decolla.",
-  steps:[{t:'getveh',cat:'plane',near:'isl',msg:'Sali sull’aereo sulla pista dell’isola'},{t:'cp',pts:'air',time:260,veh:'plane',msg:'Vola dentro gli anelli'},{t:'goto',site:'aeroporto',veh:'plane',land:1,msg:'Atterra all’aeroporto: scendi piano e dritto sulla pista'}]},
+  steps:[{t:'getveh',cat:'plane',near:'isl',msg:'Sali sull’aereo sulla pista dell’isola'},{t:'cp',pts:'air',time:260,veh:'plane',msg:'Vola dentro gli anelli'},{t:'goto',site:'pista',veh:'plane',land:1,msg:'Atterra sulla pista dell’aeroporto: allineati e tieni premuto ATTERRA'}]},
 {ch:6,who:'capitano',at:'site',t:'Lo yacht del Corvo',rew:10000,
   b:"Il Corvo tiene uno yacht al porticciolo dell'isola. Rubalo e portalo davanti a Marina Chiara: la guardia costiera ti verrà dietro, tu non fermarti.",
   steps:[{t:'getveh',cat:'boat',type:'yacht',near:'isl',steal:1,msg:'Ruba lo yacht al porticciolo dell’isola'},{t:'heat',w:3},{t:'goto',site:'w:13',veh:'boat',msg:'Porta lo yacht a Marina Chiara'}]},
@@ -1898,7 +1899,7 @@ const CAMP=[
 {ch:7,who:'volpe',at:'phone',t:'Resa dei conti',rew:20000,
   b:"Il Corvo è scappato dal retro su una limousine blindata nera e corre verso il suo yacht, a Porto Smeraldo. Fermalo prima che ci arrivi. Con un lanciarazzi è più facile.",
   steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'chase',car:'limo',col:'#14141a',hp:3,dest:'d:15',msg:'Ferma la limousine del Corvo prima che arrivi all’isola'},{t:'heat',w:4}]},
-{ch:7,who:'capitano',at:'phone',t:'L’ultimo traghetto',rew:30000,
+{ch:7,who:'capitano',at:'phone',hot:1,t:'L’ultimo traghetto',rew:30000,
   b:"Tutta la polizia ti cerca. Raggiungi Porto Smeraldo, sull'isola: ti nascondo io finché si calmano le acque. In auto, in barca o in volo: basta che arrivi.",
   steps:[{t:'goto',site:'d:15',gps:1,msg:'Raggiungi Porto Smeraldo, sull’Isola Smeralda'}]}];
 /* ---------------- luoghi delle missioni ---------------- */
@@ -1937,7 +1938,8 @@ function PT(k,from){const f=from||focus();
     const I=nearestInt(test,f.x,f.y,extra)||nearestInt(test,f.x,f.y);if(I)return{x:I.doors[0].ox,y:I.doors[0].oy,r:50,n:I.name,I};return{x:f.x,y:f.y,r:50};}
   if(k.startsWith('d:')){const c=distCenter(+k.slice(2));p={x:c.x,y:c.y,r:110,n:DIST[+k.slice(2)].n};}
   else if(k.startsWith('w:')){const q=k.slice(2),c=/^\d+$/.test(q)?distCenter(+q):SITES[q];const w=waterNear(c.x,c.y);p={x:w.x,y:w.y,r:120,n:'in acqua'};}
-  else if(k==='isl'){const B=APT.find(q=>q.isl);p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:200,n:'la pista dell’isola'};}
+  else if(k==='isl'){const B=APT.find(q=>q.isl);p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:Math.max(B.x1-B.x0,B.y1-B.y0)/2+150,n:'la pista dell’isola'};}
+  else if(k==='pista'){const B=APT[0];p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:Math.max(B.x1-B.x0,B.y1-B.y0)/2+150,n:'la pista dell’aeroporto'};}
   else if(k==='castle'){const b=blds.find(b=>b.st==='castle'&&b.keep)||blds.find(b=>b.st==='castle');p=b?Object.assign(reachPt(b.cx,b.y1+2*T),{r:150,n:'il castello'}):distCenter(D_BORGO);}
   if(p){ptCache[k]=p;return p;}
   return{x:f.x,y:f.y,r:60};}
@@ -1967,7 +1969,7 @@ function offerUpd(dt){const m=curM();if(!m){setObj('');return;}const w=WHO[m.who
     ring.t-=dt;if(ring.t<=0&&siteInside()===GIVSITE&&!modalOpen&&!P.dead&&WL.lvl===0){ring.t=75;briefing(m,S.cmp|0,false);}return;}
   if(m.at==='start'&&!S.intro)return;
   ring.t-=dt;setObj(`📞 ${w.n} vuole parlarti: tocca qui`);$('obj').classList.add('tap');
-  if(ring.t<=0&&!modalOpen&&!P.dead&&WL.lvl===0&&!(P.car&&cspd(P.car)>260)){ring.t=ring.off>0?75:6;ring.off++;phoneRing();}}
+  if(ring.t<=0&&!modalOpen&&!P.dead&&(WL.lvl===0||m.hot)&&!(P.car&&cspd(P.car)>260&&!m.hot)){ring.t=ring.off>0?75:6;ring.off++;phoneRing();}}
 function phoneRing(){const m=curM();if(!m||MS||modalOpen||MODE!=='play')return;sfxBeep(1);vib(80);briefing(m,S.cmp|0,true);}
 function briefing(m,i,phone){
   const w=WHO[m.who],fails=(S.cfail&&S.cfail[i])||0,canSkip=m.tut||fails>=3;
@@ -2288,9 +2290,10 @@ function sfxThunder(){if(!AC||!S.set.sfx)return;noise(.6,2.6,'lowpass',400,40,.5
 function sfxZap(x,y){tone(sfxVol(x,y,.08),300,1800,.18,'square');}
 function sfxCrush(x,y){const v=sfxVol(x,y,.5);noise(v,1.6,'lowpass',600,80,.8);[0,.4,.8,1.2].forEach(d=>tone(v*.5,90,50,.25,'square',d));}
 let skidT=0;function sfxSkid(s){if(gt<skidT)return;skidT=gt+.12;noise(S.set.sfx?Math.min(.1,s/2500):0,.14,'bandpass',1500,1300,4);}
-function audioUpd(){if(!AC)return;const t=AC.currentTime;
+function audioUpd(){try{audioUpd0();}catch(e){}}
+function audioUpd0(){if(!AC)return;const t=AC.currentTime;
   const c=P.car,on=c&&MODE==='play'&&!c.dead;
-  if(on){const sp=Math.abs(c.vf),gear=sp/120,ph=gear-Math.floor(gear),f=48+ph*70+Math.floor(gear)*10+Math.abs(c.thr)*14;
+  if(on){const sp=Math.abs(c.vf)||0,gear=sp/120,ph=gear-Math.floor(gear),f=48+ph*70+Math.floor(gear)*10+Math.abs(c.thr)*14;
     eng.o1.frequency.setTargetAtTime(f,t,.05);eng.o2.frequency.setTargetAtTime(f*.5,t,.05);eng.f.frequency.setTargetAtTime(500+sp*3,t,.1);eng.g.gain.setTargetAtTime(.035+Math.abs(c.thr)*.03,t,.08);}
   else eng.g.gain.setTargetAtTime(0,t,.1);
   let near=1e9;if(MODE==='play')for(const o of cars)if(o.siren&&!o.dead&&o.drv){const d=Math.hypot(o.x-cam.x,o.y-cam.y);if(d<near)near=d;}
@@ -2505,14 +2508,11 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='6.1',GAME_NEWS=[
-  'Ogni posto dove si lavora, si compra o si usa un servizio ha ora un bancone raggiungibile con il cerchio verde (prima magazzini, fabbriche e officine non lo avevano e la missione del primo stipendio si bloccava)',
-  'Dentro al locale giusto una freccia verde ti porta al bancone e l’obiettivo ti dice cosa toccare',
-  'Tocca la scritta dell’obiettivo in alto: si apre l’aiuto della missione, da cui puoi ricominciarla o saltare un passaggio se ti blocchi',
-  'Il poligono di tiro si apre anche dal bancone dell’armeria; la slot machine conta come partita giocata',
-  'Se finisci una missione davanti al contatto, ti propone subito la successiva',
-  'Corretti la posizione del castello nell’ultimo capitolo e un raro blocco audio',
-  'Tutte le 53 missioni provate da capo a fondo usando i pulsanti veri del gioco, e controllati uno per uno i 439 locali con bancone'];
+const GAME_VER='6.2',GAME_NEWS=[
+  'Corretto il blocco del gioco quando si saliva su un elicottero o un aereo: al primo istante i comandi non erano ancora pronti e il mezzo finiva fuori dalla mappa, bloccando tutto',
+  'Il gioco non si ferma più se qualcosa va storto in un fotogramma: si rimette a posto da solo',
+  'Atterraggio dell’aereo più facile: tenendo premuto ATTERRA rallenta da solo fino alla velocità giusta; nella missione dell’aereo vale tutta la pista',
+  'Provati con le dita (joystick e pulsanti veri) elicottero, aereo, paracadute, barca e nuoto, e tutti i 28 mezzi del gioco su strada, in acqua e in pista'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;
@@ -2623,7 +2623,7 @@ function bustCheck(dt){if(!P.car||WL.lvl===0||P.dead){P.bustT=Math.max(0,P.bustT
   let touch=false;for(const c of cars){if(c.type!=='police'||!c.ai||c.ai.mode!=='chase'||c.dead)continue;const r=c.t.l/2+P.car.t.l/2+8;if(D2(c.x,c.y,P.car.x,P.car.y)<r*r){touch=true;break;}}
   if(touch&&cspd(P.car)<60)P.bustT+=dt;else P.bustT=Math.max(0,P.bustT-dt*.4);
   if(P.bustT>1.7){P.bustT=0;busted();}}
-function update(dt){gt+=dt;
+function update(dt){gt+=dt;if(!isFinite(cam.x)||!isFinite(cam.y)||P.ped&&!isFinite(P.ped.x))frameErr(new Error('coordinate non valide'));
   if(MODE==='dead'&&P.car){P.car.thr=0;P.car.hb=true;P.car.steer=0;}
   if(MODE==='play'&&!P.dead){if(P.car){if(FREEZE){P.car.thr=0;P.car.hb=true;P.car.steer=0;IN.bPress=false;}else playerDrive(P.car,dt);}else playerFoot(dt);}
   if(MODE==='title'&&(!attract||attract.gone||attract.dead||!attract.ai)){attract=null;for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&!c.dead){attract=c;break;}}
@@ -2677,13 +2677,20 @@ function boot(){S=loadSave();ENV.tod=S.tod!=null?S.tod:18.2;genWorld();P.ped=new
     $('nN').onclick=closeModal;$('nY').onclick=()=>{const set=S.set;S=defSave();S.set=set;closeModal();startPlay();};};
   let last=performance.now(),ema=16,slow=0;
   function frame(t){const ft=t-last;last=t;const dt=Math.min(.05,ft/1000);lastRdt=modalOpen?0:dt;
-    if(!modalOpen)update(dt);else if(MODE==='title')update(dt*.5);
-    render();
+    try{if(!modalOpen)update(dt);else if(MODE==='title')update(dt*.5);}catch(e){frameErr(e);}
+    try{render();}catch(e){frameErr(e);}
     ema=ema*.95+ft*.05;if(ema>26&&QDPR>1){slow+=ft;if(slow>4000){QDPR=Math.max(1,QDPR-.5);resize();slow=0;}}else slow=0;
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
   window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,CAMP,PT,WHO,startMission:i=>startMission(i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden,trees,VT,useItem,invAdd,shopModal2,homeModal,doAct,findAct,DIST,th,tv,taxiCall,gps:(x,y)=>gpsSet(x,y),GPSo:()=>GPS,ROADS,tRd,hireCrew,genInterior,UT,WEAP,collideInt,inI,shopFor,actsFor,deskUse,placeMisCar,reachPt,passField:(x,y)=>passField(x,y),bfs,STEP,get ISL(){return ISLPORT.y}};}
 
+
+/* se qualcosa va storto in un fotogramma, il gioco continua: si rimette a posto la camera e chi ha coordinate non valide */
+let errN=0;function frameErr(e){errN++;if(errN<5)console.error(e);
+  if(!isFinite(cam.x)||!isFinite(cam.y)){const o=P.car||P.ped;if(o&&isFinite(o.x)&&isFinite(o.y)){cam.x=o.x;cam.y=o.y;}else{const s=SITES.volpe;cam.x=s.x;cam.y=s.y;}}
+  if(P.ped&&(!isFinite(P.ped.x)||!isFinite(P.ped.y))){P.ped.x=cam.x;P.ped.y=cam.y;}
+  for(const p of peds)if(!isFinite(p.x)||!isFinite(p.y)){p.x=cam.x;p.y=cam.y;p.vx=p.vy=0;}
+  try{ctx.setTransform(1,0,0,1,0,0);}catch(_){}}
 
 /* ---------------- ARREDO URBANO, SEMAFORI, RAMPE, NAVI E GRU ---------------- */
 const PROPS=[],RAMPS=[],LIGHTS=new Map(),LIGHTL=[];let propIdx=null;
@@ -3916,7 +3923,7 @@ function flyInput(c,dt){const k=IN.keys,key=k.up||k.down||k.left||k.right;c.down
   else if(IN.jm>.15){const tgt=Math.atan2(IN.jy,IN.jx),d=angDiff(tgt,c.a);c.steer=clamp(d*2,-1,1);c.thr=Math.min(1,IN.jm*1.2);}else{c.steer=0;c.thr=c.z>5?.55:0;}}
 function airCrash(c){if(c.dead)return;c.z=0;c.vz=0;explode(c);shakeCam(18);if(c.drv==='P'){toast('Schianto!',1600);}}
 function landOK(x,y){const t=tile(Math.floor(x/T),Math.floor(y/T));return!(t===BL||t===WA&&!tRd[ti(Math.floor(x/T),Math.floor(y/T))]||t===TR||t===PO);}
-function flyStep(c,dt){const t=c.t,P0=c.drv==='P';c.rot=(c.rot||0)+dt*(c.z>1||c.thr>.05?34:c.rot%TAU>.2?6:0);c.z=c.z||0;c.vz=c.vz||0;
+function flyStep(c,dt){const t=c.t,P0=c.drv==='P';if(!(c.ix===c.ix&&c.ix!=null))c.ix=0;if(!(c.iy===c.iy&&c.iy!=null))c.iy=0;if(!isFinite(c.thr))c.thr=0;c.rot=(c.rot||0)+dt*(c.z>1||c.thr>.05?34:c.rot%TAU>.2?6:0);c.z=c.z||0;c.vz=c.vz||0;
   if(c.dead){if(c.z>0){c.z=Math.max(0,c.z-240*dt);}c.vx*=Math.exp(-2*dt);c.vy*=Math.exp(-2*dt);c.x+=c.vx*dt;c.y+=c.vy*dt;return;}
   if(!c.drv){if(c.z>0){c.vz-=420*dt;c.z+=c.vz*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;if(c.z<=0){c.z=0;airCrash(c);}return;}c.vx*=Math.exp(-4*dt);c.vy*=Math.exp(-4*dt);c.x+=c.vx*dt;c.y+=c.vy*dt;carWorld(c);return;}
   if(t.fly==='heli'){const air=c.z>2,tz=c.down?0:(c.thr>.05||air?(c.tzH||260):0);c.z+=clamp(tz-c.z,-140*dt,(c.z<40?90:150)*dt);
@@ -3927,12 +3934,12 @@ function flyStep(c,dt){const t=c.t,P0=c.drv==='P';c.rot=(c.rot||0)+dt*(c.z>1||c.
     if(c.z<=0){c.z=0;}return;}
   // aereo
   const ca=Math.cos(c.a),sa=Math.sin(c.a);let vf=c.vx*ca+c.vy*sa;const air=c.z>1;
-  vf+=(c.thr>0?t.acc*c.thr:c.thr*360)*dt-vf*(air?.06:.22)*dt;if(!air&&c.thr<=0)vf-=Math.sign(vf)*Math.min(Math.abs(vf),90*dt);vf=clamp(vf,-60,t.top);
+  vf+=(c.thr>0?t.acc*c.thr:c.thr*360)*dt-vf*(air?.06:.22)*dt;if(air&&c.down&&vf>300)vf+=(300-vf)*Math.min(1,dt*1.1);if(!air&&c.thr<=0)vf-=Math.sign(vf)*Math.min(Math.abs(vf),90*dt);vf=clamp(vf,-60,t.top);
   const tr=air?t.turn:t.turn*Math.min(1,Math.abs(vf)/120)*.8;c.a+=c.steer*tr*dt;
   if(!air){if(vf>330&&!c.down){c.z=3;c.vz=70;}else{const tx=Math.floor(c.x/T),ty=Math.floor(c.y/T);if(tile(tx,ty)===WA&&!tRd[ti(tx,ty)]){sinkCar(c);return;}}}
   else{let tz=c.down?0:vf>300?430:vf>230?c.z:0;if(vf<200)tz=0;c.vz+=(clamp((tz-c.z)*.8,-180,140)-c.vz)*Math.min(1,dt*1.5);c.z+=c.vz*dt;
     if(c.z<70){const tl=tile(Math.floor(c.x/T),Math.floor(c.y/T));if(tl===BL&&c.z<40){airCrash(c);return;}}
-    if(c.z<=0){c.z=0;c.vz=0;if(vf>420||!landOK(c.x,c.y)){airCrash(c);return;}if(P0)toast('Atterrato',1200);}}
+    if(c.z<=0){c.z=0;c.vz=0;if(vf>470||!landOK(c.x,c.y)){airCrash(c);return;}if(P0)toast('Atterrato',1200);}}
   c.vx=Math.cos(c.a)*vf;c.vy=Math.sin(c.a)*vf;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vf=vf;if(!air&&c.z===0){carWorld(c);}
   if(c.x<0||c.y<0||c.x>MW*T||c.y>MH*T){c.x=clamp(c.x,10,MW*T-10);c.y=clamp(c.y,10,MH*T-10);c.a+=Math.PI;}}
 /* ---------------- disegno ---------------- */

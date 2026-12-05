@@ -10,6 +10,12 @@ Nome, città, personaggi, storia, grafica e musica sono originali. Nelle imposta
 - **iPhone e iPad:** aprilo in Safari, tocca *Condividi* e poi *Aggiungi alla schermata Home*. Si apre a schermo intero e funziona anche offline. Si gioca meglio col telefono in orizzontale.
 - **Android:** https://marco-kear.github.io/rovente/android/ (download diretto dell'APK, sempre in orizzontale). In alternativa aprilo in Chrome e scegli *Installa app* dal menu.
 
+## Novità della versione 6.2
+
+- Corretto il blocco del gioco salendo su elicotteri e aerei (al primo istante i comandi del volo non erano ancora impostati e il mezzo finiva in coordinate non valide).
+- Il gioco si rimette a posto da solo se un fotogramma va in errore, invece di bloccarsi.
+- Atterraggio dell'aereo assistito: con ATTERRA rallenta da solo; nella missione «Contrabbando in quota» si può atterrare su tutta la pista.
+
 ## Novità della versione 6.1
 
 - Ogni locale dove si lavora, si compra o si usa un servizio ha un bancone raggiungibile, segnato dal cerchio verde (magazzini, fabbriche e officine non lo avevano: la missione «Il primo stipendio» poteva bloccarsi). Dentro al locale giusto una freccia verde porta al bancone.

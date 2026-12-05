@@ -22,7 +22,8 @@ function circleWorld(x,y,r){let px=0,py=0,pen=0,nx=0,ny=0,hit=false;cwStamp++;la
         if(d<rr2&&d>1e-3){dx/=d;dy/=d;const p=rr2-d;px+=dx*p;py+=dy*p;if(p>pen){pen=p;nx=dx;ny=dy;}hit=true;lastSolid=so;}}}}
   return hit?{dx:px,dy:py,nx,ny,pen}:null;}
 const ROUGH={[G]:1,[TR]:1,[DT]:1,[SD]:1,[VN]:1,[FL]:1,[RK]:1,[NV]:1};
-function carStep(c,dt){if(c.t.fly){flyStep(c,dt);return;}const t=c.t,ca=Math.cos(c.a),sa=Math.sin(c.a);
+function carStep(c,dt){carStep0(c,dt);if(!(isFinite(c.x)&&isFinite(c.y)&&isFinite(c.vx)&&isFinite(c.vy)&&isFinite(c.a))){c.x=c.lx??c.x;c.y=c.ly??c.y;if(!isFinite(c.x)||!isFinite(c.y)){c.x=cam.x;c.y=cam.y;}c.vx=c.vy=0;c.vf=0;c.spin=0;if(!isFinite(c.a))c.a=0;if(!isFinite(c.z))c.z=0;c.vz=0;c.ix=c.iy=0;}else{c.lx=c.x;c.ly=c.y;}}
+function carStep0(c,dt){if(c.t.fly){flyStep(c,dt);return;}const t=c.t,ca=Math.cos(c.a),sa=Math.sin(c.a);
   if(c.crush!=null){c.vx=c.vy=0;return;}
   if(c.z>0){c.vz-=700*dt;c.z+=c.vz*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.spin*dt*.3;carWorld(c);if(c.z<=0)carLand(c);return;}
   let vf=c.vx*ca+c.vy*sa,vr=-c.vx*sa+c.vy*ca;
