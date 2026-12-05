@@ -28,8 +28,9 @@ function playerFire(){const p=P.ped,w=P.weap;const W0=WEAP[w];if(W0&&W0.melee){i
     if(!hit)for(const c of cars){if(c.dead)continue;const dx=c.x-p.x,dy=c.y-p.y;if(dx*dx+dy*dy<(c.t.l/2+16)**2&&dx*ca+dy*sa>0){carDamage(c,1,'P');sfxThump(c.x,c.y);hit=true;break;}}
     sfxPunch();p.aimT=.15;return;}
   if(P.ammo[w]<=0){P.weap='pugni';hudWeapon();toast('Munizioni finite');return;}
-  const W=effW(w);P.fireT=W.rate;P.ammo[w]--;hudWeapon();
+  const W=effW(w);if(W.spin){P.spin=gt-(P.lastF||0)<.25?(P.spin||0)+W.rate:0;P.lastF=gt;if(P.spin<.5){P.fireT=W.rate;if(R()<.3)sfxPing(p.x,p.y);p.aimT=.3;return;}}P.fireT=W.rate;P.ammo[w]--;hudWeapon();
   let a=p.a;const tg=findTarget(p,W.thr?380:W.range||440,.6);if(tg)a=Math.atan2(tg.y-p.y,tg.x-p.x);p.a=a;p.aimT=.5;
+  if(W.rocket||W.gl||W.flame||W.taser||W.flare||W.fw||W.molo||W.sticky||W.smoke){fireSpecial(w,W,a,tg);return;}
   if(W.thr){throwGrenade(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,a,tg?Math.hypot(tg.x-p.x,tg.y-p.y):260);return;}
   if(W.pel){for(let k=0;k<W.pel;k++)shoot(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,a+rnd(-W.spr,W.spr),W,'P',k>0||W.quiet);return;}
   shoot(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,a+rnd(-W.spr,W.spr),W,'P',W.quiet);if(W.quiet)sfxPing(p.x,p.y);}

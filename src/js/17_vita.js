@@ -57,14 +57,14 @@ function shopModal2(I){const sh=shopFor(I);let h=`<h2>${esc(I.name)}</h2><p clas
   $('mdc').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,id=b.dataset.id;
     if(a==='act'){acts[+id].fn();return;}
     if(a==='serv'){const v=sh.serv[+id];if(S.money<v[1]){toast('Non hai abbastanza soldi',1400);return;}addMoney(-v[1],true);sfxCash();const o=v[2];
-      if(o.sleep){closeModal();fadeDo('Dormi…',()=>{const h=((31-ENV.tod)%24)||8;passHours(h,{e:100,f:1.2,s:1.5});P.hp=100;big('BUONGIORNO','#ffd23f','Hai dormito. Energia al massimo.');});return;}
+      if(o.sleep){closeModal();S.st.sonni=(S.st.sonni||0)+1;fadeDo('Dormi…',()=>{const h=((31-ENV.tod)%24)||8;passHours(h,{e:100,f:1.2,s:1.5});P.hp=100;big('BUONGIORNO','#ffd23f','Hai dormito. Energia al massimo.');});return;}
       if(o.film){closeModal();fadeDo('Il film…',()=>{passHours(2,{e:12});toast('Bel film! Ti sei rilassato',1800);});return;}
       if(o.gym){closeModal();fadeDo('Allenamento…',()=>{passHours(1,{e:-18,f:6,s:9});S.fit=Math.min(10,(S.fit||0)+1);toast(`Forma fisica ${S.fit}/10: corri più veloce`,1800);});return;}
       S.st.serv=(S.st.serv||0)+1;needAdd(o);toast(o.ok||`${v[0]} · ${effTxt(o).replace(/<[^>]+>/g,'')}`,1700);shopModal2(I);return;}
     if(a==='buy'){const it=ITEMS[id];if(S.money<it.p){toast('Non hai abbastanza soldi',1400);return;}
       if(it.bag){if(S.bag>=it.bag){toast('Hai già uno zaino così grande',1400);return;}addMoney(-it.p,true);sfxCash();S.bag=it.bag;hudBag();toast(`${it.n}: ora porti ${it.bag} oggetti`,1800);shopModal2(I);return;}
       if(it.tool&&invHas(id)){toast('Ce l’hai già',1200);return;}if(!invAdd(id))return;addMoney(-it.p,true);sfxCash();shopModal2(I);return;}
-    if(a==='fish'){const q=S.inv.find(q=>q.id==='pesce');const n=q.n;invTake('pesce',n);addMoney(n*ITEMS.pesce.sell);sfxCash();toast(`Venduti ${n} pesci`,1500);shopModal2(I);return;}
+    if(a==='fish'){const q=S.inv.find(q=>q.id==='pesce');const n=q.n;invTake('pesce',n);addMoney(n*ITEMS.pesce.sell);S.st.vpesce=(S.st.vpesce||0)+n;sfxCash();toast(`Venduti ${n} pesci`,1500);shopModal2(I);return;}
     if(a==='job'){closeModal();const j=sh.job;fadeDo(`Turno da ${j[0].toLowerCase()}…`,()=>{passHours(4,{e:-26,f:4.5,s:5.5});addMoney(j[1]*4);S.st.turni=(S.st.turni||0)+1;toast(`Turno finito: + $ ${j[1]*4}`,2000);});return;}
     if(a==='dep'){S.bank=(S.bank||0)+S.money;addMoney(-S.money,true);shopModal2(I);return;}
     if(a==='wd'){addMoney(S.bank||0);S.bank=0;shopModal2(I);return;}});}
@@ -75,7 +75,7 @@ function bagModal(){let h=`<h2>Zaino ${invCount()}/${S.bag}</h2><div class="need
   h+=`</div><button class="btn wide" id="bgX" type="button">Chiudi</button>`;openModal(h);$('bgX').onclick=closeModal;
   $('mdc').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(b.dataset.a==='drop'){invTake(id);bagModal();return;}useItem(id);});}
 function useItem(id){const it=ITEMS[id];
-  if(it.f||it.s||it.e||it.hp){if(id==='libro'){closeModal();fadeDo('Leggi…',()=>{passHours(1,{e:12});invTake(id);});return;}invTake(id);needAdd(it);sfxCash&&0;toast(`${it.n}: ${effTxt(it).replace(/<[^>]+>/g,'')}`,1500);bagModal();return;}
+  if(it.f||it.s||it.e||it.hp){S.st.usati=(S.st.usati||0)+1;if(id==='libro'){closeModal();fadeDo('Leggi…',()=>{passHours(1,{e:12});invTake(id);});return;}invTake(id);needAdd(it);sfxCash&&0;toast(`${it.n}: ${effTxt(it).replace(/<[^>]+>/g,'')}`,1500);bagModal();return;}
   if(id==='giornale'){invTake(id);VT.newsT=gt+900;closeModal();toast('Il giornale parla di tre valigette: guarda il radar',2200);return;}
   if(id==='gratta'){invTake(id);const r=R(),w=r<.6?0:r<.85?5:r<.95?20:r<.99?100:1000;if(w){addMoney(w);sfxCash();}toast(w?`Hai vinto $ ${w}!`:'Niente, sarà per la prossima',1800);bagModal();return;}
   if(id==='giacca'){invTake(id);P.ped.shirt=pick(['#2f4f7f','#5c7a5a','#8c1c2c','#d8d4cc','#3e3e46','#b5873e']);closeModal();
@@ -156,5 +156,5 @@ function radarExtra(dot){if(gt<VT.newsT){const f=focus();const c=pickups.filter(
   for(const m of homeMarks())dot(m.x,m.y,'#5ee38a',3.5,true);}
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&P.car)IN.N=true;if((e.code==='KeyX'||e.code==='KeyG')&&!modalOpen&&MODE==='play'){doAct();e.preventDefault();}if(e.code==='KeyI'&&!modalOpen&&MODE==='play'){bagModal();}});
 function vitaStart(){if(!S.need)S.need={f:100,s:100,e:100};if(!S.inv)S.inv=[];if(!S.bag)S.bag=4;if(!S.store)S.store={};
-  if(!Array.isArray(S.homes)){S.homes=[];const st=INTS.find(I=>I.starter);if(st)S.homes.push(st.id);}
+  if(!Array.isArray(S.homes)){S.homes=[];const st=INTS.find(I=>I.starter);if(st&&S.started)S.homes.push(st.id);}
   applyLook();if(S.wp&&!GPS)gpsSet(S.wp[0],S.wp[1]);$('bX').onclick=()=>doAct();$('bN').onclick=()=>{IN.N=true;};$('bag').onclick=()=>{if(MODE==='play'&&!modalOpen)bagModal();};hudBag();hudNeeds(true);}

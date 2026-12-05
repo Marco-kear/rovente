@@ -12,7 +12,7 @@ SHOP.splice(4,0,{k:'coltello',n:'Coltello',d:'in mano, silenzioso',p:120,ic:IC.c
   {k:'micro',n:'Mitraglietta compatta',d:'120 colpi',p:1500,ic:IC.micro,f(){P.ammo.micro+=120;P.weap='micro';}},{k:'assalto',n:'Fucile d’assalto',d:'120 colpi, preciso e potente',p:3200,ic:IC.assalto,f(){P.ammo.assalto+=120;P.weap='assalto';}},
   {k:'cecchino',n:'Fucile di precisione',d:'12 colpi, mira lontanissimo',p:2800,ic:IC.cecchino,f(){P.ammo.cecchino+=12;P.weap='cecchino';}},{k:'doppietta',n:'Doppietta',d:'14 cartucce, devastante da vicino',p:900,ic:IC.doppietta,f(){P.ammo.doppietta+=14;P.weap='doppietta';}});
 const WMODS=[['sil','Silenziatore',700,'nessuno sente gli spari'],['scope','Mirino',500,'più preciso e mira più lontano'],['ext','Caricatore esteso',400,'munizioni +50% a ogni acquisto'],['tint','Verniciatura oro',300,'brilla quando la impugni']];
-const GUNS=['pistola','revolver','silenziata','micro','mitra','assalto','cecchino','fucile','doppietta'];
+let GUNS=['pistola','revolver','silenziata','micro','mitra','assalto','cecchino','fucile','doppietta'];
 function effW(w){const W=WEAP[w],m=(S.wmods||{})[w]||{};if(!m.sil&&!m.scope)return W;return Object.assign({},W,{quiet:W.quiet||m.sil,spr:(W.spr||0)*(m.scope?.45:1),range:(W.range||440)*(m.scope?1.4:1)});}
 function wmodsModal(){const own=GUNS.filter(w=>P.ammo[w]>0);let h=`<h2>Accessori armi</h2><p class="sub">Contanti $ ${fmt(S.money)}</p><div class="shopl">`;if(!own.length)h+='<p class="sub">Prima compra un’arma da fuoco.</p>';
   for(const w of own){const m=(S.wmods||{})[w]||{};h+=`<div class="shopr"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" style="color:${m.tint?'#d4ac0d':'#ff9a2e'}">${IC[w]}</svg></span><span class="nm"><b>${esc(WEAP[w].n)}</b><small>${WMODS.filter(q=>m[q[0]]).map(q=>q[1]).join(' · ')||'nessun accessorio'}</small></span></div>`;
@@ -21,7 +21,7 @@ function wmodsModal(){const own=GUNS.filter(w=>P.ammo[w]>0);let h=`<h2>Accessori
   $('mdc').querySelectorAll('button[data-w]').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;if(S.money<p){toast('Non hai abbastanza soldi',1300);return;}addMoney(-p,true);sfxCash();S.wmods=S.wmods||{};(S.wmods[b.dataset.w]=S.wmods[b.dataset.w]||{})[b.dataset.m]=1;wmodsModal();});}
 function meleeHit(W){const p=P.ped,ca=Math.cos(p.a),sa=Math.sin(p.a);P.fireT=W.rate;p.aimT=.2;sfxPunch();
   for(const q of peds){if(isDown(q)||q.kind==='crew'||q.hench||(q.inB??null)!==(p.inB??null))continue;const dx=q.x-p.x,dy=q.y-p.y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;if(u>0&&u<W.reach&&Math.abs(v)<15){
-      q.hp-=W.dmg;if(W.knock||q.hp>0){knock(q,ca*200,sa*200);if(q.hp<=40)injure(q,1,ca*120,sa*120,'P');}else injure(q,q.hp<=-30?2:1,ca*120,sa*120,'P');crime(q.kind==='cop'?1.1:.4,q.x,q.y,q.kind==='cop');return;}}
+      q.hp-=W.dmg;if(W.knock||q.hp>0){knock(q,ca*200,sa*200);if(q.hp<=40)injure(q,1,ca*120,sa*120,'P');}else injure(q,q.hp<=-30?2:1,ca*120,sa*120,'P');crime(q.kind==='cop'?1.1:q.enemy?.08:.4,q.x,q.y,q.kind==='cop');return;}}
   for(const c of cars){if(c.dead)continue;const dx=c.x-p.x,dy=c.y-p.y;if(dx*dx+dy*dy<(c.t.l/2+16)**2&&dx*ca+dy*sa>0){carDamage(c,W.melee&&W.knock?4:2,'P');sfxThump(c.x,c.y);return;}}}
 /* ---------------- officina: elaborazioni dell'auto, verniciatura, garage ---------------- */
 const PAINTS=['#d0242b','#f2c230','#16a3a3','#1b1b22','#ff7a1a','#2f4f7f','#5c7a5a','#f4f6f8','#8e44ad','#c2456b','#b5873e','#3e3e46'];

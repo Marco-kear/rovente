@@ -91,7 +91,7 @@ function actsFor(I){const u=I.use,s=I.sub,A=[];const add=(ic,n,d,fn)=>A.push({ic
   if(u==='officina')add('🔧','Elabora l’auto','motore, blindatura, nitro, vernice, neon',tuneModal);
   if(u==='negozio'&&s==='moda')add('👕','Vestiti e accessori','maglie, pantaloni, cappelli: restano nel guardaroba',()=>clothesModal(true));
   if(u==='negozio'&&s==='scarpe')add('💈','Barbiere accanto','taglio e colore dei capelli',()=>clothesModal(true));
-  if(u==='armeria')add('🎯','Poligono di tiro','$ 10, premio $ 40',()=>{if(S.money<10)return;addMoney(-10,true);openMini(gShoot(40),r=>{if(r>0)addMoney(r);});});
+  if(u==='armeria')add('🎯','Poligono di tiro','$ 10, premio $ 40',()=>{if(S.money<10)return;addMoney(-10,true);S.st.poligono=(S.st.poligono||0)+1;openMini(gShoot(40),r=>{if(r>0)addMoney(r);});});
   if(u==='stadio'){add('⚽','Sfida ai rigori','posta $ 30',()=>playBet(gPen,'',30));add('🏟️','Guarda la partita','2 ore, $ 15',()=>{if(S.money<15)return;addMoney(-15,true);closeModal();fadeDo('La partita…',()=>{passHours(2,{e:10});const w=R()<.5;toast(w?'Ha vinto la squadra di casa! Che festa':'Pareggio, che noia',2000);});});}
   if(u==='palestra')add('🏋️','Allenamento a ritmo','$ 10: più ritmo, più forma',()=>{if(S.money<10)return;addMoney(-10,true);openMini(gRhythm('Allenamento','Tocca quando la barra è nel verde',10,(ok)=>ok>=6?'Forma fisica +1':'Poco ritmo, niente miglioramenti'),r=>{passHours(1,{e:-15,f:5,s:8});if(r>=.6){S.fit=Math.min(10,(S.fit||0)+1);toast(`Forma fisica ${S.fit}/10`,1500);}});});
   if(u==='fienile')add('🥛','Mungitura','tocca a ritmo: latte da vendere',()=>openMini(gRhythm('Mungitura','Tocca quando la barra è nel verde',8,ok=>`${ok} secchi di latte: + $ ${ok*6}`),r=>{passHours(1,{e:-8});addMoney(Math.round(r*8)*6);}));

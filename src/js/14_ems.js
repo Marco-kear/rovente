@@ -136,12 +136,15 @@ function explosionAt(x,y,src,pw){pw=pw||1;part({x,y,vx:0,vy:0,life:.22,t:0,ty:'f
   if(src==='P'){crime(.8,x,y);S.st.boom++;}
   const R0=150*pw;
   for(const o of cars){if(o.dead)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<R0&&d>1){const f=1-d/R0;carDamage(o,75*f,src);const a=Math.atan2(o.y-y,o.x-x);o.vx+=Math.cos(a)*320*f;o.vy+=Math.sin(a)*320*f;o.spin+=(R()-.5)*6*f;}}
-  for(const p of peds){const d=Math.hypot(p.x-x,p.y-y);if(d<140*pw){const a=Math.atan2(p.y-y,p.x-x);injure(p,d<85*pw?2:1,Math.cos(a)*300,Math.sin(a)*300,src);if(src==='P')crime(p.kind==='cop'?1:.3,x,y);}else if(d<420)scare(p,x,y);}
+  for(const p of peds){const d=Math.hypot(p.x-x,p.y-y);if(d<140*pw){const a=Math.atan2(p.y-y,p.x-x);injure(p,d<85*pw?2:1,Math.cos(a)*300,Math.sin(a)*300,src);if(src==='P'&&!p.enemy)crime(p.kind==='cop'?1:.3,x,y);}else if(d<420)scare(p,x,y);}
   for(const s of GASP){if(s.off)continue;const d=Math.hypot(s.x-x,s.y-y);if(d<120*pw&&d>4){s.off=true;s.offT=gt;setTimeout(()=>explosionAt(s.x,s.y,src,1.3),180);}}
   if(!P.car&&P.ped&&!P.dead){const d=Math.hypot(P.ped.x-x,P.ped.y-y);if(d<130*pw){hurtPlayer(70*(1-d/(130*pw)));const a=Math.atan2(P.ped.y-y,P.ped.x-x);knockPlayer(Math.cos(a)*260,Math.sin(a)*260);}}}
 let GREN=[];
 function throwGrenade(x,y,a,dist){const v=clamp(dist,120,380)/1.1;GREN.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:10,vz:260,t:1.6});sfxDoor();}
-function grenUpd(dt){for(let i=GREN.length-1;i>=0;i--){const g=GREN[i];g.t-=dt;g.vz-=700*dt;g.z+=g.vz*dt;if(g.z<=0){g.z=0;g.vz=-g.vz*.35;g.vx*=.6;g.vy*=.6;}
-    const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(map[ti(Math.floor(nx/T),Math.floor(g.y/T))]===BL)g.vx=-g.vx*.5;else g.x=nx;if(map[ti(Math.floor(g.x/T),Math.floor(ny/T))]===BL)g.vy=-g.vy*.5;else g.y=ny;
-    if(g.t<=0){GREN.splice(i,1);explosionAt(g.x,g.y,'P',.9);}}}
-function drawGren(){for(const g of GREN){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(g.x+3,g.y+4,5,0,TAU);ctx.fill();ctx.fillStyle='#3d5a2a';ctx.beginPath();ctx.arc(g.x,g.y-g.z*.3,5+g.z*.01,0,TAU);ctx.fill();if((g.t*8|0)%2){ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(g.x,g.y-g.z*.3,2,0,TAU);ctx.fill();}}}
+function grenUpd(dt){for(let i=GREN.length-1;i>=0;i--){const g=GREN[i];g.t-=dt;
+    if(!g.car){g.vz-=700*dt;g.z+=g.vz*dt;let landed=false;if(g.z<=0){g.z=0;landed=g.vz<-40;g.vz=-g.vz*.35;g.vx*=.6;g.vy*=.6;}
+      const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;let wall=false;if(map[ti(Math.floor(nx/T),Math.floor(g.y/T))]===BL){g.vx=-g.vx*.5;wall=true;}else g.x=nx;if(map[ti(Math.floor(g.x/T),Math.floor(ny/T))]===BL){g.vy=-g.vy*.5;wall=true;}else g.y=ny;
+      if(g.imp){if(wall)landed=true;for(const c of cars)if(!c.dead&&c!==P.car&&D2(c.x,c.y,g.x,g.y)<(c.t.w/2+8)**2)g.hitCar=1;for(const q of peds)if(q.st!=='dead'&&!q.hench&&D2(q.x,q.y,g.x,g.y)<12*12)g.hitCar=1;}
+      grenSpecial(g,landed);}else grenSpecial(g,false);
+    if(g.t<=0){GREN.splice(i,1);if(!grenEnd(g))explosionAt(g.x,g.y,'P',g.imp?1.05:.9);}}}
+function drawGren(){for(const g of GREN){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(g.x+3,g.y+4,5,0,TAU);ctx.fill();ctx.fillStyle=g.molo?'#6b8a3a':g.smoke?'#c9ced4':g.sticky?'#8a6a3a':g.imp?'#a8a050':'#3d5a2a';if(g.molo&&R()<.6)part({x:g.x,y:g.y-g.z*.3-5,vx:0,vy:-10,life:.15,t:0,ty:'fire',s:4,dr:1});ctx.beginPath();ctx.arc(g.x,g.y-g.z*.3,5+g.z*.01,0,TAU);ctx.fill();if((g.t*8|0)%2){ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(g.x,g.y-g.z*.3,2,0,TAU);ctx.fill();}}}

@@ -49,7 +49,7 @@ button{font:inherit;color:inherit}
 #radio{color:#ffd9b8;font-size:15px;min-height:30px}
 #radio[hidden]{display:none}
 #hr{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-#radarW{position:relative;width:122px;height:122px}
+#radarW{position:relative;width:122px;height:122px;pointer-events:auto;cursor:pointer}
 #radar{width:122px;height:122px;border-radius:50%;display:block;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 0 0 4.5px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.5)}
 #pause{pointer-events:auto;position:absolute;left:-46px;top:0;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #stars{display:flex;gap:2px;height:22px}
@@ -163,6 +163,9 @@ body.desk .cb,body.desk #jb{display:none}
 ul.news{margin:4px 0 12px;padding-left:1.2em;font-size:17px;line-height:1.3}
 ul.news li{margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){#big,#toast,#cname,.bar i{transition:none}}
+
+#obj.tap{pointer-events:auto;cursor:pointer;animation:ring 1.2s ease-in-out infinite}
+@keyframes ring{0%,100%{transform:translateX(0)}10%{transform:translateX(-3px)}20%{transform:translateX(3px)}30%{transform:translateX(-2px)}40%{transform:translateX(0)}}
 </style>
 </head>
 <body>
@@ -496,7 +499,7 @@ function genWorld(){
     const w=d<6&&randTile(d,[SW],rg);if(w)pickups.push({kind:d===0?'pistola':'mitra',x:(w.x+.5)*T,y:(w.y+.5)*T,d});
     const w2=randTile(d,[SW,DK],rg);if(w2)pickups.push({kind:'pistola',x:(w2.x+.5)*T,y:(w2.y+.5)*T,d});}
   for(let y=Y0+2;y<Y1-2;y++)for(let x=140;x<142;x++){const i=ti(x,y);map[i]=SD;tdis[i]=2;}
-  genExtras();
+  genExtras();genWeaponPickups(rg);
   pickups.forEach((p,i)=>{p.i=i;p.t=0;});
   // alberi coperti da altro (laghetto, piazzole): via
   const keep=trees.filter(t=>map[ti(t.tx,t.ty)]===TR);trees.length=0;tTr.fill(-1);
@@ -798,6 +801,7 @@ function drawTile(g,x,y){
     g.strokeStyle='rgba(150,210,240,.2)';g.lineWidth=2;
     for(let k=0;k<3;k++){const px=X+rg()*T,py=Y+rg()*T;g.beginPath();g.arc(px,py,6+rg()*7,Math.PI*1.15,Math.PI*1.85);g.stroke();}
     if(t===WA){for(let d=0;d<4;d++){const nx=x+D4[d][0],ny=y+D4[d][1];if(!inMap(nx,ny))continue;const n=map[ti(nx,ny)];if(n===WA||isBridgeWater(ti(nx,ny)))continue;
+      if(n===SD||n===G||n===FL){g.fillStyle='rgba(80,190,200,.32)';edgeStrip(g,X,Y,d,26);g.fillStyle='rgba(150,226,226,.35)';edgeStrip(g,X,Y,d,11);g.fillStyle='rgba(225,245,250,.45)';edgeStrip(g,X,Y,d,3);continue;}
       g.fillStyle='rgba(8,28,44,.5)';edgeStrip(g,X,Y,d,9);g.fillStyle='rgba(200,236,250,.4)';edgeStrip(g,X,Y,d,2,9);}return;}
   }
   if(t===RD){const br=isBridgeWater(i);
@@ -845,6 +849,9 @@ function drawTile(g,x,y){
     g.strokeStyle='rgba(50,30,15,.25)';g.lineWidth=3;g.beginPath();g.moveTo(X,Y+20+rg()*20);g.lineTo(X+T,Y+20+rg()*20);g.stroke();
     for(let d=0;d<4;d++){const n=tile(x+D4[d][0],y+D4[d][1]);if(n===SW||n===RD){g.fillStyle='#d6d1c4';edgeStrip(g,X,Y,d,3);g.fillStyle='#e9762b';for(let k=0;k<4;k++)(d%2?g.fillRect(X+k*16+2,d===1?Y+T-3:Y,8,3):g.fillRect(d===0?X+T-3:X,Y+k*16+2,3,8));}}return;}
   if(t===SD){g.fillStyle='#e3cc92';g.fillRect(X,Y,T,T);for(let k=0;k<16;k++){g.fillStyle=rg()<.5?'rgba(160,120,60,.18)':'rgba(255,250,220,.3)';g.fillRect(X+rg()*T,Y+rg()*T,2,2);}
+    for(let d=0;d<4;d++)if(tile(x+D4[d][0],y+D4[d][1])===WA){g.fillStyle='rgba(150,110,50,.2)';edgeStrip(g,X,Y,d,22);g.fillStyle='rgba(150,110,50,.15)';edgeStrip(g,X,Y,d,11);
+      for(let k=0;k<3;k++){g.fillStyle=pickr(rg,['#f6efe4','#f2c9c0','#e8dccb']);g.beginPath();g.arc(X+8+rg()*48,Y+8+rg()*48,1.6,0,TAU);g.fill();}}
+    if(rg()<.05){g.fillStyle='rgba(120,90,40,.25)';g.beginPath();g.ellipse(X+20+rg()*24,Y+20+rg()*24,9,6,rg()*3,0,TAU);g.fill();g.fillStyle='rgba(255,250,230,.5)';g.beginPath();g.ellipse(X+20+rg()*24,Y+20+rg()*24,5,3,rg()*3,0,TAU);g.fill();}
     for(let d=0;d<4;d++)if(tile(x+D4[d][0],y+D4[d][1])===WA){g.fillStyle='rgba(255,255,255,.55)';g.beginPath();for(let k=0;k<=8;k++){const o=4-Math.sin(k+x+y)*3,q=k*8;
       if(d===0)g.lineTo(X+T-o,Y+q);else if(d===2)g.lineTo(X+o,Y+q);else if(d===1)g.lineTo(X+q,Y+T-o);else g.lineTo(X+q,Y+o);}
       if(d===0){g.lineTo(X+T,Y+T);g.lineTo(X+T,Y);}else if(d===2){g.lineTo(X,Y+T);g.lineTo(X,Y);}else if(d===1){g.lineTo(X+T,Y+T);g.lineTo(X,Y+T);}else{g.lineTo(X+T,Y);g.lineTo(X,Y);}g.fill();}
@@ -1400,7 +1407,7 @@ function ejectDriver(c,burning){const ca=Math.cos(c.a),sa=Math.sin(c.a),o=c.t.w/
   if(c.mis)p.mis=c.mis;
   c.drv=null;if(c.ai)c.ai=null;return p;}
 /* ---------------- PROIETTILI ---------------- */
-function shoot(x,y,a,w,own,quiet){const bI=intAt(x,y);buls.push({x,y,px:x,py:y,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,life:w.life||.42,dmg:w.dmg,own,inB:bI?bI.id:null});if(quiet)return;
+function shoot(x,y,a,w,own,quiet){const bI=intAt(x,y);buls.push({x,y,px:x,py:y,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,life:w.life||.42,dmg:w.dmg,own,inB:bI?bI.id:null,bolt:w.bolt});if(quiet)return;
   part({x:x+Math.cos(a)*6,y:y+Math.sin(a)*6,vx:0,vy:0,life:.06,t:0,ty:'flash',s:16});sfxShot(own==='P'?1:.55,x,y);alarmPeds(x,y,340);
   if(own==='P')crime(bI?.15:.2,x,y);}
 function bulUpd(dt){for(let i=buls.length-1;i>=0;i--){const b=buls[i];b.life-=dt;b.px=b.x;b.py=b.y;let hit=false;
@@ -1408,7 +1415,7 @@ function bulUpd(dt){for(let i=buls.length-1;i>=0;i--){const b=buls[i];b.life-=dt
   for(let s=0;s<steps&&!hit;s++){b.x+=sx;b.y+=sy;const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T);
     if(b.inB!=null){const I=INTS[b.inB];if(!inI(I,b.x,b.y)){if(map[ti(tx,ty)]===BL){hit=true;sparks(b.x-sx,b.y-sy,3);break;}b.inB=null;}
       else{if(pointInIntWall(I,b.x,b.y)){hit=true;sparks(b.x-sx,b.y-sy,3);break;}
-        for(const p of peds){if(p.inB!==b.inB||p.st==='dead')continue;if(Math.abs(p.x-b.x)<9&&Math.abs(p.y-b.y)<9){hit=true;p.hp-=b.dmg;injure(p,p.hp<=0?2:1,b.vx*.09,b.vy*.09,b.own==='P'?'P':null);if(b.own==='P')crime(p.kind==='cop'?1.1:.45,p.x,p.y,p.kind==='cop');break;}}
+        for(const p of peds){if(p.inB!==b.inB||p.st==='dead')continue;if(Math.abs(p.x-b.x)<9&&Math.abs(p.y-b.y)<9){hit=true;if(b.stun){knock(p,b.vx*.05,b.vy*.05);p.t=6;break;}p.hp-=b.dmg;injure(p,p.hp<=0?2:1,b.vx*.09,b.vy*.09,b.own==='P'?'P':null);if(b.own==='P')crime(p.kind==='cop'?1.1:p.enemy?.08:.45,p.x,p.y,p.kind==='cop');break;}}
         if(!hit&&b.own!=='P'&&!P.car&&P.ped&&P.ped.inB===b.inB&&Math.abs(P.ped.x-b.x)<9&&Math.abs(P.ped.y-b.y)<9){hit=true;hurtPlayer(b.dmg);}
         if(hit)break;continue;}}
     if(!inMap(tx,ty)||map[ti(tx,ty)]===BL){hit=true;sparks(b.x-sx,b.y-sy,3);break;}
@@ -1418,11 +1425,12 @@ function bulUpd(dt){for(let i=buls.length-1;i>=0;i--){const b=buls[i];b.life-=dt
       if(Math.abs(u)<c.t.l/2&&Math.abs(v)<c.t.w/2){hit=true;carDamage(c,b.dmg*.45,b.own==='P'?'P':null);sparks(b.x,b.y,4);sfxPing(b.x,b.y);
         if(b.own==='P'){if(c.type==='police'&&c.drv)crime(.5,c.x,c.y,true);if(c.ai&&c.ai.mode==='traffic')c.ai.panic=4;}break;}}
     if(hit)break;
-    for(const p of peds){if(p.st==='dead'||p.kind==='crew'||p.inB!=null)continue;if(Math.abs(p.x-b.x)<(isDown(p)?12:9)&&Math.abs(p.y-b.y)<(isDown(p)?12:9)){hit=true;p.hp-=b.dmg;injure(p,p.hp<=0?2:1,b.vx*.09,b.vy*.09,b.own==='P'?'P':null);
-      if(b.own==='P')crime(p.kind==='cop'?1.1:.45,p.x,p.y,p.kind==='cop');break;}}
+    for(const p of peds){if(p.st==='dead'||p.kind==='crew'||p.inB!=null)continue;if(Math.abs(p.x-b.x)<(isDown(p)?12:9)&&Math.abs(p.y-b.y)<(isDown(p)?12:9)){hit=true;if(b.stun){knock(p,b.vx*.05,b.vy*.05);p.t=6;if(p.kind==='cop')crime(.6,p.x,p.y,true);break;}p.hp-=b.dmg;injure(p,p.hp<=0?2:1,b.vx*.09,b.vy*.09,b.own==='P'?'P':null);
+      if(b.own==='P')crime(p.kind==='cop'?1.1:p.enemy?.08:.45,p.x,p.y,p.kind==='cop');break;}}
     if(hit)break;
-    if(b.own!=='P'&&!P.car&&P.ped&&!P.dead&&P.ped.inB==null&&Math.abs(P.ped.x-b.x)<9&&Math.abs(P.ped.y-b.y)<9){hit=true;hurtPlayer(b.dmg);}}
-  if(hit||b.life<=0){buls[i]=buls[buls.length-1];buls.pop();}}}
+    if(b.own!=='P'&&!P.car&&P.ped&&!P.dead&&P.ped.inB==null&&Math.abs(P.ped.x-b.x)<9&&Math.abs(P.ped.y-b.y)<9){hit=true;hurtPlayer(b.dmg);}
+    if(b.own==='E'&&P.car&&!P.dead&&Math.abs(P.car.x-b.x)<P.car.t.l/2&&Math.abs(P.car.y-b.y)<P.car.t.l/2){hit=true;carDamage(P.car,b.dmg*.35,null);sparks(b.x,b.y,3);if(R()<.15)hurtPlayer(b.dmg*.3);}}
+  if(hit||b.life<=0){if(b.fx)b.fx(b.x,b.y);buls[i]=buls[buls.length-1];buls.pop();}}}
 
 /* ---------------- TRAFFICO: corsie a destra, svolte agli incroci ---------------- */
 const DIRS=D4; // 0 est, 1 sud, 2 ovest, 3 nord (angolo = dir*90°)
@@ -1484,7 +1492,7 @@ const WANT_N=[0,1,2,3,4,5];
 const isCop=c=>c.type==='police'||c.type==='blindato';
 function playerHidden(){return!P.car&&P.ped&&P.ped.inB!=null;}
 /* la polizia ti vede solo da vicino e con la visuale libera (dentro un edificio non ti vede) */
-function copSees(x,y,r){if(!inView(x,y,700)&&D2(x,y,cam.x,cam.y)>r*r*4)return false;const f=focus();const d=Math.hypot(f.x-x,f.y-y);if(playerHidden())return d<700&&intAt(x,y)===INTS[P.ped.inB]||d<40;if(d>r)return false;if(intAt(x,y))return false;return d<110||los(x,y,f.x,f.y);}
+function copSees(x,y,r){if(!inView(x,y,700)&&D2(x,y,cam.x,cam.y)>r*r*4)return false;const f=focus();if(SMOKES.length&&inSmoke(f.x,f.y)&&Math.hypot(f.x-x,f.y-y)>60)return false;const d=Math.hypot(f.x-x,f.y-y);if(playerHidden())return d<700&&intAt(x,y)===INTS[P.ped.inB]||d<40;if(d>r)return false;if(intAt(x,y))return false;return d<110||los(x,y,f.x,f.y);}
 function anyCopSees(){for(const c of cars)if(isCop(c)&&c.drv&&!c.dead&&c.drv!=='P'&&copSees(c.x,c.y,c.ai&&c.ai.mode==='chase'?560:440))return true;
   for(const p of peds)if(p.kind==='cop'&&!isDown(p)&&copSees(p.x,p.y,380))return true;
   if(HELI&&!HELI.leave&&!playerHidden()){const f=focus();if(D2(HELI.x,HELI.y,f.x,f.y)<330*330)return true;}return false;}
@@ -1616,8 +1624,9 @@ function playerFire(){const p=P.ped,w=P.weap;const W0=WEAP[w];if(W0&&W0.melee){i
     if(!hit)for(const c of cars){if(c.dead)continue;const dx=c.x-p.x,dy=c.y-p.y;if(dx*dx+dy*dy<(c.t.l/2+16)**2&&dx*ca+dy*sa>0){carDamage(c,1,'P');sfxThump(c.x,c.y);hit=true;break;}}
     sfxPunch();p.aimT=.15;return;}
   if(P.ammo[w]<=0){P.weap='pugni';hudWeapon();toast('Munizioni finite');return;}
-  const W=effW(w);P.fireT=W.rate;P.ammo[w]--;hudWeapon();
+  const W=effW(w);if(W.spin){P.spin=gt-(P.lastF||0)<.25?(P.spin||0)+W.rate:0;P.lastF=gt;if(P.spin<.5){P.fireT=W.rate;if(R()<.3)sfxPing(p.x,p.y);p.aimT=.3;return;}}P.fireT=W.rate;P.ammo[w]--;hudWeapon();
   let a=p.a;const tg=findTarget(p,W.thr?380:W.range||440,.6);if(tg)a=Math.atan2(tg.y-p.y,tg.x-p.x);p.a=a;p.aimT=.5;
+  if(W.rocket||W.gl||W.flame||W.taser||W.flare||W.fw||W.molo||W.sticky||W.smoke){fireSpecial(w,W,a,tg);return;}
   if(W.thr){throwGrenade(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,a,tg?Math.hypot(tg.x-p.x,tg.y-p.y):260);return;}
   if(W.pel){for(let k=0;k<W.pel;k++)shoot(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,a+rnd(-W.spr,W.spr),W,'P',k>0||W.quiet);return;}
   shoot(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,a+rnd(-W.spr,W.spr),W,'P',W.quiet);if(W.quiet)sfxPing(p.x,p.y);}
@@ -1675,126 +1684,397 @@ function camUpd(dt){let f,vx=0,vy=0;
 function shakeCam(n){cam.shake=Math.min(30,Math.max(cam.shake,n));}
 let attract=null;
 
-/* ---------------- CONTATTI E MISSIONI (storia originale) ---------------- */
-const CONTACTS={
-  volpe:{key:'volpe',n:'La Volpe',ini:'V',col:'#ff9a2e',d:0,role:'contrabbandiere del porto'},
-  nina:{key:'nina',n:'Nina Turbo',ini:'N',col:'#ff3d7f',d:1,role:'pilota e meccanica del Centro'},
-  dott:{key:'dott',n:'Il Dottore',ini:'D',col:'#5ee38a',d:2,role:'collezionista sulle colline'}};
-const CBYD=['volpe','nina','dott'];
+/* ---------------- STORIA E MISSIONI ----------------
+   Una sola storia in sette capitoli. Le prime missioni insegnano a vivere in città (mangiare, affittare casa,
+   dormire, lavorare, comprare, guidare, parlare, giocare, la banca, i vestiti); poi il lavoro onesto,
+   i debiti con il Corvo e, un passo alla volta, il crimine. Le missioni arrivano per telefono o dai contatti
+   segnati sulla mappa. Ogni passo ha un controllo che evita i blocchi. */
+const WHO={
+  zio:{key:'zio',n:'Zio Gino',ini:'G',col:'#e0b46b',role:'tuo zio, pescatore in pensione'},
+  rosa:{key:'rosa',n:'Rosa Bellini',ini:'R',col:'#ff7a1a',role:'titolare di Consegne Lampo',site:'mercato'},
+  volpe:{key:'volpe',n:'La Volpe',ini:'V',col:'#ff9a2e',role:'contrabbandiere del porto',site:'volpe',d:0},
+  nina:{key:'nina',n:'Nina Turbo',ini:'N',col:'#ff3d7f',role:'pilota e meccanica del Centro',site:'nina',d:1},
+  dott:{key:'dott',n:'Il Dottore',ini:'D',col:'#5ee38a',role:'collezionista sulle colline',site:'dott',d:2},
+  capitano:{key:'capitano',n:'Il Capitano',ini:'C',col:'#4fd0e0',role:'barche e aerei, nessuna domanda',site:'u:capitano'},
+  corvo:{key:'corvo',n:'Un uomo del Corvo',ini:'?',col:'#5a5f6b',role:'i Gabbiani lavorano per lui'},
+  lettera:{key:'lettera',n:'Una lettera',ini:'✉',col:'#c9c2b2',role:'senza mittente'}};
+const CONTACTS=WHO;
+const CHAP=['','Nuovo in città','Lavoro onesto','I debiti','Il Centro','Le Colline','Mare e cielo','Il Corvo'];
 const CPS={d1a:()=>[X(1,2,2),X(1,4,3),X(1,4,6),X(1,1,7),X(1,0,4),X(1,2,1)],
   d1r:()=>[X(1,3,2),X(1,4,4),X(1,3,7),X(1,0,8),X(1,0,3),X(1,2,2)],
-  d2r:()=>[X(2,3,2),X(2,3,5),X(2,1,5),X(2,0,3),X(2,0,0),X(2,2,0),X(2,2,2)]};
-const MIS=[[
-  {t:'Benvenuto al porto',rew:1500,b:"Sei appena sceso dal traghetto e già ti guardi in giro. Mi piace. Ho un lavoretto facile: prendi un'auto, una qualsiasi, e portala all'Officina del Molo. I ragazzi la smontano in un'ora.",
-    steps:[{t:'getcar',msg:"Prendi un'auto: avvicinati e tocca ENTRA"},{t:'deliver',site:'officina',msg:"Porta l'auto all'Officina del Molo"}]},
-  {t:'Pacco che scotta',rew:2500,b:"Al Magazzino 9 c'è un pacco per me. Non chiedere cosa c'è dentro. Ritiralo e portalo al Faro prima che parta la barca: hai poco tempo.",
-    steps:[{t:'pickup',site:'mag0',msg:'Ritira il pacco al Magazzino 9'},{t:'goto',site:'faro',time:85,msg:'Porta il pacco al Faro'}]},
-  {t:"Rottame d'oro",rew:3000,b:"Davanti al Magazzino 9 c'è una Berlina grigia. Nel cruscotto ci sono documenti che qualcuno vuole far sparire, insieme all'auto. Portala al Rottamaio e falla schiacciare dalla pressa.",
-    steps:[{t:'steal',site:'mag0',car:'berlina',col:'#8a9096',msg:'Prendi la Berlina grigia al Magazzino 9'},{t:'crush',site:'rottami',msg:'Portala nella pressa del Rottamaio'}]},
-  {t:'Auto civetta',rew:4000,b:"Davanti al Commissariato del Porto c'è una pattuglia parcheggiata. Un cliente la vuole, sirena compresa. Prendila, semina i colleghi e portala in officina.",
-    steps:[{t:'steal',site:'pol0',car:'police',msg:'Ruba la pattuglia davanti al Commissariato'},{t:'heat',w:2},{t:'deliver',site:'officina',clean:true,msg:'Semina la polizia e porta la pattuglia in officina'}]},
-  {t:"L'ombra",rew:4500,b:"Un furgone dei Gabbiani sta girando qui intorno. Voglio sapere dove scarica. Seguilo, ma resta a distanza: se ti vede, scappa e addio.",
-    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'tail',car:'gang',dest:'cont0',msg:'Segui il furgone verde senza farti vedere'}]},
-  {t:'Gabbiani in volo',rew:5000,b:"I Gabbiani, quelli dei furgoni verdi, fanno affari nel mio porto senza chiedere permesso. Tre furgoni girano qui intorno. Voglio vederli bruciare.",
-    steps:[{t:'destroy',d:0,n:3,msg:'Distruggi i furgoni dei Gabbiani'}]},
-  {t:'Consegna esplosiva',rew:6000,b:"Ho riempito un furgone di sorprese per il deposito dei Gabbiani. Piccolo dettaglio: una volta attivata, se scendi sotto i 60 all'ora salta tutto. Portalo lì, poi scendi e corri.",
-    steps:[{t:'getcar',site:'officina',car:'furgone',msg:"Sali sul furgone all'Officina del Molo"},{t:'bomb',site:'cont0',spd:135,msg:'Porta il furgone al deposito container'},{t:'leave',r:260,time:9,msg:'Scendi e allontanati!'}]},
-  {t:'Il carico di mezzanotte',rew:8000,b:"Ultimo favore, poi ti presento gente in Centro. Al deposito container c'è un camion pieno di merce che non esiste. Portalo al Molo Nord. Appena lo tocchi scatta l'allarme.",
-    steps:[{t:'steal',site:'cont0',car:'camion',msg:'Prendi il camion al deposito container'},{t:'heat',w:3},{t:'goto',site:'molonord',inCar:true,time:130,msg:'Porta il camion al Molo Nord'}]}],
- [{t:'Giro di prova',rew:3000,b:"Quindi sei tu quello del porto. Vediamo come guidi: sei punti del Centro in poco più di un minuto. Se ci metti di più, torna a pescare.",
-    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'cp',pts:'d1a',time:80,msg:'Passa da tutti i punti'}]},
-  {t:'La Saetta rossa',rew:5000,b:"In Piazza Grande è parcheggiata una Saetta rossa. È del mio ex socio, che mi deve dei soldi. Portamela al garage senza un graffio. Va bene, con pochi graffi.",
-    steps:[{t:'steal',site:'piazza',car:'saetta',col:'#d0242b',msg:'Prendi la Saetta rossa in Piazza Grande'},{t:'deliver',site:'nina',minHp:.5,msg:'Portala al Garage Neon senza rovinarla'}]},
-  {t:'Salto nel vuoto',rew:3500,b:"In città qualcuno ha piazzato delle rampe sulle strade. Fammi vedere un bel salto e torna intero: le frecce gialle sull'asfalto indicano da che parte prenderle.",
-    steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'jump',msg:'Fai un salto da una rampa'}]},
-  {t:'Taxi abusivo',rew:4000,b:"Mi servono contanti puliti. Alla stazione dei taxi ce n'è uno libero: fai tre corse e i soldi dei clienti tienili pure. Il resto te lo do io.",
-    steps:[{t:'getcar',site:'taxi',car:'taxi',msg:'Prendi il taxi alla stazione'},{t:'fare',n:3,msg:'Accompagna i clienti'}]},
-  {t:'Fermalo!',rew:6000,b:"Un tizio mi ha soffiato il motore nuovo e scappa su una Bestia nera. Fermalo prima che sparisca: come, lo decidi tu.",
-    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'chase',car:'bestia',col:'#1d1d22',msg:'Ferma la Bestia nera'}]},
-  {t:'Corsa clandestina',rew:7000,b:"Stanotte si corre: tre piloti, sei traguardi, niente regole. Vinci e sei dei nostri. Ti aspetto davanti al garage con un'auto veloce.",
-    steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'goto',site:'nina',inCar:true,msg:'Vai alla partenza davanti al Garage Neon'},{t:'race',pts:'d1r',msg:'Arriva primo'}]},
-  {t:'Buste sparse',rew:6500,b:"Il mio allibratore ha perso sei buste di contanti in giro per il Centro. Recuperale prima che le trovi qualcun altro: hai due minuti e mezzo.",
-    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'collect',n:6,time:150,d:1,msg:'Raccogli le buste di contanti'}]},
-  {t:'Il colpo',rew:12000,b:"Due amici escono dalla Banca Rovente con borse molto pesanti. Tu li carichi, semini la polizia e li porti al Covo. Facile, no?",
-    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'goto',site:'banca',inCar:true,msg:'Vai alla Banca Rovente'},{t:'wait',site:'banca',s:4,msg:'Aspetta i complici'},{t:'heat',w:3},{t:'goto',site:'covo',inCar:true,clean:true,msg:'Semina la polizia e porta i complici al Covo'}]}],
- [{t:"Collezione d'epoca",rew:8000,b:"Colleziono automobili, sa? Mi mancano due pezzi: una Bestia blu e una Saetta gialla. Sono nelle rimesse qui intorno. Me le porti in villa, con garbo.",
-    steps:[{t:'steal',site:'rim1',car:'bestia',col:'#2c3e8f',msg:'Prendi la Bestia blu alla Rimessa degli Olmi'},{t:'deliver',site:'dott',msg:'Portala alla villa'},{t:'steal',site:'rim2',car:'saetta',col:'#f2c230',msg:'Prendi la Saetta gialla alla Rimessa dei Pini'},{t:'deliver',site:'dott',msg:'Portala alla villa'}]},
-  {t:'Fragile',rew:7000,b:"Al Parco del Lago un amico le darà una cassa di bottiglie molto antiche. Guidi piano, per carità. Se si rompono, si rompe anche il nostro accordo.",
-    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'pickup',site:'lago',inCar:true,msg:'Ritira la cassa al Parco del Lago'},{t:'goto',site:'dott',inCar:true,fragile:.35,time:115,msg:'Porta la cassa alla villa senza urti'}]},
-  {t:'Il gelataio',rew:6000,b:"Al Parco del Lago è parcheggiato un furgone dei gelati con una musichetta che mi tormenta. Lo voglio nella mia collezione, musica compresa. Lo porti in villa.",
-    steps:[{t:'steal',site:'lago',car:'gelati',msg:'Prendi il furgone dei gelati al Parco del Lago'},{t:'heat',w:1},{t:'deliver',site:'dott',clean:true,msg:'Semina la polizia e porta il furgone alla villa'}]},
-  {t:'Gara in collina',rew:9000,b:"Le strade delle colline sono le mie preferite. Tre giovanotti pensano di essere più veloci di lei. Mi faccia vedere che si sbagliano.",
-    steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'goto',site:'dott',inCar:true,msg:'Vai alla partenza davanti alla villa'},{t:'race',pts:'d2r',msg:'Arriva primo'}]},
-  {t:'Incontro segreto',rew:8000,b:"Una limousine bianca sta andando a un incontro allo Stadio. Voglio sapere con chi. La segua da lontano: quella gente è molto attenta.",
-    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'tail',car:'limo',col:'#efece4',dest:'stadio',msg:'Segui la limousine bianca senza farti vedere'}]},
-  {t:'I Gabbiani tornano',rew:10000,b:"Quei Gabbiani sono arrivati anche qui, con i loro furgoni verdi. Quattro, per la precisione. Non mi piacciono. Ci pensi lei.",
-    steps:[{t:'destroy',d:2,n:4,msg:'Distruggi i furgoni dei Gabbiani'}]},
-  {t:'Il buon samaritano',rew:9000,b:"Mi serve una buona azione, per la reputazione. Prenda un'ambulanza alla Clinica delle Colline e porti tre feriti all'ospedale. Con delicatezza.",
-    steps:[{t:'getcar',site:'osp2',car:'ambul',msg:"Prendi l'ambulanza alla Clinica delle Colline"},{t:'rescue',n:3,msg:"Porta i feriti all'ospedale"}]},
-  {t:'Gran finale',rew:25000,b:"Mi spiace dirglielo: ormai tutta la polizia della città conosce la sua faccia. Ho una barca al Molo Nord, dall'altra parte della città. Ci arrivi e sarà ricco.",
-    steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'heat',w:4},{t:'goto',site:'molonord',inCar:true,msg:'Raggiungi il Molo Nord, al porto'}]}]];
+  d2r:()=>[X(2,3,2),X(2,3,5),X(2,1,5),X(2,0,3),X(2,0,0),X(2,2,0),X(2,2,2)],
+  air:()=>[{x:300*T,y:690*T},{x:150*T,y:560*T},{x:200*T,y:420*T},{x:322*T,y:347*T},{x:420*T,y:300*T},{x:458*T,y:160*T}],
+  mare:()=>[[60,618],[26,612],[9,560],[8,500],[9,450]].map(q=>waterNear(q[0]*T,q[1]*T)).concat([PT('w:faro2')])};
+const CAMP=[
+/* ---- 1 · NUOVO IN CITTÀ ---- */
+{ch:1,who:'zio',at:'start',tut:1,t:'Il traghetto della sera',give:40,rew:400,
+  b:"Eccoti, finalmente! Sono qui al Bar del Molo, a due passi dal traghetto. Usa il joystick a sinistra per camminare e segui la freccia gialla: vieni dentro, che ti offro la cena. Intanto ti ho messo 40 $ in tasca.",
+  steps:[{t:'enter',site:'volpe',msg:'Entra nel Bar del Molo: segui la freccia gialla'},
+    {t:'stat',k:'serv',n:1,u:'eat',msg:'Fermati sul cerchio verde davanti al bancone, tocca COMPRA e prendi da mangiare o da bere'},
+    {t:'say',who:'zio',txt:"Vedi le tre barre sotto la salute? Fame, sete ed energia. Scendono col tempo: se fame o sete arrivano a zero, perdi salute. Si mangia nei bar, nei ristoranti e nei negozi; alle fontane si beve gratis. Tieni anche questi 400 $: domani cerca casa."}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'Un tetto sulla testa',give:300,rew:150,
+  b:"Non puoi dormire sul molo! Ti presto 300 $ per la prima settimana d'affitto. Apri la mappa toccando il radar in alto a destra (o col tasto M) e tocca il condominio segnato in giallo: comparirà la strada da seguire.",
+  steps:[{t:'gps',u:'apt',skip:'rent',msg:'Apri la mappa (tocca il radar) e tocca il punto giallo per impostare la destinazione'},
+    {t:'enter',u:'apt',skip:'rent',msg:'Segui la linea viola fino al condominio ed entra dalla porta'},
+    {t:'chk',k:'rent',u:'apt',msg:'Dentro, tocca il pulsante AFFITTA e prendi l’appartamento'},
+    {t:'say',who:'zio',txt:"Casa tua! È segnata in verde sulla mappa e sul radar. L'affitto si paga da solo ogni settimana: tieni sempre qualche soldo da parte, o ti sfrattano. Se un giorno vorrai, le case con il cartello VENDESI si comprano."}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'La prima notte',rew:100,
+  b:"Hai una faccia distrutta. Torna nel tuo appartamento e dormi fino al mattino: quando sei dentro casa compare il pulsante CASA. Dormendo l'energia torna al massimo, e anche la salute.",
+  steps:[{t:'enter',site:'home',msg:'Torna a casa: è il punto verde sulla mappa'},
+    {t:'stat',k:'sonni',n:1,msg:'Tocca CASA e scegli «Dormi fino al mattino»'}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'Il primo stipendio',rew:120,
+  b:"Buongiorno! Qui si lavora a turni: supermercati, bar, ristoranti, uffici, fabbriche, magazzini, officine e hotel cercano sempre qualcuno. Entra, vai al bancone e scegli «Lavora un turno»: quattro ore, pagate subito.",
+  steps:[{t:'enter',u:'job',msg:'Entra in un posto di lavoro: supermercato, bar, ristorante, ufficio…'},
+    {t:'stat',k:'turni',n:1,u:'job',msg:'Fermati al bancone, tocca COMPRA e scegli «Lavora un turno»'},
+    {t:'say',who:'zio',txt:"Lavorare stanca e mette fame: tienilo d'occhio. Ogni posto paga in modo diverso; gli uffici pagano meglio. Più avanti troverai lavori pagati molto di più… e meno onesti."}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'Zaino in spalla',rew:150,
+  b:"Senza zaino in tasca ci stanno quattro cose. Nei negozi di sport vendono zainetti e zaini da montagna. Poi comprati qualcosa da mangiare o da bere e consumalo per strada, quando ti serve.",
+  steps:[{t:'enter',u:'sport',skip:'bag10',msg:'Entra in un negozio di sport'},
+    {t:'chk',k:'bag10',u:'sport',msg:'Al bancone compra uno Zainetto'},
+    {t:'chk',k:'food',u:'eat',msg:'Compra qualcosa da mangiare o da bere da tenere nello zaino'},
+    {t:'stat',k:'usati',n:1,msg:'Apri lo zaino (in alto a sinistra o tasto I) e tocca «Usa»'}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'Quattro chiacchiere',rew:180,
+  b:"Qui la gente parla volentieri. Avvicinati a un passante e tocca PARLA: ti dice chi è e che lavoro fa. Puoi chiedere la strada o un lavoretto: spesso c'è un pacco da consegnare, pagato bene.",
+  steps:[{t:'stat',k:'chat',n:2,msg:'Avvicinati a due passanti e tocca PARLA'},
+    {t:'stat',k:'lavoretti',n:1,msg:'Parla con un passante, chiedi «un lavoretto» e consegna il pacco seguendo il navigatore'}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'Al volante',rew:200,
+  b:"Ora impara a guidare in città. Le auto parcheggiate si possono prendere… ma se qualcuno ti vede chiama la polizia: le stelle in alto dicono quanto ti cercano. Prendi un'auto e vai al distributore, poi all'officina del molo.",
+  steps:[{t:'getcar',msg:"Prendi un'auto parcheggiata: avvicinati e tocca ENTRA"},
+    {t:'goto',site:'gas0',inCar:true,msg:'Guida fino al Distributore del Porto'},
+    {t:'goto',site:'officina',inCar:true,msg:'Ora vai all’Officina del Molo'},
+    {t:'say',who:'zio',txt:"In officina puoi elaborare l'auto: motore, blindatura, nitro, neon. Se la polizia ti cerca, la Carrozzeria Lampo ti cambia colore e perdono le tracce; anche nasconderti dietro un palazzo o dentro un locale funziona."}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'Serata al bar',rew:150,
+  b:"Stasera si gioca! Nei bar ci sono biliardo, freccette, carte e slot. Altrove trovi altro: poligono in armeria, rigori allo stadio, allenamento in palestra, mungitura nelle stalle. Dentro tocca COMPRA o ATTIVITÀ.",
+  steps:[{t:'enter',u:'bar',msg:'Entra in un bar'},{t:'stat',k:'giochi',n:1,u:'bar',msg:'Gioca a qualcosa: biliardo, freccette, slot o blackjack'}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'Il conto in banca',rew:200,
+  b:"Chi gira con troppi contanti rischia: se finisci all'ospedale o in cella li perdi. In banca no. La Banca Rovente è in Centro: segui il navigatore, a piedi, in auto o in taxi.",
+  steps:[{t:'enter',site:'banca',msg:'Vai alla Banca Rovente, in Centro, ed entra'},{t:'chk',k:'bank',u:'bank',msg:'Allo sportello tocca BANCA e versa i soldi'}]},
+{ch:1,who:'zio',at:'phone',tut:1,t:'Vestito della domenica',rew:250,
+  b:"Domani ti presento una persona per un lavoro serio: vestiti bene! Nei negozi di moda compri maglie, pantaloni e cappelli. Quello che compri resta nel guardaroba di casa.",
+  steps:[{t:'enter',u:'moda',msg:'Entra in un negozio di moda'},{t:'chk',k:'ward',u:'moda',msg:'Tocca ATTIVITÀ e compra un capo da indossare'},
+    {t:'say',who:'zio',txt:"Elegante! Rosa Bellini, la titolare di Consegne Lampo, ti aspetta al Mercato, in Centro: la trovi sulla mappa con la R arancione. Fai il bravo."}]},
+/* ---- 2 · LAVORO ONESTO ---- */
+{ch:2,who:'rosa',at:'site',t:'Consegne Lampo',rew:600,
+  b:"Così sei il nipote di Gino. Bene: il furgone giallo è qui fuori. Quattro consegne nel Centro, senza fretta ma senza perdere tempo: fermati accanto a ogni punto verde. Poi riportami il furgone.",
+  steps:[{t:'getcar',site:'mercato',car:'furgone',col:'#f2c230',msg:'Sali sul furgone giallo'},{t:'drops',n:4,d:1,msg:'Consegna i pacchi: fermati sui punti verdi'},
+    {t:'deliver',site:'mercato',msg:'Riporta il furgone al Mercato'}]},
+{ch:2,who:'rosa',at:'phone',t:'Il tassista',rew:700,
+  b:"Un amico tassista oggi è malato. Prendi il suo taxi alla stazione e fai tre corse: i soldi dei clienti tienili tu. Da oggi, ogni volta che sali su un taxi, puoi lavorare quando vuoi.",
+  steps:[{t:'getcar',site:'taxi',car:'taxi',msg:'Prendi il taxi alla stazione dei taxi'},{t:'fare',n:3,msg:'Accompagna i clienti'}]},
+{ch:2,who:'rosa',at:'phone',t:'Pesce fresco',rew:500,
+  b:"Il ristorante di mio cugino vuole pesce fresco. Compra una canna in ferramenta, pesca due pesci (vicino all'acqua compare PESCA: quando abbocca, tira su) e vendili a un ristorante o a un supermercato.",
+  steps:[{t:'enter',u:'ferr',skip:'canna',msg:'Entra in una ferramenta'},{t:'chk',k:'canna',u:'ferr',msg:'Compra la canna da pesca'},
+    {t:'stat',k:'pesci',n:2,site:'faro',msg:'In riva all’acqua tocca PESCA; quando il galleggiante si agita, tira su'},
+    {t:'stat',k:'vpesce',n:1,u:'fish',msg:'Vendi il pesce a un ristorante o a un supermercato'}]},
+{ch:2,who:'rosa',at:'phone',t:'Sirene',rew:800,
+  b:"L'ospedale cerca autisti per le emergenze. Prendi l'ambulanza all'Ospedale del Porto e porta due feriti all'ospedale. Con la sirena accesa il traffico si sposta.",
+  steps:[{t:'getcar',site:'osp0',car:'ambul',msg:"Prendi l'ambulanza all'Ospedale del Porto"},{t:'rescue',n:2,msg:"Porta i feriti all'ospedale"}]},
+{ch:2,who:'rosa',at:'phone',t:'Frutta per la montagna',rew:900,
+  b:"Un camion di frutta deve arrivare a Nevalta, in montagna. Prendi l'autostrada, quella grigia e larga a quattro corsie: è la più veloce. Sui tornanti vai piano, che la frutta si ammacca!",
+  steps:[{t:'getcar',site:'mercato',car:'camion',msg:'Sali sul camion al Mercato'},{t:'goto',site:'d:9',inCar:true,gps:1,fragile:.75,msg:'Porta il camion a Nevalta, in montagna: segui il navigatore'}]},
+{ch:2,who:'rosa',at:'phone',t:'Pacco per l’isola',rew:900,
+  b:"Un cliente di Porto Smeraldo, sull'Isola Smeralda, aspetta un pacco. Ritiralo al Mercato e portaglielo: c'è il ponte sul mare dell'autostrada, oppure il volo dall'aeroporto. Col telefono puoi chiamare un taxi.",
+  steps:[{t:'pickup',site:'mercato',msg:'Ritira il pacco al Mercato'},{t:'goto',site:'d:15',gps:1,msg:'Porta il pacco a Porto Smeraldo, sull’isola'}]},
+{ch:2,who:'rosa',at:'phone',t:'Il motoscafo',rew:1000,
+  b:"Ultimo lavoro della settimana: al porticciolo dell'isola c'è il motoscafo della ditta. Portalo davanti alla spiaggia di Marina Chiara. In acqua si guida come un'auto, ma frena molto meno!",
+  steps:[{t:'getveh',cat:'boat',type:'motoscafo',near:'isl',msg:'Sali sul motoscafo al porticciolo dell’isola'},{t:'goto',site:'w:13',veh:'boat',gps:0,msg:'Porta il motoscafo a Marina Chiara'}],
+  after:{who:'lettera',txt:"«Ti ricordi il prestito per il viaggio? L'ha comprato il Corvo. Con gli interessi sono 3.000 $. Il Corvo non aspetta.» Un lavoro onesto non basta. Al Bar del Molo la Volpe cerca gente sveglia: lavori veloci, pagati bene, senza domande."}},
+/* ---- 3 · I DEBITI ---- */
+{ch:3,who:'volpe',at:'site',t:'Benvenuto al porto',rew:1000,
+  b:"Il Corvo, eh? Brutta gente. Se vuoi pagarlo, ti servono soldi veri. Lavoretto facile: prendi un'auto, una qualsiasi, e portala all'Officina del Molo. I ragazzi la smontano in un'ora.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'deliver',site:'officina',msg:"Porta l'auto all'Officina del Molo"}]},
+{ch:3,who:'volpe',at:'site',t:'Pacco che scotta',rew:1200,
+  b:"Al Magazzino 9 c'è un pacco per me. Non chiedere cosa c'è dentro. Ritiralo e portalo al Faro prima che parta la barca: hai poco tempo.",
+  steps:[{t:'pickup',site:'mag0',msg:'Ritira il pacco al Magazzino 9'},{t:'goto',site:'faro',time:95,msg:'Porta il pacco al Faro'}]},
+{ch:3,who:'volpe',at:'site',t:'Rottame d’oro',rew:1500,
+  b:"Davanti al Magazzino 9 c'è una Berlina grigia con documenti che devono sparire. Qualcuno ti vedrà, è sicuro: seminali, oppure passa dalla Carrozzeria Lampo che ti cambia colore. Poi falla schiacciare dalla pressa del Rottamaio.",
+  steps:[{t:'steal',site:'mag0',car:'berlina',col:'#8a9096',msg:'Prendi la Berlina grigia al Magazzino 9'},{t:'heat',w:2},
+    {t:'crush',site:'rottami',clean:true,msg:'Semina la polizia e porta l’auto nella pressa del Rottamaio'}]},
+{ch:3,who:'volpe',at:'site',t:'La prima rata',rew:300,
+  b:"Il Corvo vuole la prima rata: 1.500 $. Il suo uomo ti aspetta al Faro. Se non hai abbastanza contanti, prelevali in banca. Fidati: con quella gente è meglio pagare.",
+  steps:[{t:'pay',site:'faro',amt:1500,msg:'Porta 1.500 $ all’uomo del Corvo, al Faro'},
+    {t:'say',who:'corvo',txt:"«Bravo ragazzo. Il resto entro un mese. Salutami lo zio… finché può ancora pescare.»"}]},
+{ch:3,who:'volpe',at:'site',t:'Ferro',give:450,rew:800,
+  b:"Hai sentito come parlano? Ti serve una pistola. All'Armeria del Porto compri armi e munizioni; al poligono ti alleni. Ti regalo i soldi per la prima.",
+  steps:[{t:'enter',site:'arm0',msg:'Entra nell’Armeria del Porto'},{t:'chk',k:'gun',u:'arm',msg:'Al bancone tocca ARMERIA e compra un’arma da fuoco'},
+    {t:'stat',k:'poligono',n:1,u:'arm',msg:'Tocca ATTIVITÀ e prova il poligono di tiro'}]},
+{ch:3,who:'volpe',at:'site',t:'L’ombra',rew:1800,
+  b:"Un furgone dei Gabbiani, gli uomini del Corvo, gira qui intorno. Voglio sapere dove scarica. Seguilo, ma resta a distanza: se ti vede, addio.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'tail',car:'gang',dest:'cont0',msg:'Segui il furgone verde senza farti vedere'}]},
+{ch:3,who:'volpe',at:'site',t:'Gabbiani in volo',rew:2200,
+  b:"I Gabbiani fanno affari nel mio porto senza chiedere permesso. Tre furgoni verdi girano qui intorno. Voglio vederli bruciare.",
+  steps:[{t:'destroy',d:0,n:3,msg:'Distruggi i furgoni dei Gabbiani'}]},
+{ch:3,who:'volpe',at:'site',t:'Il guardaspalle',rew:1200,
+  b:"Da solo non vai lontano. Fuori dal bar c'è Bruno, ex pugile: cerca lavoro. Parlaci e assumilo. Ti segue, sale in auto con te se c'è posto e spara a chi ti attacca. Si paga ogni giorno.",
+  steps:[{t:'recruit',site:'volpe',msg:'Parla con Bruno e assumilo'}]},
+{ch:3,who:'volpe',at:'site',t:'Il deposito',rew:3000,
+  b:"Ora so dove scaricano: il deposito container. Ci sono sei Gabbiani armati di guardia. Porta Bruno e ripulisci il posto. Le armi giuste le trovi in armeria.",
+  steps:[{t:'kill',site:'cont0',n:6,w:['pistola','pistola','mitra'],msg:'Elimina i Gabbiani al deposito container'}]},
+{ch:3,who:'volpe',at:'site',t:'Consegna esplosiva',rew:3500,
+  b:"Ho riempito un furgone di sorprese per i Gabbiani. Piccolo dettaglio: una volta attivata la bomba, se scendi sotto i 60 all'ora salta tutto. Portalo al deposito, poi scendi e corri.",
+  steps:[{t:'getcar',site:'officina',car:'furgone',msg:"Sali sul furgone all'Officina del Molo"},{t:'bomb',site:'cont0',spd:135,msg:'Porta il furgone al deposito container'},{t:'leave',r:260,time:9,msg:'Scendi e allontanati!'}]},
+{ch:3,who:'volpe',at:'site',t:'Il carico di mezzanotte',rew:5000,
+  b:"Ultimo favore, poi ti presento gente in Centro. Al deposito c'è un camion pieno di merce del Corvo. Portalo al Molo Nord. Appena lo tocchi scatta l'allarme.",
+  steps:[{t:'steal',site:'cont0',car:'camion',msg:'Prendi il camion al deposito container'},{t:'heat',w:3},{t:'goto',site:'molonord',inCar:true,time:140,msg:'Porta il camion al Molo Nord'}],
+  after:{who:'volpe',txt:"«Hai stoffa. Nina Turbo, al Garage Neon in Centro, cerca un pilota. Dille che ti mando io.»"}},
+/* ---- 4 · IL CENTRO ---- */
+{ch:4,who:'nina',at:'site',t:'Giro di prova',rew:2500,
+  b:"Quindi sei tu quello del porto. Vediamo come guidi: sei punti del Centro in poco più di un minuto. Se ci metti di più, torna a pescare.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'cp',pts:'d1a',time:85,msg:'Passa da tutti i punti'}]},
+{ch:4,who:'nina',at:'site',t:'Sotto il cofano',give:1500,rew:1000,
+  b:"Con un'auto di serie non vinci niente. Portane una all'Officina del Molo e montale il motore potenziato o il nitro. Ti anticipo 1.500 $.",
+  steps:[{t:'chk',k:'tune',site:'officina',msg:'Lascia un’auto davanti all’Officina del Molo, entra e tocca ATTIVITÀ → Elabora l’auto'}]},
+{ch:4,who:'nina',at:'site',t:'La Saetta rossa',rew:3500,
+  b:"In Piazza Grande è parcheggiata una Saetta rossa. È del mio ex socio, che mi deve dei soldi. Portamela al garage senza un graffio. Va bene, con pochi graffi.",
+  steps:[{t:'steal',site:'piazza',car:'saetta',col:'#d0242b',msg:'Prendi la Saetta rossa in Piazza Grande'},{t:'deliver',site:'nina',minHp:.5,msg:'Portala al Garage Neon senza rovinarla'}]},
+{ch:4,who:'nina',at:'site',t:'Salto nel vuoto',rew:2500,
+  b:"In città qualcuno ha piazzato delle rampe sulle strade. Fammi vedere un bel salto e torna intero: le frecce gialle sull'asfalto dicono da che parte prenderle.",
+  steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'jump',msg:'Fai un salto da una rampa'}]},
+{ch:4,who:'nina',at:'site',t:'Fermalo!',rew:4000,
+  b:"Un tizio mi ha soffiato il motore nuovo e scappa su una Bestia nera. Fermalo prima che sparisca: come, lo decidi tu.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'chase',car:'bestia',col:'#1d1d22',msg:'Ferma la Bestia nera'}]},
+{ch:4,who:'nina',at:'site',t:'Corsa clandestina',rew:5000,
+  b:"Stanotte si corre: tre piloti, sei traguardi, niente regole. Vinci e sei dei nostri. Ti aspetto davanti al garage con un'auto veloce.",
+  steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'goto',site:'nina',inCar:true,msg:'Vai alla partenza davanti al Garage Neon'},{t:'race',pts:'d1r',msg:'Arriva primo'}]},
+{ch:4,who:'nina',at:'site',t:'Buste sparse',rew:4500,
+  b:"Il mio allibratore ha perso sei buste di contanti in giro per il Centro. Recuperale prima che le trovi qualcun altro: hai due minuti e mezzo.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'collect',n:6,time:160,d:1,msg:'Raccogli le buste di contanti'}]},
+{ch:4,who:'nina',at:'site',t:'Il colpo',rew:10000,
+  b:"Due amici escono dalla Banca Rovente con borse molto pesanti. Tu li carichi, semini la polizia e li porti al Covo. Facile, no?",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'goto',site:'banca',inCar:true,msg:'Vai alla Banca Rovente'},{t:'wait',site:'banca',s:4,msg:'Aspetta i complici'},{t:'heat',w:3},{t:'goto',site:'covo',inCar:true,clean:true,msg:'Semina la polizia e porta i complici al Covo'}],
+  after:{who:'nina',txt:"«Niente male, pilota. Il Dottore, sulle Colline, ha sentito parlare di te. Paga bene e odia il Corvo quanto noi.»"}},
+/* ---- 5 · LE COLLINE ---- */
+{ch:5,who:'dott',at:'site',t:'Collezione d’epoca',rew:6000,
+  b:"Colleziono automobili, sa? Mi mancano due pezzi: una Bestia blu e una Saetta gialla. Sono nelle rimesse qui intorno. Me le porti in villa, con garbo.",
+  steps:[{t:'steal',site:'rim1',car:'bestia',col:'#2c3e8f',msg:'Prendi la Bestia blu alla Rimessa degli Olmi'},{t:'deliver',site:'dott',msg:'Portala alla villa'},{t:'steal',site:'rim2',car:'saetta',col:'#f2c230',msg:'Prendi la Saetta gialla alla Rimessa dei Pini'},{t:'deliver',site:'dott',msg:'Portala alla villa'}]},
+{ch:5,who:'dott',at:'site',t:'Fragile',rew:5000,
+  b:"Al Parco del Lago un amico le darà una cassa di bottiglie molto antiche. Guidi piano, per carità. Se si rompono, si rompe anche il nostro accordo.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'pickup',site:'lago',inCar:true,msg:'Ritira la cassa al Parco del Lago'},{t:'goto',site:'dott',inCar:true,fragile:.35,time:125,msg:'Porta la cassa alla villa senza urti'}]},
+{ch:5,who:'dott',at:'site',t:'Il gelataio',rew:4500,
+  b:"Al Parco del Lago è parcheggiato un furgone dei gelati con una musichetta che mi tormenta. Lo voglio nella mia collezione, musica compresa.",
+  steps:[{t:'steal',site:'lago',car:'gelati',msg:'Prendi il furgone dei gelati al Parco del Lago'},{t:'heat',w:1},{t:'deliver',site:'dott',clean:true,msg:'Semina la polizia e porta il furgone alla villa'}]},
+{ch:5,who:'dott',at:'site',t:'Gara in collina',rew:7000,
+  b:"Le strade delle colline sono le mie preferite. Tre giovanotti pensano di essere più veloci di lei. Mi faccia vedere che si sbagliano.",
+  steps:[{t:'getcar',msg:"Prendi un'auto veloce"},{t:'goto',site:'dott',inCar:true,msg:'Vai alla partenza davanti alla villa'},{t:'race',pts:'d2r',msg:'Arriva primo'}]},
+{ch:5,who:'dott',at:'site',t:'Incontro segreto',rew:6500,
+  b:"Una limousine bianca sta andando a un incontro allo Stadio. Voglio sapere con chi. La segua da lontano: quella gente è molto attenta.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'tail',car:'limo',col:'#efece4',dest:'stadio',msg:'Segui la limousine bianca senza farti vedere'}]},
+{ch:5,who:'dott',at:'site',t:'I Gabbiani tornano',rew:8000,
+  b:"Quei Gabbiani sono arrivati anche qui, con i loro furgoni verdi. Quattro, per la precisione. Non mi piacciono. Ci pensi lei.",
+  steps:[{t:'destroy',d:2,n:4,msg:'Distruggi i furgoni dei Gabbiani'}]},
+{ch:5,who:'dott',at:'site',t:'Il buon samaritano',rew:7000,
+  b:"Mi serve una buona azione, per la reputazione. Prenda un'ambulanza alla Clinica delle Colline e porti tre feriti all'ospedale. Con delicatezza.",
+  steps:[{t:'getcar',site:'osp2',car:'ambul',msg:"Prendi l'ambulanza alla Clinica delle Colline"},{t:'rescue',n:3,msg:"Porta i feriti all'ospedale"}]},
+{ch:5,who:'dott',at:'site',t:'Occhio di falco',give:2800,rew:9000,
+  b:"Il Corvo ha mandato cinque uomini nei miei vigneti. Si compri un fucile di precisione, glielo pago io, e li tolga di mezzo da lontano: da vicino sono pericolosi.",
+  steps:[{t:'chk',k:'sniper',u:'arm',msg:'Compra un fucile di precisione in armeria'},{t:'kill',site:'vigna',n:5,w:['mitra','pistola','fucile'],msg:'Elimina gli uomini del Corvo nei vigneti'}],
+  after:{who:'dott',txt:"«Il Corvo ha amici anche al mare. Cerchi il Capitano a Marina Chiara, sulla costa: ha barche, aerei e nessuna simpatia per i Gabbiani.»"}},
+/* ---- 6 · MARE E CIELO ---- */
+{ch:6,who:'capitano',at:'site',t:'Lupo di mare',rew:6000,
+  b:"Il Dottore dice che sai guidare. In acqua è un'altra storia. Prendi il motoscafo qui davanti e fammi vedere come passi tra le boe fino al Faro dei Gabbiani.",
+  steps:[{t:'getveh',cat:'boat',type:'motoscafo',near:'w:13',msg:'Sali sul motoscafo davanti a Marina Chiara'},{t:'cp',pts:'mare',time:170,veh:'boat',msg:'Passa tra le boe fino al Faro dei Gabbiani'}]},
+{ch:6,who:'capitano',at:'site',t:'Il battesimo dell’aria',rew:8000,
+  b:"Ti insegno a volare. All'aeroporto c'è un elicottero: il joystick lo sposta e sale da solo, tieni premuto SCENDI per abbassarti. Atterra sulla pista dell'Isola Smeralda. Piano!",
+  steps:[{t:'getveh',cat:'heli',near:'aeroporto',msg:'Sali sull’elicottero all’aeroporto'},{t:'goto',site:'isl',veh:'heli',land:1,msg:'Atterra sulla pista dell’Isola Smeralda (tieni premuto SCENDI)'}]},
+{ch:6,who:'capitano',at:'site',t:'Contrabbando in quota',rew:9000,
+  b:"Sull'isola c'è il mio aereo. Passa dentro gli anelli sopra la costa e il lago, fino ai monti: i miei amici lanciano giù la merce. Poi atterra all'aeroporto. Accelera sulla pista finché decolla.",
+  steps:[{t:'getveh',cat:'plane',near:'isl',msg:'Sali sull’aereo sulla pista dell’isola'},{t:'cp',pts:'air',time:260,veh:'plane',msg:'Vola dentro gli anelli'},{t:'goto',site:'aeroporto',veh:'plane',land:1,msg:'Atterra all’aeroporto: scendi piano e dritto sulla pista'}]},
+{ch:6,who:'capitano',at:'site',t:'Lo yacht del Corvo',rew:10000,
+  b:"Il Corvo tiene uno yacht al porticciolo dell'isola. Rubalo e portalo davanti a Marina Chiara: la guardia costiera ti verrà dietro, tu non fermarti.",
+  steps:[{t:'getveh',cat:'boat',type:'yacht',near:'isl',steal:1,msg:'Ruba lo yacht al porticciolo dell’isola'},{t:'heat',w:3},{t:'goto',site:'w:13',veh:'boat',msg:'Porta lo yacht a Marina Chiara'}]},
+{ch:6,who:'capitano',at:'site',t:'Pioggia di fuoco',rew:12000,
+  b:"Un elicottero del Corvo spia i miei traffici sopra la costa. Ti ho preso un lanciarazzi con sei razzi: abbattilo. Spara quando è a tiro, e occhio: ha un mitragliere.",
+  ammo:{lanciarazzi:6},
+  steps:[{t:'heli',site:'d:13',msg:'Abbatti l’elicottero del Corvo'}],
+  after:{who:'capitano',txt:"«Il Corvo si nasconde a Borgoalto, tra le colline. Ha paura, adesso. È il momento di chiudere i conti: la Volpe ti chiamerà.»"}},
+/* ---- 7 · IL CORVO ---- */
+{ch:7,who:'volpe',at:'phone',t:'La talpa',rew:12000,
+  b:"Uno dei miei fa il doppio gioco con il Corvo. Lo aspettano a Borgoalto, tra le colline: vai là, e quando parte con la sua berlina nera seguilo fino al covo dei Gabbiani. Poi entra e fai pulizia.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'goto',site:'d:7',inCar:true,gps:1,msg:'Vai a Borgoalto: la talpa parte da lì'},{t:'tail',car:'berlina',col:'#1d1d22',dest:'tana',msg:'Segui la berlina nera senza farti vedere'},{t:'kill',site:'tail',n:6,w:['mitra','fucile','pistola','assalto'],msg:'Elimina i Gabbiani al covo'}]},
+{ch:7,who:'volpe',at:'phone',t:'Le mura del castello',rew:15000,
+  b:"Il Corvo si è chiuso nel castello sulle colline, con otto uomini e un giubbotto ciascuno. Comprati qualcosa di pesante in armeria e porta i tuoi ragazzi.",
+  steps:[{t:'kill',site:'castle',n:8,armor:1,w:['assalto','mitra','fucile','cecchino'],msg:'Assalta il castello: elimina gli uomini del Corvo'}]},
+{ch:7,who:'volpe',at:'phone',t:'Resa dei conti',rew:20000,
+  b:"Il Corvo è scappato dal retro su una limousine blindata nera e corre verso il suo yacht, a Porto Smeraldo. Fermalo prima che ci arrivi. Con un lanciarazzi è più facile.",
+  steps:[{t:'getcar',msg:"Prendi un'auto"},{t:'chase',car:'limo',col:'#14141a',hp:3,dest:'d:15',msg:'Ferma la limousine del Corvo prima che arrivi all’isola'},{t:'heat',w:4}]},
+{ch:7,who:'capitano',at:'phone',t:'L’ultimo traghetto',rew:30000,
+  b:"Tutta la polizia ti cerca. Raggiungi Porto Smeraldo, sull'isola: ti nascondo io finché si calmano le acque. In auto, in barca o in volo: basta che arrivi.",
+  steps:[{t:'goto',site:'d:15',gps:1,msg:'Raggiungi Porto Smeraldo, sull’Isola Smeralda'}]}];
+/* ---------------- luoghi delle missioni ---------------- */
+/* campo di guida che resta sulle strade (anche quelle curve e i ponti): chi viene seguito non taglia per i campi */
+const passRoad=(x,y)=>{const i=y*MW+x,t=map[i];return(t===RD||t===PK||t===PD||t===DK||tRd[i]>0)&&!solidCar(x,y);};
+function roadField(tx,ty,cx,cy){const F=new Uint16Array(NTILE);F.fill(65535);let sx=Math.floor(tx/T),sy=Math.floor(ty/T),ok=false;
+  for(let r=0;r<14&&!ok;r++)for(let dy=-r;dy<=r&&!ok;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(inMap(sx+dx,sy+dy)&&passRoad(sx+dx,sy+dy)){sx+=dx;sy+=dy;ok=true;break;}}
+  if(ok){let h=0,t=0;F[ti(sx,sy)]=0;FQ[t++]=ti(sx,sy);while(h<t){const i=FQ[h++],x=i%MW,y=(i/MW)|0,d=F[i]+1;for(let k=0;k<4;k++){const nx=x+D4[k][0],ny=y+D4[k][1];if(!inMap(nx,ny))continue;const j=ny*MW+nx;if(F[j]===65535&&passRoad(nx,ny)){F[j]=d;FQ[t++]=j;}}}}
+  const cxT=Math.floor(cx/T),cyT=Math.floor(cy/T);let reach=false;for(let dy=-2;dy<=2&&!reach;dy++)for(let dx=-2;dx<=2;dx++)if(inMap(cxT+dx,cyT+dy)&&F[ti(cxT+dx,cyT+dy)]!==65535){reach=true;break;}
+  if(!reach)bfs(F,Math.floor(tx/T),Math.floor(ty/T),0);return F;}
+function misSpawn(f,rmin,rmax){const sp=spawnRoadNear(f.x,f.y,rmin,rmax,true)||spawnRoadSpot(rmin,rmax+300);if(sp)return sp;
+  for(let k=0;k<60;k++){const a=R()*TAU,r=rnd(rmin,rmax),q=reachPt(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r);if(circleWorld(q.x,q.y,16)||inView(q.x,q.y,30))continue;return{x:q.x,y:q.y,dir:((Math.round(a/(Math.PI/2))%4)+4)%4,free:1};}
+  const q=reachPt(f.x+rmin,f.y);return{x:q.x,y:q.y,dir:0,free:1};}
+const UT={apt:I=>I.use==='casa'&&!I.home,eat:I=>!!(SERV[I.use]&&['bar','risto','gelateria','cascina','terminal'].includes(I.use)),bar:I=>I.use==='bar',
+  job:I=>!!JOBS[I.use],sport:I=>I.use==='negozio'&&I.sub==='sport',moda:I=>I.use==='negozio'&&I.sub==='moda',ferr:I=>I.use==='negozio'&&I.sub==='ferramenta',
+  bank:I=>I.use==='banca',cascina:I=>I.use==='cascina'||I.use==='fienile',arm:I=>I.use==='armeria',fish:I=>!!BUYFISH[I.use],hotel:I=>I.use==='hotel',
+  capitano:I=>I.use==='bar'&&distAt(I.bl[0].cx,I.bl[0].cy)===D_MARINA};
+const ptCache={};
+function nearestInt(test,x,y,extra){let best=null,bd=1e18;for(const I of INTS){if(!I.doors.length||!test(I)||extra&&!extra(I))continue;const o=I.doors[0],d=D2(o.ox,o.oy,x,y);if(d<bd){bd=d;best=I;}}return best;}
+function waterNear(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let r=0;r<60;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X2=tx+dx,Y2=ty+dy;if(!inMap(X2,Y2)||map[ti(X2,Y2)]!==WA||tRd[ti(X2,Y2)])continue;
+  let deep=0;for(const d of D8)if(tile(X2+d[0]*2,Y2+d[1]*2)===WA)deep++;if(deep>=6)return{x:(X2+.5)*T,y:(Y2+.5)*T};}return{x,y};}
+function reachPt(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X2=tx+dx,Y2=ty+dy;if(!inMap(X2,Y2))continue;const t=map[ti(X2,Y2)];
+  if((t===RD||t===PK||t===PD||t===DK||t===PZ||tRd[ti(X2,Y2)])&&!solidCar(X2,Y2)){let ok=0;for(const d of D4)if(inMap(X2+d[0],Y2+d[1])&&!solidCar(X2+d[0],Y2+d[1]))ok++;if(ok>=2)return{x:(X2+.5)*T,y:(Y2+.5)*T};}}return{x,y};}
+function distCenter(d){const D=DIST[d];if(D.VX&&D.VX.length>1)return{x:(D.VX[1]+1)*T,y:(D.HY[1]+1)*T};return reachPt((D.x0+D.x1)/2*T,(D.y0+D.y1)/2*T);}
+function PT(k,from){const f=from||focus();
+  if(k&&typeof k==='object')return k;
+  if(SITES[k]){const s=SITES[k];return{x:s.x,y:s.y,r:s.r||60,n:s.n};}
+  if(k==='home'){const m=(S.rent&&INTS[S.rent.id])||(S.homes||[]).map(i=>INTS[i]).find(Boolean);if(m&&m.doors[0])return{x:m.doors[0].ox,y:m.doors[0].oy,r:50,n:'casa tua',I:m};
+    const h=nearestInt(UT.hotel,f.x,f.y);return h?{x:h.doors[0].ox,y:h.doors[0].oy,r:50,n:h.name,I:h}:{x:f.x,y:f.y,r:50};}
+  if(k==='tail'&&MS&&MS.tailEnd)return MS.tailEnd;
+  if(k==='tana'){let best=null,bs=1e18;for(const I of INTS){if(!I.doors.length||!UT.cascina(I))continue;const o=I.doors[0],d=Math.hypot(o.ox-f.x,o.oy-f.y);if(d<2000||d>6500)continue;const sc=Math.abs(d-3300);if(sc<bs){bs=sc;best=I;}}
+    if(best)return{x:best.doors[0].ox,y:best.doors[0].oy,r:120,n:'il covo',I:best};}
+  if(ptCache[k])return ptCache[k];
+  let p=null;
+  if(k.startsWith('u:')){const u=k.slice(2),test=UT[u];let extra=null;if(u==='apt'){const cash=Math.max(S.money,300);extra=I=>rentPrice(I)<=cash;}
+    const I=nearestInt(test,f.x,f.y,extra)||nearestInt(test,f.x,f.y);if(I)return{x:I.doors[0].ox,y:I.doors[0].oy,r:50,n:I.name,I};return{x:f.x,y:f.y,r:50};}
+  if(k.startsWith('d:')){const c=distCenter(+k.slice(2));p={x:c.x,y:c.y,r:110,n:DIST[+k.slice(2)].n};}
+  else if(k.startsWith('w:')){const q=k.slice(2),c=/^\d+$/.test(q)?distCenter(+q):SITES[q];const w=waterNear(c.x,c.y);p={x:w.x,y:w.y,r:120,n:'in acqua'};}
+  else if(k==='isl'){const B=APT.find(q=>q.isl);p={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,r:200,n:'la pista dell’isola'};}
+  else if(k==='castle'){const b=blds.find(b=>b.st==='castle'&&b.keep)||blds.find(b=>b.st==='castle');p=b?Object.assign(reachPt(b.cx*T,(b.y1+2)*T),{r:150,n:'il castello'}):distCenter(D_BORGO);}
+  if(p){ptCache[k]=p;return p;}
+  return{x:f.x,y:f.y,r:60};}
+/* ---------------- stato della campagna ---------------- */
 let MS=null,FREEZE=0;const TG=[];let objHint='';
+const ring={t:0,off:0,shown:0};
 function tg(x,y,kind,col){TG.push({x,y,kind:kind||'ring',col:col||'#ffd23f'});}
-function startMission(d,i){const m=MIS[d][i];MS={d,i,m,si:-1,st:null,car:null,ents:[]};P.pkg=false;nextStep();sfxMission();}
-function nextStep(){MS.si++;if(MS.si>=MS.m.steps.length){missionPass();return;}const s=MS.m.steps[MS.si];MS.st={};objHint='';setObj(s.msg||'');showTimer(null);const h=STEP[s.t];if(h.init)h.init(s,MS.st);}
+function curM(){return CAMP[S.cmp|0]||null;}
+function giverPt(m){const w=WHO[m.who];if(m.at!=='site'||!w.site)return null;return PT(w.site,{x:0,y:0});}
+function startMission(i){if(i==null)i=S.cmp|0;const m=CAMP[i];if(!m)return;closeModal();
+  MS={i,m,si:-1,st:null,car:null,ents:[]};P.pkg=false;ring.off=0;
+  if(m.give){addMoney(m.give);toast(`${WHO[m.who].n} ti dà $ ${fmt(m.give)}`,2200);}
+  if(m.ammo)for(const k in m.ammo){P.ammo[k]=(P.ammo[k]||0)+m.ammo[k];P.weap=k;hudWeapon();}
+  const first=CAMP.findIndex(q=>q.ch===m.ch)===i;if(first&&!m.tut)big(`CAPITOLO ${m.ch}`,'#ffd23f',CHAP[m.ch]);
+  nextStep();sfxMission();}
+function nextStep(){$('obj').classList.remove('tap');MS.si++;if(MS.si>=MS.m.steps.length){missionPass();return;}const s=MS.m.steps[MS.si];MS.st={};objHint='';setObj(s.msg||'');showTimer(null);
+  if(s.skip&&CHK[s.skip]&&CHK[s.skip].ok({})){nextStep();return;}
+  const h=STEP[s.t];if(h.init)h.init(s,MS.st);if(s.gps){const p=PT(s.site||('u:'+s.u));gpsSet(p.x,p.y);}}
 function missionUpd(dt){TG.length=0;
   if(MS&&MODE==='play'){const s=MS.m.steps[MS.si];objHint='';const r=STEP[s.t].upd(s,MS.st,dt);
     if(MS){if(r===1)nextStep();else if(typeof r==='string')missionFail(r);else setObj((objHint?objHint:s.msg)||'',!!objHint);}}
-  if(!MS)for(let d=0;d<=Math.min(2,S.unlock);d++){if(d===0&&!storyOK())continue;if(S.mi[d]<MIS[d].length){const c=SITES[CBYD[d]];TG.push({x:c.x,y:c.y,kind:'contact',col:CONTACTS[CBYD[d]].col,lab:CONTACTS[CBYD[d]].ini,radarOnly:false,side:true});}}}
-function missionCleanup(){if(!MS)return;for(const c of cars)if(c.mis===MS){c.mis=null;c.target=false;if(c.ai&&c.ai.mode==='race')policeCalm(c);if(c.parked&&c!==P.car&&!inView(c.x,c.y,50))c.keep=false;}
-  for(const p of peds)if(p.mis===MS)p.mis=null;FREEZE=0;}
-function missionPass(){const m=MS.m,d=MS.d;missionCleanup();MS=null;siteIn=siteInside();setObj('');showTimer(null);P.pkg=false;
-  S.mi[d]++;S.st.miss++;addMoney(m.rew);big('MISSIONE COMPIUTA','#ffd23f','+ $ '+fmt(m.rew));sfxWin();
-  if(S.mi[d]>=MIS[d].length){
-    if(d<2&&S.unlock<d+1){S.unlock=d+1;setTimeout(()=>{toast(d===0?'Nina Turbo ti aspetta al Garage Neon, in Centro.':'Il Dottore ti aspetta nella sua villa sulle Colline.',5000);sfxMission();},3200);}
-    if(d===2&&!S.done){S.done=1;setTimeout(endingModal,3600);}}
+  if(!MS&&MODE==='play')offerUpd(dt);}
+/* chi ti cerca: segnale sulla mappa (contatti) o telefonata */
+function offerUpd(dt){const m=curM();if(!m){setObj('');return;}const w=WHO[m.who];
+  if(m.at==='site'){$('obj').classList.remove('tap');const p=giverPt(m);TG.push({x:p.x,y:p.y,kind:'contact',col:w.col,lab:w.ini,side:true});setObj(`${w.n} ti aspetta: segui la lettera ${w.ini} sulla mappa`);return;}
+  if(m.at==='start'&&!S.intro)return;
+  ring.t-=dt;setObj(`📞 ${w.n} vuole parlarti: tocca qui`);$('obj').classList.add('tap');
+  if(ring.t<=0&&!modalOpen&&!P.dead&&WL.lvl===0&&!(P.car&&cspd(P.car)>260)){ring.t=ring.off>0?75:6;ring.off++;phoneRing();}}
+function phoneRing(){const m=curM();if(!m||MS||modalOpen||MODE!=='play')return;sfxBeep(1);vib(80);briefing(m,S.cmp|0,true);}
+function briefing(m,i,phone){
+  const w=WHO[m.who],fails=(S.cfail&&S.cfail[i])||0,canSkip=m.tut||fails>=3;
+  openModal(`<div class="who"><div class="av" style="background:${w.col}">${w.ini}</div><div><b>${phone?'📞 ':''}${esc(w.n)}</b><span>${esc(w.role)} · capitolo ${m.ch}: ${esc(CHAP[m.ch])}</span></div></div>
+  <h2>${esc(m.t)}</h2><p class="quote">«${esc(m.b)}»</p><p>Paga: <span class="rew">$ ${fmt(m.rew)}</span>${m.give?` · anticipo $ ${fmt(m.give)}`:''}</p>
+  <div class="row"><button class="btn sec" id="mNo" type="button">Più tardi</button>${canSkip?`<button class="btn sec" id="mSk" type="button">${m.tut?'Salta':'Salta (metà paga)'}</button>`:''}${m.tut&&(S.mi||[]).some(v=>v>0)?`<button class="btn sec" id="mSa" type="button">Salta tutto il capitolo 1</button>`:''}<button class="btn" id="mYes" type="button">${phone?'Va bene':'Accetto'}</button></div>`);
+  $('mNo').onclick=()=>{closeModal();ring.t=75;};$('mYes').onclick=()=>{closeModal();startMission(i);};
+  if($('mSa'))$('mSa').onclick=()=>{closeModal();const k=CAMP.findIndex(q=>q.ch===2);S.cmp=k;ring.t=3;toast('Capitolo 1 saltato',1800);save();};
+  if($('mSk'))$('mSk').onclick=()=>{closeModal();if(m.give)addMoney(m.give);if(m.ammo)for(const k in m.ammo)P.ammo[k]=(P.ammo[k]||0)+m.ammo[k];campAdvance(m,m.tut?Math.round(m.rew*.5):Math.round(m.rew*.5),true);};}
+function campAdvance(m,rew,skipped){const i=S.cmp|0;S.cmp=i+1;S.st.miss++;if(rew)addMoney(rew);ring.t=7;ring.off=0;
+  if(!skipped){big('MISSIONE COMPIUTA','#ffd23f','+ $ '+fmt(rew));sfxWin();}else toast('Missione saltata'+(rew?`: + $ ${fmt(rew)}`:''),2000);
+  if(m.ch===1&&S.cmp>=CAMP.findIndex(q=>q.ch===2)&&!S.homes.length&&!S.rent){}
+  const nx=CAMP[S.cmp];
+  if(m.after)setTimeout(()=>{if(MODE==='play')dlg(m.after.who,m.after.txt);},skipped?300:2600);
+  if(nx&&nx.ch!==m.ch)setTimeout(()=>{if(MODE==='play'&&!MS){big(`CAPITOLO ${nx.ch}`,'#ffd23f',CHAP[nx.ch]);}},m.after?6500:3200);
+  if(!nx&&!S.done){S.done=1;setTimeout(endingModal,3600);}
   save();}
-function missionFail(why,silent){if(!MS)return;missionCleanup();MS=null;setObj('');showTimer(null);P.pkg=false;if(!silent){big('MISSIONE FALLITA','#ff4a4a',why);sfxFail();}else toast('Missione fallita: '+why.toLowerCase(),3000);}
-function placeMisCar(type,site,col){const p=SITES[site];const c=mkCar(type,p.x,p.y-8,type==='camion'?0:-Math.PI/2+(R()-.5)*.3,col);
+function dlg(who,txt,cb){const w=WHO[who]||WHO.zio;openModal(`<div class="who"><div class="av" style="background:${w.col}">${w.ini}</div><div><b>${esc(w.n)}</b><span>${esc(w.role)}</span></div></div><p class="quote">${esc(txt)}</p><button class="btn wide" id="dlO" type="button">Continua</button>`,{onClose:cb||null});$('dlO').onclick=closeModal;}
+function missionCleanup(){if(!MS)return;for(const c of cars)if(c.mis===MS){c.mis=null;c.target=false;if(c.ai&&c.ai.mode==='race')policeCalm(c);if(c.ai&&c.ai.mode==='heli')c.drv=null;if(c.parked&&c!==P.car&&!inView(c.x,c.y,50))c.keep=false;}
+  for(const p of peds)if(p.mis===MS){p.mis=null;if(p.enemy&&!isDown(p)){p.enemy=0;p.st='walk';p.aim=false;}}FREEZE=0;}
+function missionPass(){const m=MS.m;missionCleanup();MS=null;siteIn=siteInside();setObj('');showTimer(null);P.pkg=false;gpsClear();campAdvance(m,m.rew,false);}
+function missionFail(why,silent){if(!MS)return;const i=MS.i;missionCleanup();MS=null;setObj('');showTimer(null);P.pkg=false;S.cfail=S.cfail||{};S.cfail[i]=(S.cfail[i]||0)+1;ring.t=12;ring.off=1;
+  if(!silent){big('MISSIONE FALLITA','#ff4a4a',why);sfxFail();}else toast('Missione fallita: '+why.toLowerCase(),3000);
+  if(S.cfail[i]===3)setTimeout(()=>toast('Puoi saltare questa missione dal contatto, con metà paga',3200),3500);save();}
+function placeMisCar(type,site,col){const p=PT(site);const c=mkCar(type,p.x,p.y-8,type==='camion'?0:-Math.PI/2+(R()-.5)*.3,col);
   if(type==='camion')c.a=0;c.parked=true;c.mis=MS;c.keep=true;
-  for(const o of cars)if(o!==c&&!o.mis&&D2(o.x,o.y,c.x,c.y)<90*90&&o!==P.car)removeCar(o);return c;}
-const near=(s,r)=>{const f=focus(),p=SITES[s];return D2(f.x,f.y,p.x,p.y)<(r||p.r)**2;};
+  for(const o of cars)if(o!==c&&!o.mis&&D2(o.x,o.y,c.x,c.y)<90*90&&o!==P.car)removeCar(o);
+  const r=circleWorld(c.x,c.y,c.t.w/2);if(r){const q=reachPt(c.x,c.y);c.x=q.x;c.y=q.y;}return c;}
+const near=(s,r)=>{const f=focus(),p=PT(s);return D2(f.x,f.y,p.x,p.y)<(r||p.r)**2;};
+const vehOk=(v,c)=>!v?true:!c?false:v==='boat'?!!c.t.boat:v==='heli'?c.t.fly==='heli':v==='plane'?c.t.fly==='plane':v==='fly'?!!c.t.fly:true;
+const VEHN={boat:'una barca',heli:'l’elicottero',plane:'l’aereo',fly:'un velivolo'};
+/* controlli di stato per i passi di tutorial */
+const CHK={rent:{ok:()=>!!S.rent},bag10:{ok:()=>S.bag>=10},food:{ok:()=>S.inv.some(q=>{const it=ITEMS[q.id];return it&&(it.f||it.s)&&!it.tool;})},
+  bank:{init:st=>{st.b=S.bank||0;},ok:st=>(S.bank||0)>(st.b??1e12)},ward:{init:st=>{st.b=(S.ward||[]).length;},ok:st=>(S.ward||[]).length>(st.b??1e9)},
+  canna:{ok:()=>invHas('canna')},gun:{ok:()=>GUNS.some(w=>P.ammo[w]>0)},crew:{ok:()=>(S.crew||[]).length>0},
+  tune:{ok:()=>[P.car,P.lastCar].some(c=>c&&c.mod&&(c.mod.eng||c.mod.nitro||c.mod.arm))},sniper:{ok:()=>(P.ammo.cecchino||0)+(P.ammo.antimat||0)+(P.ammo.caccia||0)>0},
+  rocket:{ok:()=>(P.ammo.lanciarazzi||0)>0}};
+function hintPlace(s,st){if(!s.u&&!s.site)return;const inside=P.ped&&P.ped.inB!=null?INTS[P.ped.inB]:null;if(inside&&s.u&&UT[s.u](inside))return;
+  st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=3;st.p=PT(s.site||('u:'+s.u));}tg(st.p.x,st.p.y);}
 const STEP={
+  enter:{upd(s,st){const p=P.ped;if(P.car){if(!st.p){st.p=PT(s.site||('u:'+s.u));}tg(st.p.x,st.p.y);objHint='Scendi dall’auto ed entra a piedi';return 0;}
+      const I=p.inB!=null?INTS[p.inB]:null;
+      if(I){if(s.site==='home'&&owns(I))return 1;if(s.site==='home'&&!S.rent&&!(S.homes||[]).length&&I.use==='hotel')return 1;
+        if(s.site&&s.site!=='home'&&I.bl.some(b=>b.site===s.site))return 1;if(s.u&&UT[s.u](I))return 1;}
+      st.pT=(st.pT||0)-1/30;if(!st.p||st.pT<=0){st.pT=2;st.p=PT(s.site||('u:'+s.u));if(!st.gps&&D2(st.p.x,st.p.y,focus().x,focus().y)>700*700){st.gps=1;gpsSet(st.p.x,st.p.y);}}
+      tg(st.p.x,st.p.y);if(st.p.n)objHint=`${s.msg} · ${st.p.n}`;return 0;}},
+  stat:{init(s,st){st.b=S.st[s.k]||0;},upd(s,st){const n=(S.st[s.k]||0)-st.b;if(n>=s.n)return 1;hintPlace(s,st);if(s.n>1)objHint=`${s.msg}: ${n} su ${s.n}`;return 0;}},
+  chk:{init(s,st){const c=CHK[s.k];if(c.init)c.init(st);},upd(s,st){if(CHK[s.k].ok(st))return 1;hintPlace(s,st);
+      if(s.k==='bank'&&S.money<=0)objHint='Ti servono contanti da versare: lavora o fai un lavoretto';return 0;}},
+  gps:{init(s,st){st.g=GPS;},upd(s,st){if(GPS&&GPS!==st.g)return 1;if(!st.p)st.p=PT('u:'+s.u);tg(st.p.x,st.p.y);return 0;}},
+  say:{upd(s,st){if(st.done)return 1;if(st.open||modalOpen)return 0;st.open=1;dlg(s.who,s.txt,()=>{st.done=1;});return 0;}},
+  pay:{upd(s,st){const p=PT(s.site);tg(p.x,p.y);if(S.money<s.amt){objHint=`Ti servono $ ${fmt(s.amt)} in contanti: lavora o preleva in banca`;return 0;}
+      if(near(s.site)&&!modalOpen&&!(P.car&&cspd(P.car)>40)){addMoney(-s.amt,true);sfxCash();floatText(p.x,p.y-30,'- $ '+fmt(s.amt),'#ff4a4a');return 1;}return 0;}},
+  recruit:{init(s,st){const p0=PT(s.site),q=sidewalkNear(p0.x+40,p0.y+50);const p=mkPed(q.x,q.y,'civ');p.mis=MS;p.st='wave';p.t=1e9;p.tough=true;p.nm='Bruno Ferri';p.job='ex pugile';p.mood=.8;p.shirt='#1d1d22';p.pants='#2b2f3a';p.hair='#2b2b2b';p.sub=null;p.umb=null;st.p=p;st.b=(S.crew||[]).length;},
+    upd(s,st){if((S.crew||[]).length>st.b)return 1;const p=st.p;if(p.gone||p.st==='dead')return'Bruno non c’è più';if(p.st!=='wave'&&!p.hench&&!isDown(p)){p.st='wave';p.t=1e9;}tg(p.x,p.y,'fare','#5ee38a');
+      if(S.money<250)objHint='Assumere Bruno costa 250 $: procurati i soldi';return 0;}},
+  drops:{init(s,st){st.k=[];const f=focus();for(let tries=0;tries<600&&st.k.length<s.n;tries++){const p=randTile(s.d,[SW],R,60);if(!p)continue;let road=false;for(const d of D4)if(isRoad(p.x+d[0],p.y+d[1]))road=true;if(!road)continue;
+        const x=(p.x+.5)*T,y=(p.y+.5)*T,d=Math.hypot(x-f.x,y-f.y);if(d<300||d>1700)continue;if(st.k.some(q=>D2(q.x,q.y,x,y)<350*350))continue;st.k.push({x,y,got:0});}},
+    upd(s,st){const c=MS.car;if(!c||c.dead||c.gone)return'Il furgone è andato distrutto';if(P.car!==c){tg(c.x,c.y,'car');objHint='Torna sul furgone';return 0;}let n=0;
+      for(const q of st.k){if(q.got){n++;continue;}TG.push({x:q.x,y:q.y,kind:'pkg',col:'#5ee38a'});if(D2(c.x,c.y,q.x,q.y)<95*95&&cspd(c)<70){q.got=1;n++;sfxCash();floatText(q.x,q.y-20,'Consegnato!','#5ee38a');}}
+      objHint=`${s.msg}: ${n} su ${st.k.length}`;return n>=st.k.length?1:0;}},
+  getveh:{init(s,st){if(P.car&&vehOk(s.cat,P.car)&&(!s.type||P.car.type===s.type)){st.c=P.car;return;}const base=PT(s.near||'aeroporto');let best=null,bd=1e18;
+      for(const sl of slots){if(!sl.types)continue;const ok=sl.types.some(t=>vehOk(s.cat,{t:CT[t]}));if(!ok)continue;const d=D2(sl.x,sl.y,base.x,base.y);if(d<bd){bd=d;best=sl;}}
+      const type=s.type||(s.cat==='boat'?'motoscafo':s.cat==='heli'?'elicottero':'aereo');let x=base.x,y=base.y,a=0;if(best){x=best.x;y=best.y;a=best.a;if(best.car&&best.car!==P.car)removeCar(best.car);}
+      for(const o of cars)if(o!==P.car&&D2(o.x,o.y,x,y)<(CT[type].l+30)**2)removeCar(o);
+      const c=mkCar(type,x,y,a);c.parked=true;c.keep=true;c.mis=MS;if(s.steal)c.target=true;st.c=c;},
+    upd(s,st){const c=st.c;if(c.dead||c.gone)return'Il mezzo è andato distrutto';if(P.car===c||P.car&&vehOk(s.cat,P.car)&&(!s.type||P.car.type===s.type)){MS.car=P.car;return 1;}tg(c.x,c.y,'car');return 0;}},
   getcar:{init(s,st){if(s.site)st.car=placeMisCar(s.car,s.site,s.col);},
     upd(s,st){if(st.car){if(st.car.dead)return"L'auto è andata distrutta";if(P.car!==st.car)tg(st.car.x,st.car.y,'car');}
-      if(P.car&&(!s.car||P.car.type===s.car)&&(!st.car||P.car===st.car)){MS.car=P.car;return 1;}
+      if(P.car&&!P.car.t.fly&&!P.car.t.boat&&(!s.car||P.car.type===s.car)&&(!st.car||P.car===st.car)){MS.car=P.car;return 1;}
       if(s.car&&P.car&&P.car.type!==s.car)objHint='Questa non va bene: '+s.msg.toLowerCase();return 0;}},
   steal:{init(s,st){st.car=placeMisCar(s.car,s.site,s.col);},
     upd(s,st){const c=st.car;if(c.dead||c.gone)return"L'auto è andata distrutta";if(P.car===c){MS.car=c;return 1;}tg(c.x,c.y,'car');return 0;}},
-  deliver:{upd(s,st){const c=MS.car,p=SITES[s.site];if(!c||c.dead||c.gone)return"L'auto è andata distrutta";
+  deliver:{upd(s,st){const c=MS.car,p=PT(s.site);if(!c||c.dead||c.gone)return"L'auto è andata distrutta";
       if(s.minHp&&c.hp<c.t.hp*s.minHp)return"L'auto è troppo rovinata";
       if(P.car!==c){tg(c.x,c.y,'car');objHint="Torna sull'auto";return 0;}
       tg(p.x,p.y);if(s.minHp)objHint=`${s.msg} (danni: ${Math.round((1-c.hp/c.t.hp)*100)}% su ${Math.round((1-s.minHp)*100)}%)`;
       if(s.clean&&WL.lvl>0)objHint='Prima semina la polizia, poi entra';
       if(near(s.site)&&cspd(c)<80&&!(s.clean&&WL.lvl>0)){exitCar();c.mis=null;removeCar(c);MS.car=null;floatText(p.x,p.y-30,'Consegnata!','#ffd23f');return 1;}return 0;}},
-  pickup:{upd(s,st){const p=SITES[s.site];tg(p.x,p.y);if(s.inCar&&!P.car){objHint="Ti serve un'auto";return 0;}
+  pickup:{upd(s,st){const p=PT(s.site);tg(p.x,p.y);if(s.inCar&&!P.car){objHint="Ti serve un'auto";return 0;}
       if(near(s.site)){P.pkg=true;sfxPick();floatText(p.x,p.y-30,'Preso!','#ffd23f');return 1;}return 0;}},
   goto:{init(s,st){if(s.time)st.t=s.time;},
-    upd(s,st,dt){const p=SITES[s.site];
+    upd(s,st,dt){const p=PT(s.site);
       if(s.time){st.t-=dt;showTimer(st.t);if(st.t<=0)return'Tempo scaduto';}
-      if(s.fragile&&P.car){if(st.c!==P.car){st.c=P.car;st.h0=P.car.hp;}const lost=(st.h0-P.car.hp)/P.car.t.hp;if(lost>s.fragile)return'La cassa si è rotta';
-        objHint=`${s.msg} (cassa: ${Math.max(0,Math.round(100-lost/s.fragile*100))}%)`;}
+      if(s.fragile&&P.car){if(st.c!==P.car){st.c=P.car;st.h0=P.car.hp;}const lost=(st.h0-P.car.hp)/P.car.t.hp;if(lost>s.fragile)return s.ch||'Il carico si è rovinato';
+        objHint=`${s.msg} (carico: ${Math.max(0,Math.round(100-lost/s.fragile*100))}%)`;}
       tg(p.x,p.y);
       if(s.inCar&&!P.car){objHint="Ti serve un'auto";return 0;}
+      if(s.veh&&!vehOk(s.veh,P.car)){objHint=`Ti serve ${VEHN[s.veh]}`;if(MS.car&&!MS.car.dead&&!MS.car.gone)tg(MS.car.x,MS.car.y,'car');return 0;}
       if(s.clean&&WL.lvl>0)objHint='Prima semina la polizia';
-      if(near(s.site)&&(!s.clean||WL.lvl===0)){P.pkg=false;return 1;}return 0;}},
-  heat:{init(s){setWanted(s.w);},upd(){return 1;}},
-  wait:{init(s,st){st.t=s.s;},upd(s,st,dt){const p=SITES[s.site];tg(p.x,p.y);
+      const r=p.r*(s.veh==='boat'?1.6:1);
+      if(near(s.site,r)&&(!s.clean||WL.lvl===0)){if(s.land&&P.car&&(P.car.z>1||cspd(P.car)>90)){objHint=P.car.t.fly==='heli'?'Ci sei: tieni premuto SCENDI per atterrare':'Ci sei: rallenta e tocca terra';return 0;}P.pkg=false;return 1;}return 0;}},
+  heat:{init(s){setWanted(Math.max(WL.lvl,s.w));},upd(){return 1;}},
+  wait:{init(s,st){st.t=s.s;},upd(s,st,dt){const p=PT(s.site);tg(p.x,p.y);
       if(near(s.site,p.r+20)&&P.car){st.t-=dt;showTimer(st.t);if(st.t<=0){toast('I complici sono saliti!',1500);sfxDoor();return 1;}}else{objHint='Resta fermo nel cerchio';showTimer(null);}return 0;}},
   destroy:{init(s,st){st.list=[];const f=focus();const D=DIST[s.d];
-      for(let k=0;k<s.n;k++){let sp=null;for(let tries=0;tries<200&&!sp;tries++){const x=D.x0+Math.floor(R()*(D.x1-D.x0)),y=Y0+Math.floor(R()*(Y1-Y0));
+      for(let k=0;k<s.n;k++){let sp=null;for(let tries=0;tries<300&&!sp;tries++){const x=D.x0+Math.floor(R()*(D.x1-D.x0)),y=Y0+Math.floor(R()*(Y1-Y0));
           if(!isRoad(x,y)||isX(x,y)||tBr[ti(x,y)]>=0)continue;const dir=laneDirAt(x,y);if(dir<0)continue;const lc=laneCoord(dir,x,y),px=dir%2?lc:(x+.5)*T,py=dir%2?(y+.5)*T:lc;
           if(D2(px,py,f.x,f.y)<600*600||inView(px,py,60))continue;if(st.list.some(c=>D2(c.x,c.y,px,py)<900*900))continue;sp={x:px,y:py,dir};}
+        if(!sp){const q=spawnRoadSpot(500,1400);if(q)sp=q;}
         if(!sp)continue;const c=mkCar('gang',sp.x,sp.y,sp.dir*Math.PI/2);trafficAI(c,sp.dir,rnd(170,215));c.mis=MS;c.target=true;c.keep=true;st.list.push(c);}
       st.n=st.list.length;},
-    upd(s,st){let alive=0;for(const c of st.list){if(c.gone)continue;if(!c.dead){alive++;tg(c.x,c.y,'kill','#ff4a4a');if(c.ai&&c.hp<c.t.hp)c.ai.panic=2;}}
+    upd(s,st){let alive=0;for(const c of st.list){if(c.gone){if(!c.dead)continue;}if(!c.dead){alive++;tg(c.x,c.y,'kill','#ff4a4a');if(c.ai&&c.hp<c.t.hp)c.ai.panic=2;}}
       objHint=`${s.msg}: ${st.n-alive} su ${st.n}`;if(alive===0)return 1;return 0;}},
   cp:{init(s,st){st.k=0;st.t=s.time;st.pts=CPS[s.pts]();},
-    upd(s,st,dt){if(!P.car){objHint="Ti serve un'auto";}
+    upd(s,st,dt){const ok=s.veh?vehOk(s.veh,P.car):!!P.car;if(!ok)objHint=s.veh?`Ti serve ${VEHN[s.veh]}`:"Ti serve un'auto";
       st.t-=dt;showTimer(st.t);if(st.t<=0)return'Tempo scaduto';
-      const p=st.pts[st.k];tg(p.x,p.y,'cp');if(st.pts[st.k+1])TG.push({x:st.pts[st.k+1].x,y:st.pts[st.k+1].y,kind:'cp2',col:'#ffd23f'});
-      objHint=`${s.msg}: ${st.k} su ${st.pts.length}`;
-      const f=focus();if(P.car&&D2(f.x,f.y,p.x,p.y)<115*115){st.k++;sfxCp();if(st.k>=st.pts.length)return 1;}return 0;}},
+      const p=st.pts[st.k];tg(p.x,p.y,s.veh==='plane'||s.veh==='heli'?'cp':'cp');if(st.pts[st.k+1])TG.push({x:st.pts[st.k+1].x,y:st.pts[st.k+1].y,kind:'cp2',col:'#ffd23f'});
+      if(ok)objHint=`${s.msg}: ${st.k} su ${st.pts.length}`;
+      const f=focus(),rr=s.veh==='plane'?190:s.veh==='boat'?150:115;if(ok&&D2(f.x,f.y,p.x,p.y)<rr*rr){st.k++;sfxCp();if(st.k>=st.pts.length)return 1;}return 0;}},
   race:{init(s,st){st.k=0;st.pts=CPS[s.pts]();st.F=st.pts.map(p=>{const F=new Uint16Array(NTILE);bfs(F,Math.floor(p.x/T),Math.floor(p.y/T),0);return F;});
       st.cd=3.6;FREEZE=1;st.riv=[];const c0=P.car,ca=Math.cos(c0.a),sa=Math.sin(c0.a);
       const offs=[[0,-60],[-80,0],[-80,-60],[-160,0],[-160,-60],[80,-60],[0,60],[-80,60]];
@@ -1816,35 +2096,46 @@ const STEP={
         if(r.ai.k>=st.pts.length&&st.k<st.pts.length)return`Sei arrivato ${pos}°`;}
       objHint=`${s.msg} · traguardo ${Math.min(st.k+1,st.pts.length)} su ${st.pts.length} · ${pos}° posto`;
       if(st.k>=st.pts.length)return 1;return 0;}},
-  crush:{upd(s,st,dt){const c=MS.car,p=SITES[s.site];if(st.t!=null){st.t-=dt;if(st.t<=0){removeCar(c);MS.car=null;floatText(p.x,p.y-30,'Schiacciata!','#ffd23f');return 1;}return 0;}
+  crush:{upd(s,st,dt){const c=MS.car,p=PT(s.site);if(st.t!=null){st.t-=dt;if(st.t<=0){removeCar(c);MS.car=null;floatText(p.x,p.y-30,'Schiacciata!','#ffd23f');return 1;}return 0;}
       if(!c||c.dead||c.gone)return"L'auto è andata distrutta";if(P.car!==c){tg(c.x,c.y,'car');objHint="Torna sull'auto";return 0;}tg(p.x,p.y);
+      if(s.clean&&WL.lvl>0){objHint='Prima semina la polizia (o passa dalla Carrozzeria Lampo)';return 0;}
       if(near(s.site)&&cspd(c)<80){exitCar();c.x=p.x;c.y=p.y;c.vx=c.vy=0;c.crush=gt;st.t=2.4;sfxCrush(p.x,p.y);toast('La pressa fa il suo lavoro…',2000);}return 0;}},
-  tail:{init(s,st){const f=focus(),sp=spawnRoadNear(f.x,f.y,300,520,true)||spawnRoadSpot(450,800),c=mkCar(s.car,sp.x,sp.y,sp.dir*Math.PI/2,s.col);c.drv='ai';c.mis=MS;c.keep=true;
-      const p=SITES[s.dest],F=new Uint16Array(NTILE);bfs(F,Math.floor(p.x/T),Math.floor(p.y/T),0);c.ai={mode:'goto',F,tx:p.x,ty:p.y,cruise:s.v||195,stuck:0,rev:0};st.c=c;st.far=0;st.close=0;},
+  /* pedinamento: la meta è un punto raggiungibile; se il mezzo si incastra, si sblocca da solo */
+  tail:{init(s,st){const f=focus(),sp=misSpawn(f,300,520),c=mkCar(s.car,sp.x,sp.y,sp.dir*Math.PI/2,s.col);c.drv='ai';c.mis=MS;c.keep=true;
+      const p0=PT(s.dest),p=reachPt(p0.x,p0.y),F=roadField(p.x,p.y,c.x,c.y);
+      c.ai={mode:'goto',F,tx:p.x,ty:p.y,cruise:s.v||185,stuck:0,rev:0};st.c=c;st.far=0;st.close=0;st.slow=0;st.end=p;st.d0=Math.hypot(p.x-c.x,p.y-c.y);},
     upd(s,st,dt){const c=st.c;if(c.dead||c.gone)return"L'auto che seguivi è distrutta";if(P.car===c)return'Dovevi solo seguirla!';tg(c.x,c.y,'car','#4aa8ff');
-      const f=focus(),d=Math.hypot(f.x-c.x,f.y-c.y),m=Math.round(d/8);if(c.ai.arrived){toast('Ecco dove andava. Lavoro fatto.',2000);return 1;}
+      const f=focus(),d=Math.hypot(f.x-c.x,f.y-c.y),m=Math.round(d/8),de=Math.hypot(st.end.x-c.x,st.end.y-c.y);
+      if(c.ai.arrived||de<170){c.ai.arrived=true;MS.tailEnd={x:c.x,y:c.y,r:150,n:'il covo'};toast('Ecco dove andava. Lavoro fatto.',2000);return 1;}
+      // anti-blocco: fermo troppo a lungo
+      if(cspd(c)<14){st.slow+=dt;if(st.slow>4&&de<650){c.ai.arrived=true;MS.tailEnd={x:c.x,y:c.y,r:150,n:'il covo'};toast('Si è fermato qui. Lavoro fatto.',2000);return 1;}
+        if(st.slow>5&&!st.rv){st.rv=1;c.ai.rev=1.1;}
+        if(st.slow>9){const vis=inView(c.x,c.y,80),q=fieldStep(c.ai.F,c.x,c.y,vis?2:6);if(q){c.x=q.x;c.y=q.y;const q2=fieldStep(c.ai.F,c.x,c.y,2)||{x:c.ai.tx,y:c.ai.ty};c.a=Math.atan2(q2.y-c.y,q2.x-c.x);c.vx=c.vy=0;c.ai.rev=0;c.ai.stuck=0;}
+          for(const o of cars)if(o!==c&&o!==P.car&&!o.mis&&!o.drv&&D2(o.x,o.y,c.x,c.y)<70*70&&!inView(o.x,o.y,20))removeCar(o);st.slow=0;st.rv=0;}}else{st.slow=Math.max(0,st.slow-dt);if(st.slow<1)st.rv=0;}
       if(!P.car){objHint=`Prendi un'auto, non perderla! (${m} m)`;}
-      if(d>780){st.far+=dt;objHint=`La stai perdendo! (${m} m)`;if(st.far>7)return"L'hai persa di vista";}else st.far=0;
+      if(d>800){st.far+=dt;objHint=`La stai perdendo! (${m} m)`;if(st.far>8)return"L'hai persa di vista";}else st.far=0;
       if(d<130){st.close+=dt;objHint=`Troppo vicino, ti vede! (${m} m)`;if(st.close>2.5)return'Ti hanno visto';}else st.close=Math.max(0,st.close-dt*.5);
       if(!objHint)objHint=`${s.msg} (${m} m)`;return 0;}},
   bomb:{init(s,st){st.arm=false;st.low=0;st.out=0;},
-    upd(s,st,dt){const c=MS.car,p=SITES[s.site];if(!c||c.dead||c.gone)return'Il furgone è saltato in aria';const kmh=Math.round(cspd(c)*.45),lim=Math.round(s.spd*.45);tg(p.x,p.y);
+    upd(s,st,dt){const c=MS.car,p=PT(s.site);if(!c||c.dead||c.gone)return'Il furgone è saltato in aria';const kmh=Math.round(cspd(c)*.45),lim=Math.round(s.spd*.45);tg(p.x,p.y);
       if(P.car!==c){if(st.arm){st.out+=dt;objHint=`Torna sul furgone! ${Math.max(0,3-st.out).toFixed(1)}`;if(st.out>3){explode(c);return'Il furgone è esploso';}}else{tg(c.x,c.y,'car');objHint='Torna sul furgone';}return 0;}
       st.out=0;const dd=Math.hypot(p.x-c.x,p.y-c.y);
       if(!st.arm){if(cspd(c)>s.spd){st.arm=true;toast(`Bomba attiva! Non scendere sotto i ${lim} km/h`,2400);sfxBeep(1);}objHint=`Supera i ${lim} km/h per attivare la bomba`;return 0;}
-      if(dd<p.r*1.6){objHint='Ci sei: fermati qui';return cspd(c)<60?1:0;}
-      if(dd<380){st.low=0;objHint=`Puoi rallentare, sei quasi arrivato (${kmh} km/h)`;return 0;}
+      if(dd<p.r*1.8){objHint='Ci sei: fermati qui';return cspd(c)<60?1:0;}
+      if(dd<420){st.low=0;objHint=`Puoi rallentare, sei quasi arrivato (${kmh} km/h)`;return 0;}
       if(cspd(c)<s.spd){st.low+=dt;objHint=`ACCELERA! ${kmh} km/h su ${lim} · ${Math.max(0,2.5-st.low).toFixed(1)}`;if((st.low*4|0)!==((st.low-dt)*4|0))sfxBeep(0);if(st.low>2.5){explode(c);return'Sei andato troppo piano';}}
       else{st.low=Math.max(0,st.low-dt*2);objHint=`${s.msg} · ${kmh} km/h (minimo ${lim})`;}return 0;}},
   leave:{init(s,st){st.t=s.time;},upd(s,st,dt){const c=MS.car;if(!c||c.gone||c.dead)return 1;st.t-=dt;showTimer(st.t);
       if(P.car===c)objHint='Scendi subito dal furgone!';else{const f=focus(),d=Math.hypot(f.x-c.x,f.y-c.y);objHint=`Allontanati! ${Math.round(d/8)} m su ${Math.round(s.r/8)}`;if(d>s.r){explode(c);return 1;}}
       if(st.t<=0){explode(c);return MS?1:0;}return 0;}},
-  chase:{init(s,st){const f=focus(),sp=spawnRoadNear(f.x,f.y,380,620,true)||spawnRoadSpot(450,800),c=mkCar(s.car,sp.x,sp.y,sp.dir*Math.PI/2,s.col);
-      trafficAI(c,sp.dir,275);c.ai.panic=999;c.ai.flee=true;c.topK=.93;c.mis=MS;c.target=true;c.keep=true;st.c=c;st.far=0;},
-    upd(s,st,dt){const c=st.c;if(c.gone)return'È scappato';if(c.dead||c.hp<c.t.hp*.2||P.car===c||!c.drv){if(!c.dead&&c.drv==='ai'){const p=ejectDriver(c,false);p.st='flee';}return 1;}
+  chase:{init(s,st){const f=focus(),sp=misSpawn(f,380,620),c=mkCar(s.car,sp.x,sp.y,sp.dir*Math.PI/2,s.col);
+      if(s.hp){c.hp*=s.hp;c.maxHp=c.hp;}
+      if(s.dest||sp.free){const p0=PT(s.dest||'d:0'),p=reachPt(p0.x,p0.y),F=roadField(p.x,p.y,c.x,c.y);c.drv='ai';c.ai={mode:'goto',F,tx:p.x,ty:p.y,cruise:250,stuck:0,rev:0};st.dest=p;}
+      else{trafficAI(c,sp.dir,275);c.ai.panic=999;c.ai.flee=true;}c.topK=.93;c.mis=MS;c.target=true;c.keep=true;st.c=c;st.far=0;},
+    upd(s,st,dt){const c=st.c,mx=c.maxHp||c.t.hp;if(c.gone)return'È scappato';if(st.dest&&c.ai&&c.ai.arrived&&!c.dead&&c.drv)return'È arrivato a destinazione: è scappato';if(c.dead||c.hp<mx*.2||P.car===c||!c.drv){if(!c.dead&&c.drv==='ai'){const p=ejectDriver(c,false);p.st='flee';}return 1;}
       tg(c.x,c.y,'kill','#ff4a4a');const f=focus(),d=Math.hypot(f.x-c.x,f.y-c.y);
-      if(d>1500){st.far+=dt;objHint=`Sta scappando! ${Math.round(d/8)} m`;if(st.far>6)return'È scappato';}else st.far=0;
-      if(!objHint)objHint=`${s.msg}: rovinala o falla esplodere (${Math.round(c.hp/c.t.hp*100)}%)`;return 0;}},
+      if(d>1500){st.far+=dt;objHint=`Sta scappando! ${Math.round(d/8)} m`;if(st.far>7)return'È scappato';}else st.far=0;
+      if(!objHint)objHint=`${s.msg}: rovinala o falla esplodere (${Math.round(c.hp/mx*100)}%)`;return 0;}},
   collect:{init(s,st){st.t=s.time;st.items=[];const f=focus();
       for(let k=0;k<400&&st.items.length<s.n;k++){const p=randTile(s.d,[SW,PZ],R,60);if(!p)continue;const x=(p.x+.5)*T,y=(p.y+.5)*T,d=Math.hypot(x-f.x,y-f.y);if(d<350||d>1800)continue;if(st.items.some(q=>D2(q.x,q.y,x,y)<380*380))continue;st.items.push({x,y,got:false});}},
     upd(s,st,dt){st.t-=dt;showTimer(st.t);if(st.t<=0)return'Tempo scaduto';const f=focus();let n=0;
@@ -1853,11 +2144,34 @@ const STEP={
   jump:{init(s,st){st.base=jumpCount;},upd(s,st){if(jumpCount>st.base)return 1;const f=focus();let best=null,bd=1e18;
       for(const r of RAMPS){const d=D2(r.x,r.y,f.x,f.y);if(d<bd){bd=d;best=r;}}if(best)tg(best.x-Math.cos(best.a)*T*3,best.y-Math.sin(best.a)*T*3,'ring');
       if(!P.car)objHint="Ti serve un'auto";return 0;}},
-  rescue:{init(s,st){st.base=job.amb.done;job.amb.cool=1;},upd(s,st){if(!P.car||P.car.type!=='ambul'){objHint="Torna sull'ambulanza";return 0;}
+  rescue:{init(s,st){st.base=job.amb.done;job.amb.cool=1;},upd(s,st){if(!P.car||P.car.type!=='ambul'){objHint="Torna sull'ambulanza";if(MS.car&&!MS.car.gone)tg(MS.car.x,MS.car.y,'car');return 0;}
       const n=job.amb.done-st.base;objHint=`${s.msg}: ${n} su ${s.n}`;return n>=s.n?1:0;}},
-  fare:{init(s,st){st.base=taxi.done;taxi.cool=1;},upd(s,st){if(!P.car||P.car.type!=='taxi'){objHint='Torna su un taxi';return 0;}
-      const n=taxi.done-st.base;objHint=`${s.msg}: ${n} su ${s.n}`;return n>=s.n?1:0;}}};
-function aiGoto(c,dt){const ai=c.ai;const d=Math.hypot(ai.tx-c.x,ai.ty-c.y);if(d<120||ai.arrived){ai.arrived=true;c.steer=0;c.thr=c.vf>8?-1:0;c.hb=true;return;}navTo(c,dt,ai.F,ai.tx,ai.ty,d<300?130:ai.cruise);}
+  fare:{init(s,st){st.base=taxi.done;taxi.cool=1;},upd(s,st){if(!P.car||P.car.type!=='taxi'){objHint='Torna su un taxi';if(MS.car&&!MS.car.gone)tg(MS.car.x,MS.car.y,'car');return 0;}
+      const n=taxi.done-st.base;objHint=`${s.msg}: ${n} su ${s.n}`;return n>=s.n?1:0;}},
+  /* scontro a fuoco: nemici armati che fanno la guardia e poi attaccano */
+  kill:{init(s,st){const p0=PT(s.site);st.c=p0;st.list=[];for(let k=0;k<s.n;k++){let q=null;for(let tr=0;tr<80&&!q;tr++){const a=R()*TAU,r=rnd(30,190),x=p0.x+Math.cos(a)*r,y=p0.y+Math.sin(a)*r,t=tile(Math.floor(x/T),Math.floor(y/T));
+          if(t===BL||t===WA||t===TR||circleWorld(x,y,8))continue;if(st.list.some(e=>D2(e.x,e.y,x,y)<26*26))continue;q={x,y};}if(!q)q=sidewalkNear(p0.x,p0.y);
+        const e=mkPed(q.x,q.y,'gang');Object.assign(e,{enemy:1,st:'enemy',mis:MS,hx:q.x,hy:q.y,weap:s.w[k%s.w.length],hp:s.armor?170:100,shirt:'#2f5a3a',pants:'#1d1d22',hair:'#1b1b1b',alert:0,sp:rnd(70,90)});
+        if(s.armor)e.vest=1;st.list.push(e);}st.n=st.list.length;},
+    upd(s,st){let alive=0;for(const e of st.list){if(e.gone&&e.st!=='dead')continue;if(e.st==='dead'||e.st==='hurt'||e.gone)continue;alive++;tg(e.x,e.y,'kill','#ff4a4a');}
+      const f=focus();if(D2(f.x,f.y,st.c.x,st.c.y)>480*480&&alive===st.n)tg(st.c.x,st.c.y);
+      objHint=`${s.msg}: ${st.n-alive} su ${st.n}`;return alive===0?1:0;}},
+  /* elicottero nemico da abbattere */
+  heli:{init(s,st){const p0=PT(s.site),a=R()*TAU,c=mkCar('elicottero',p0.x+Math.cos(a)*600,p0.y+Math.sin(a)*600,0,'#1d1d22');c.drv='ai';c.z=230;c.tzH=230;c.mis=MS;c.target=true;c.keep=true;c.hp=c.t.hp*1.6;c.maxHp=c.hp;
+      c.ai={mode:'heli',cx:p0.x,cy:p0.y,a,fireT:3};st.c=c;},
+    upd(s,st){const c=st.c;if(c.dead){if(!st.t){st.t=gt;toast('Colpito! Sta precipitando',1800);}return gt-st.t>2.2?1:0;}if(c.gone)return'È volato via';tg(c.x,c.y,'kill','#ff4a4a');
+      objHint=`${s.msg} (${Math.round(c.hp/c.maxHp*100)}%)${P.ammo.lanciarazzi>0?'':' · compra razzi in armeria'}`;return 0;}}};
+function aiGoto(c,dt){const ai=c.ai;const d=Math.hypot(ai.tx-c.x,ai.ty-c.y);if(d<150||ai.arrived){ai.arrived=true;c.steer=0;c.thr=c.vf>8?-1:0;c.hb=true;return;}
+  if(!c.mis){navTo(c,dt,ai.F,ai.tx,ai.ty,d<320?130:ai.cruise);return;}
+  // guida da missione: tiene la destra e non resta fermo per sempre dietro a un ostacolo
+  let g=(d<320&&los(c.x,c.y,ai.tx,ai.ty))?{x:ai.tx,y:ai.ty}:(fieldStep(ai.F,c.x,c.y,3)||{x:ai.tx,y:ai.ty});
+  if(d>320){const dx=g.x-c.x,dy=g.y-c.y,l=Math.hypot(dx,dy)||1;g={x:g.x-dy/l*24,y:g.y+dx/l*24};}
+  const ad=Math.abs(steerTo(c,g.x,g.y,2.6));let vmax=d<320?130:ai.cruise;if(ad>.9)vmax=Math.min(vmax,150);
+  const ob=obstacleAhead(c,40+Math.max(0,c.vf)*.45,true);
+  if(ob&&!ob.o.gone&&!(ai.push>0)){vmax=Math.min(vmax,Math.max(0,(ob.g-12)*1.6));ai.blockT=(ai.blockT||0)+dt;if(ai.blockT>2.4){ai.push=1.5;ai.blockT=0;if(gt-(ai.hornT||0)>2){ai.hornT=gt;sfxHorn(c.x,c.y);}}}else ai.blockT=Math.max(0,(ai.blockT||0)-dt);
+  if(ai.push>0)ai.push-=dt;c.hb=false;c.thr=clamp((vmax-c.vf)/50,-1,1);
+  if(c.thr>.3&&Math.abs(c.vf)<12&&!(ob&&!(ai.push>0))){ai.stuck+=dt;if(ai.stuck>1.4){ai.rev=.8;ai.stuck=0;}}else ai.stuck=Math.max(0,ai.stuck-dt);
+  if(ai.rev>0){ai.rev-=dt;c.thr=-1;c.steer=-c.steer;}}
 function aiRace(c,dt){const ai=c.ai;if(ai.hold||ai.k>=ai.pts.length){c.thr=0;c.hb=true;c.steer=0;return;}
   const p=ai.pts[ai.k];if(D2(c.x,c.y,p.x,p.y)<115*115){ai.k++;if(ai.k>=ai.pts.length){c.thr=0;return;}}
   const q=ai.pts[ai.k];let g=null;if(D2(c.x,c.y,q.x,q.y)<420*420&&los(c.x,c.y,q.x,q.y))g=q;else g=fieldStep(ai.F[ai.k],c.x,c.y,3)||q;
@@ -1865,6 +2179,25 @@ function aiRace(c,dt){const ai=c.ai;if(ai.hold||ai.k>=ai.pts.length){c.thr=0;c.h
   const ob=obstacleAhead(c,60+vf*.25);if(ob&&ob.g<30&&!ob.o.mis){c.steer=clamp(c.steer+(R()<.5?.6:-.6),-1,1);}
   if(c.thr>0&&cspd(c)<18){ai.stuck+=dt;if(ai.stuck>1){ai.rev=.8;ai.stuck=0;}}else ai.stuck=Math.max(0,ai.stuck-dt*.5);
   if(ai.rev>0){ai.rev-=dt;c.thr=-1;c.steer=-c.steer;c.hb=false;}}
+/* elicottero nemico: gira intorno alla zona, si avvicina e il mitragliere spara */
+function aiHeli(c,dt){const ai=c.ai,f=focus();if(!c.drv)return;const d=Math.hypot(f.x-c.x,f.y-c.y);let tx,ty;
+  if(d<1400){ai.a+=dt*.35;tx=f.x+Math.cos(ai.a)*330;ty=f.y+Math.sin(ai.a)*330;}else{ai.a+=dt*.2;tx=ai.cx+Math.cos(ai.a)*500;ty=ai.cy+Math.sin(ai.a)*500;}
+  const dx=tx-c.x,dy=ty-c.y,l=Math.hypot(dx,dy)||1,k=Math.min(1,l/220);c.ix=dx/l*k*.55;c.iy=dy/l*k*.55;c.thr=1;c.down=false;
+  ai.fireT-=dt;if(d<520&&!P.dead&&ai.fireT<=0){ai.fireT=.16;if((gt*.6|0)%2===0){const a=Math.atan2(f.y-c.y,f.x-c.x)+rnd(-.12,.12);shoot(c.x+Math.cos(a)*30,c.y+Math.sin(a)*30,a,{dmg:7,spd:1300,life:.5},'E',true);if(R()<.3)sfxShot(.5,c.x,c.y);}}}
+/* nemici a piedi */
+function enemyBrain(p,dt){if(P.dead){p.moving=false;p.aim=false;return;}const f=P.car?P.car:P.ped,d=Math.hypot(f.x-p.x,f.y-p.y),see=d<520&&los(p.x,p.y,f.x,f.y)&&(P.car||P.ped.inB==null||P.ped.inB===p.inB);
+  if(!p.alert){if(see&&d<380||p.hp<(p.vest?170:100)){p.alert=1;say(p,pick(['Eccolo!','È lui, sparate!','Fermo lì!','Ci attaccano!']),2);for(const q of peds)if(q.enemy&&q.mis===p.mis&&D2(q.x,q.y,p.x,p.y)<400*400)q.alert=1;}
+    else{p.moving=true;p.t=(p.t||0)-dt;if(p.t<=0||p.gx==null){p.t=rnd(2,5);p.gx=p.hx+rnd(-60,60);p.gy=p.hy+rnd(-60,60);}const dd=stepTo(p,p.gx,p.gy,38,dt);if(dd<8||p.blk>1){p.moving=false;p.gx=null;}return;}}
+  // il bersaglio più vicino: tu o uno dei tuoi
+  let tx=f.x,ty=f.y,td=d;for(const q of peds){if(!q.hench||isDown(q))continue;const dq=Math.hypot(q.x-p.x,q.y-p.y);if(dq<td&&dq<300&&los(p.x,p.y,q.x,q.y)){td=dq;tx=q.x;ty=q.y;}}
+  const vis=td<560&&los(p.x,p.y,tx,ty);p.a=Math.atan2(ty-p.y,tx-p.x);
+  if(vis){p.aim=true;const want=p.weap==='fucile'?110:p.weap==='cecchino'?420:220;
+    if(td>want+60){p.moving=true;stepTo(p,tx,ty,p.sp,dt);}else if(td<want-80){p.moving=true;const r=stepTo(p,p.x-(tx-p.x),p.y-(ty-p.y),p.sp*.7,dt);}
+    else{p.moving=true;const sx=-Math.sin(p.a)*(p.id%2?1:-1),sy=Math.cos(p.a)*(p.id%2?1:-1);if(pedMove(p,sx*45,sy*45,dt))p.id++;p.a=Math.atan2(ty-p.y,tx-p.x);}
+    p.shootT=(p.shootT==null?rnd(.6,1.6):p.shootT)-dt;if(p.shootT<=0){const W=WEAP[p.weap]||WEAP.pistola,auto=p.weap==='mitra'||p.weap==='assalto';p.shootT=(auto?1.5:p.weap==='cecchino'?2.6:1.1)+rnd(.2,.9);
+      const burst=auto?3:1,dmg=p.weap==='cecchino'?22:auto?5:p.weap==='fucile'?4:8;for(let k=0;k<burst;k++)setTimeout(()=>{if(isDown(p)||p.gone||P.dead)return;const a=Math.atan2(ty-p.y,tx-p.x)+rnd(-.1,.1)*(1+td/260);
+        if(W.pel){for(let j=0;j<5;j++)shoot(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,a+rnd(-W.spr,W.spr),{dmg,spd:W.spd,life:W.life},'E',j>0);}else shoot(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,a,{dmg,spd:W.spd||1300,life:W.life||.45},'E');},k*120);}}
+  else{p.aim=false;if(td<900){p.moving=true;const dd=stepTo(p,tx,ty,p.sp,dt);if(p.blk>1.4){p.blk=0;p.hx=p.x;p.hy=p.y;p.gx=p.x+rnd(-80,80);p.gy=p.y+rnd(-80,80);}}else p.moving=false;}}
 /* ---------------- TAXI ---------------- */
 const taxi={st:'idle',ped:null,dest:null,t:0,cool:3,done:0,d0:0};
 function sidewalkSpot(rmin,rmax){const f=focus();for(let k=0;k<60;k++){const a=R()*TAU,r=rnd(rmin,rmax),x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r,tx=Math.floor(x/T),ty=Math.floor(y/T);
@@ -1883,12 +2216,12 @@ function taxiUpd(dt){const inTaxi=P.car&&P.car.type==='taxi'&&MODE==='play';
     else if(taxi.t<=0)taxiLost('Troppo lento: il cliente è sceso');}}
 function taxiLost(msg){if(taxi.ped&&!taxi.ped.gone){taxi.ped.kind='civ';taxi.ped.st='flee';taxi.ped.t=2;taxi.ped.fx=taxi.ped.x;taxi.ped.fy=taxi.ped.y+1;}taxi.ped=null;taxi.st='idle';taxi.cool=4;if(!MS){showTimer(null);setObj('');}if(msg)toast(msg,2000);}
 /* ---------------- LUOGHI: contatti, carrozzeria, armeria ---------------- */
-let siteIn=null;
-function siteInside(){const f=focus();for(const k in SITES){const s=SITES[k];if(s.k==='contact'&&(s.d>S.unlock||s.d===0&&!storyOK()))continue;if(s.k!=='contact'&&s.k!=='paint'&&s.k!=='gun')continue;if(D2(f.x,f.y,s.x,s.y)<s.r*s.r)return s;}return null;}
+let siteIn=null;const GIVSITE={k:'contact',giver:1};
+function siteInside(){const f=focus();const m=!MS&&curM();if(m&&m.at==='site'){const p=giverPt(m);if(p&&D2(f.x,f.y,p.x,p.y)<(p.r||60)**2*(p.I?1.6:1))return GIVSITE;}
+  for(const k in SITES){const s=SITES[k];if(s.k!=='paint'&&s.k!=='gun')continue;if(D2(f.x,f.y,s.x,s.y)<s.r*s.r)return s;}return null;}
 function sitesUpd(){const inside=siteInside();if(inside!==siteIn){siteIn=inside;if(inside)enterSite(inside);}}
 function enterSite(s){
-  if(s.k==='contact'){const c=CONTACTS[s.key];if(MS){toast(c.n+': «Prima finisci quello che stai facendo.»',2200);return;}
-    const i=S.mi[c.d];if(i>=MIS[c.d].length){toast(c.n+': «Per ora niente. Goditi la città.»',2400);return;}briefing(c,i);}
+  if(s.k==='contact'){if(MS)return;const m=curM();if(m)briefing(m,S.cmp|0,false);}
   else if(s.k==='paint'){if(!P.car){toast("In carrozzeria si entra con un'auto",1800);return;}const cost=400;
     if(S.money<cost){toast('Riparazione e vernice: servono $ '+fmt(cost),2000);return;}
     const c=P.car,cols=c.t.cols.filter(x=>x!==c.col);addMoney(-cost,true);c.hp=c.t.hp;c.fire=0;if(cols.length)c.col=pick(cols);
@@ -1901,6 +2234,7 @@ function pickupsUpd(){const f=focus();
     else if(p.kind==='cash'){addMoney(p.amt);floatText(p.x,p.y-20,'+ $ '+fmt(p.amt));p.t=gt+120;}
     else if(p.kind==='health'){if(P.hp>=100)continue;P.hp=100;p.t=gt+60;sfxPick();toast('Salute al massimo',1200);}
     else if(p.kind==='armor'){if(P.armor>=100)continue;P.armor=100;p.t=gt+60;sfxPick();toast('Giubbotto antiproiettile',1200);}
+    else if(p.kind==='weap'){if(P.car)continue;const W=WEAP[p.w];P.ammo[p.w]=(P.ammo[p.w]||0)+(W.melee?1:PRICE[p.w][1]);P.weap=p.w;p.t=gt+600;sfxPick();toast(W.n+' trovata!',1800);hudWeapon();}
     else if(p.kind==='pistola'||p.kind==='mitra'){if(P.car)continue;P.ammo[p.kind]+=p.kind==='pistola'?24:90;if(P.weap==='pugni')P.weap=p.kind;p.t=gt+80;sfxPick();toast(WEAP[p.kind].n+' presa',1200);hudWeapon();}}}
 
 /* ---------------- AUDIO: tutto sintetizzato (motore, sirene, colpi, radio con musica originale generata) ---------------- */
@@ -1923,9 +2257,9 @@ function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}
   radioInit();}
 let amb=null;
 function sfxVol(x,y,base){if(!AC||!S.set.sfx)return 0;const d=Math.hypot(x-cam.x,y-cam.y);return base*clamp(1-d/1400,0,1);}
-function noise(v,dur,ft,f0,f1,q){if(!AC||v<=.003)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ft;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q||1;
+function noise(v,dur,ft,f0,f1,q){if(!AC||!(v>.003))return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ft;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q||1;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(SG);s.start(t,Math.random()*.5);s.stop(t+dur+.05);}
-function tone(v,f0,f1,dur,type,delay){if(!AC||v<=.003)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+function tone(v,f0,f1,dur,type,delay){if(!AC||!(v>.003))return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(SG);o.start(t);o.stop(t+dur+.05);}
 function sfxCrash(imp,x,y){const v=sfxVol(x,y,Math.min(.55,imp/700));noise(v,.28,'bandpass',900,250,.8);tone(v*.6,120,50,.2,'triangle');}
 function sfxShot(k,x,y){const v=sfxVol(x,y,.32*k);noise(v,.09,'highpass',1800,600);tone(v*.8,160,60,.08,'square');}
@@ -2045,21 +2379,12 @@ function openModal(html,o){$('mdc').innerHTML=html;$('mdc').className='card'+(o&
   const b=$('mdc').querySelector('button');if(b&&!(o&&o.nofocus))setTimeout(()=>{try{b.focus({preventScroll:true});}catch(e){}},50);}
 function closeModal(){$('md').hidden=true;modalOpen=false;const f=modalOnClose;modalOnClose=null;if(f)f();}
 $('md').addEventListener('pointerdown',e=>{if(e.target.id==='md'&&!$('mdc').querySelector('[data-nodismiss]'))closeModal();});
-function briefing(c,i){const m=MIS[c.d][i];
-  openModal(`<div class="who"><div class="av" style="background:${c.col}">${c.ini}</div><div><b>${esc(c.n)}</b><span>${esc(c.role)} · lavoro ${i+1} di ${MIS[c.d].length}</span></div></div>
-  <h2>${esc(m.t)}</h2><p class="quote">«${esc(m.b)}»</p><p>Paga: <span class="rew">$ ${fmt(m.rew)}</span></p>
-  <div class="row"><button class="btn sec" id="mNo" type="button">Più tardi</button><button class="btn" id="mYes" type="button">Accetto</button></div>`);
-  $('mNo').onclick=closeModal;$('mYes').onclick=()=>{closeModal();startMission(c.d,i);};}
 const SHOP=[{k:'pistola',n:'Pistola',d:'24 colpi',p:400,ic:IC.pistola,f(){P.ammo.pistola+=24;if(P.weap==='pugni')P.weap='pistola';}},
   {k:'mitra',n:'Mitraglietta',d:'90 colpi, spara a raffica',p:1800,ic:IC.mitra,f(){P.ammo.mitra+=90;P.weap='mitra';}},
   {k:'fucile',n:'Fucile a pompa',d:'18 colpi, rosa larga a corta distanza',p:1200,ic:IC.fucile,f(){P.ammo.fucile+=18;P.weap='fucile';}},
   {k:'granate',n:'Granate',d:'5 granate, si lanciano verso il bersaglio',p:900,ic:IC.granate,f(){P.ammo.granate+=5;if(P.weap==='pugni')P.weap='granate';}},
   {k:'armor',n:'Giubbotto antiproiettile',d:'assorbe gran parte dei danni',p:600,ic:'<path fill="currentColor" d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/>',f(){P.armor=100;}},
   {k:'med',n:'Kit medico',d:'salute al massimo',p:250,ic:'<path fill="currentColor" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',f(){P.hp=100;}}];
-function shopModal(){const draw=()=>{openModal(`<h2>Armeria</h2><p class="sub">Paghi in contanti, nessuna domanda. Hai <b style="color:var(--gold)">$ ${fmt(S.money)}</b>.</p>
-  <div class="list">${SHOP.map((s,i)=>`<button class="opt" type="button" data-i="${i}" ${S.money<s.p?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22">${s.ic}</svg></span><span><b>${s.n}</b><span>${s.d}</span></span><span class="pr">$ ${fmt(s.p)}</span></button>`).join('')}</div>
-  <div class="row"><button class="btn sec" id="shM" type="button">Accessori armi</button><button class="btn sec" id="shX" type="button">Esci</button></div>`);$('shM').onclick=wmodsModal;
-  $('mdc').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const s=SHOP[+b.dataset.i];if(S.money<s.p)return;addMoney(-s.p,true);const before=P.ammo[s.k]||0;s.f();if(S.wmods&&S.wmods[s.k]&&S.wmods[s.k].ext&&P.ammo[s.k]>before)P.ammo[s.k]+=Math.round((P.ammo[s.k]-before)*.5);sfxCash();hudWeapon();save();draw();});$('shX').onclick=closeModal;};draw();}
 function pauseModal(){if(MODE!=='play')return;sfxDoor();
   openModal(`<h2>Pausa</h2><div class="list">
   <button class="btn wide" id="pR" type="button">Riprendi</button>
@@ -2075,9 +2400,9 @@ function mapModal(){openModal(`<div class="mapw"><div id="mapbox" style="positio
   $('mX').onclick=()=>{closeModal();pauseModal();};
   const land=innerWidth>innerHeight,cw=$('mdc').clientWidth-36,aw=land?cw-190:cw,ah=land?innerHeight-70:innerHeight-300;
   const w=Math.round(Math.max(200,aw)),h=Math.round(Math.max(200,ah)),c=$('mapc');c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);
-  const fit=Math.min(w/MW,h/MH),f=focus();if(!MAPV)MAPV={k:fit,cx:f.x/T,cy:f.y/T};MAPV.k=Math.max(fit,Math.min(MAPV.k,12));
+  const fit=Math.min(w/MW,h/MH),f=focus();if(!MAPV)MAPV={k:Math.max(fit,Math.min(4,fit*5)),cx:f.x/T,cy:f.y/T};MAPV.k=Math.max(fit,Math.min(MAPV.k,12));
   const draw=()=>{const g=c.getContext('2d'),K=MAPV.k;MAPV.cx=clamp(MAPV.cx,w/2/K,Math.max(w/2/K,MW-w/2/K));MAPV.cy=clamp(MAPV.cy,h/2/K,Math.max(h/2/K,MH-h/2/K));
-    const ox=MW*K<w?(w-MW*K)/2:w/2-MAPV.cx*K,oy=MH*K<h?(h-MH*K)/2:h/2-MAPV.cy*K;MAPV.ox=ox;MAPV.oy=oy;constX=x=>ox+x/T*K,Y=y=>oy+y/T*K;
+    const ox=MW*K<w?(w-MW*K)/2:w/2-MAPV.cx*K,oy=MH*K<h?(h-MH*K)/2:h/2-MAPV.cy*K;MAPV.ox=ox;MAPV.oy=oy;const X=x=>ox+x/T*K,Y=y=>oy+y/T*K;
     g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#1d4864';g.fillRect(0,0,w,h);g.imageSmoothingEnabled=K<2;g.drawImage(mini,ox,oy,MW*K,MH*K);
     DIST.forEach(D=>{const nm=D.n.toUpperCase(),fs=Math.min(26,(D.x1-D.x0)*K/(nm.length*.55));if(fs<9)return;g.font=`400 ${fs}px 'Bebas Neue',sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';
       const lx=ox+(D.x0+D.x1)/2*K,ly=oy+(D.town?D.y0-1:D.y0+5)*K+fs*.4;g.strokeText(nm,lx,ly);g.fillStyle=D.col;g.fillText(nm,lx,ly);});
@@ -2091,11 +2416,12 @@ function mapModal(){openModal(`<div class="mapw"><div id="mapbox" style="positio
   let drag=null;c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,m:0};c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(!drag)return;drag.m+=Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y);MAPV.cx-=(e.clientX-drag.x)/MAPV.k;MAPV.cy-=(e.clientY-drag.y)/MAPV.k;drag.x=e.clientX;drag.y=e.clientY;draw();};
   c.onpointerup=e=>{if(drag&&drag.m<8){const r=c.getBoundingClientRect(),wx=(e.clientX-r.left-MAPV.ox)/MAPV.k*T,wy=(e.clientY-r.top-MAPV.oy)/MAPV.k*T;if(wx>0&&wy>0&&wx<MW*T&&wy<MH*T){gpsSet(wx,wy);gpsT=0;gpsUpd(1);draw();}}drag=null;};$('mGc').onclick=()=>{gpsClear();draw();};
   c.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.25:.8);};}
-function statsModal(){const st=S.st,nc=pickups.filter(p=>p.kind==='case').length,tot=MIS.reduce((a,m)=>a+m.length,0);
-  const ml=MIS.map((list,d)=>{const c=CONTACTS[CBYD[d]];return`<div style="font-weight:800;color:${c.col};margin-top:6px">${esc(c.n)} · ${esc(DIST[d].n)}</div>`+list.map((m,i)=>{const cls=d>S.unlock?'lock':i<S.mi[d]?'ok':i===S.mi[d]?'cur':'';return`<div class="${cls}"><i></i>${esc(m.t)}${d>S.unlock?' (prima finisci i lavori precedenti)':''}</div>`;}).join('');}).join('');
+function statsModal(){const st=S.st,nc=pickups.filter(p=>p.kind==='case').length,tot=CAMP.length,cur=S.cmp|0;
+  let ml='';for(let c=1;c<CHAP.length;c++){const list=CAMP.map((m,i)=>[m,i]).filter(q=>q[0].ch===c);if(!list.length)continue;const w=WHO[list[0][0].who];
+    ml+=`<div style="font-weight:800;color:${w.col};margin-top:6px">Capitolo ${c} · ${esc(CHAP[c])}</div>`+list.map(([m,i])=>`<div class="${i<cur?'ok':i===cur?'cur':'lock'}"><i></i>${esc(m.t)} <small style="opacity:.6">· ${esc(WHO[m.who].n)}</small></div>`).join('');}
   const hh=Math.floor(st.time/3600),mm=Math.floor(st.time%3600/60);
-  openModal(`<h2>Lavori</h2><div class="mlist">${ml}</div><h2>Statistiche</h2><div class="stats">
-  <span>Lavori fatti</span><b>${S.mi[0]+S.mi[1]+S.mi[2]} su ${tot}</b><span>Valigette trovate</span><b>${S.got.length} su ${nc}</b>
+  openModal(`<h2>Storia</h2><div class="mlist">${ml}</div><h2>Statistiche</h2><div class="stats">
+  <span>Missioni fatte</span><b>${Math.min(cur,tot)} su ${tot}</b><span>Valigette trovate</span><b>${S.got.length} su ${nc}</b>
   <span>Auto rubate</span><b>${fmt(st.cars)}</b><span>Pedoni investiti</span><b>${fmt(st.peds)}</b><span>Fughe riuscite</span><b>${fmt(st.fuga)}</b>
   <span>Arresti</span><b>${fmt(st.arr)}</b><span>Volte in ospedale</span><b>${fmt(st.osp)}</b><span>Corse in taxi</span><b>${fmt(st.taxi)}</b>
   <span>Feriti soccorsi</span><b>${fmt(st.soccorsi||0)}</b><span>Criminali fermati</span><b>${fmt(st.vig||0)}</b><span>Salti</span><b>${fmt(st.salti||0)} · rampe ${S.jumps.length} su ${RAMPS.length}</b><span>Lampioni abbattuti</span><b>${fmt(st.lampioni||0)}</b>
@@ -2121,19 +2447,20 @@ function applySettings(){QDPR=S.set.q==='lo'?1.25:2;resize();if(SG)SG.gain.value
 function helpModal(back){const touch=!document.body.classList.contains('desk');
   openModal(`<h2>Comandi</h2>${touch?`<div class="keys"><kbd>Joystick</kbd><span>a sinistra: cammini; in auto punti la direzione (o sterzi, in modalità Volante)</span>
   <kbd>ENTRA / ESCI</kbd><span>sali sull'auto più vicina, anche se c'è qualcuno al volante</span><kbd>SPARA / PUGNO</kbd><span>a piedi; mira da sola sul bersaglio più vicino</span>
-  <kbd>FRENO</kbd><span>in auto: freno a mano per le derapate</span><kbd>Arma e radio</kbd><span>toccale in alto a sinistra per cambiarle</span></div>`:''}
-  <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>X</kbd><span>azione: parla, compra, dormi, bevi, pesca, gioca</span><kbd>N</kbd><span>nitro (se montato)</span><kbd>I</kbd><span>zaino</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
+  <kbd>FRENO</kbd><span>in auto: freno a mano per le derapate</span><kbd>Arma e radio</kbd><span>tocca l’arma in alto per scegliere tra quelle che hai; tocca la radio per cambiare stazione</span><kbd>Radar</kbd><span>toccalo per aprire la mappa</span></div>`:''}
+  <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma (o tocca l’arma in alto)</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>X</kbd><span>azione: parla, compra, dormi, bevi, pesca, gioca</span><kbd>N</kbd><span>nitro (se montato)</span><kbd>I</kbd><span>zaino</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
+  <p class="sub"><b>Missioni.</b> L’obiettivo è sempre scritto in alto, e la freccia gialla ti porta dove serve. Le missioni arrivano per telefono (se l’hai rimandata, tocca la scritta in alto) o dai contatti segnati sulla mappa con una lettera: entra nel cerchio per parlarci. La mappa si apre toccando il radar: tocca un punto per farti guidare. Le missioni di prova si possono saltare; dopo tre tentativi falliti puoi saltare anche le altre, con metà paga.</p>
   <p class="sub"><b>Polizia.</b> Gli agenti ti vedono solo se hanno la visuale libera. Quando ti perdono di vista le stelle lampeggiano e vanno a cercarti dove ti hanno visto l'ultima volta: gira dietro agli edifici o entra in un locale e resta nascosto qualche secondo, e le stelle spariscono. Un reato senza testimoni resta impunito; se un passante ti vede, chiama la polizia (e se lo fermi prima, niente stelle). La carrozzeria ripara l'auto e ti toglie la polizia di dosso.</p>
-  <p class="sub"><b>Vita di tutti i giorni.</b> Sotto la salute ci sono fame, sete ed energia: scendono col tempo, e se fame o sete arrivano a zero perdi salute. Mangi e bevi nei bar, nei ristoranti e nei negozi (o con quello che hai nello zaino), alle fontane bevi gratis, dormi a casa tua o in hotel. Quando puoi fare qualcosa compare un pulsante verde in basso. Lo zaino (in alto a sinistra) tiene gli oggetti: zaini più grandi nei negozi di sport. Hai già una casa vicino al Bar del Molo; le altre case con il cartello VENDESI si possono comprare. Nei locali puoi anche lavorare a turni, in banca versare i soldi, con la canna pescare vicino all'acqua e col telefono chiamare un taxi.</p>
+  <p class="sub"><b>Vita di tutti i giorni.</b> Sotto la salute ci sono fame, sete ed energia: scendono col tempo, e se fame o sete arrivano a zero perdi salute. Mangi e bevi nei bar, nei ristoranti e nei negozi (o con quello che hai nello zaino), alle fontane bevi gratis, dormi a casa tua o in hotel. Quando puoi fare qualcosa compare un pulsante verde in basso. Lo zaino (in alto a sinistra) tiene gli oggetti: zaini più grandi nei negozi di sport. Negli appartamenti dei condomini si va in affitto; le case con il cartello VENDESI si comprano. Nei locali puoi anche lavorare a turni, in banca versare i soldi, con la canna pescare vicino all'acqua e col telefono chiamare un taxi.</p>
   <p class="sub"><b>Volare e navigare.</b> Elicottero: il joystick (o le frecce) lo sposta e sale da solo; tieni premuto SCENDI (o Spazio) per atterrare. Aereo: accelera sulla pista finché decolla, il joystick sterza; ATTERRA lo fa scendere: tocca terra piano e su un terreno piatto. Se scendi in volo apri il paracadute. Le barche si guidano come le auto; in acqua nuoti, ma consumi energia.</p>
   <p class="sub"><b>Edifici.</b> A piedi puoi entrare da ogni porta: bar e ristoranti (salute), supermercati e negozi, ospedale (cure), hotel (dormi fino al mattino e la polizia ti perde), armeria, banca, uffici, case. Fermati sul cerchio verde davanti al bancone per comprare; con un'arma in mano puoi tentare una rapina.</p>
   <button class="btn wide" id="hX" type="button">Ho capito</button>`);$('hX').onclick=()=>{closeModal();if(back)back();};}
-function introModal(){openModal(`<div class="who"><div class="av" style="background:#ff9a2e">V</div><div><b>Benvenuto a Città Rovente</b><span>una città, tre paesi, campagna, montagna, lago e mare</span></div></div>
-  <p class="quote">Sei arrivato con il traghetto della sera, senza un soldo. Qui chi ha un'auto veloce e pochi scrupoli fa strada.</p>
-  <p>Prima rimettiti in piedi: in alto trovi gli obiettivi di tutti i giorni (mangiare, parlare con la gente, lavorare, dormire a casa, risparmiare). Poi la Volpe, al Bar del Molo, avrà un lavoro per te. Tieni d'occhio fame, sete ed energia sotto la salute: hai una piccola casa vicino al bar, segnata in verde sulla mappa.</p>
-  <button class="btn wide" id="iGo" type="button">Si parte</button>`,{onClose:()=>{}});$('iGo').onclick=()=>{closeModal();S.intro=1;save();};}
-function endingModal(){const st=S.st;openModal(`<h2>Città Rovente è tua</h2><p class="quote">«Ha fatto un bel lavoro. La barca è sua, se la vuole. Ma qualcosa mi dice che resterà.» Il Dottore</p>
-  <p>Hai finito tutti i lavori. La città resta aperta: cerca le valigette che mancano, fai corse in taxi o semina la polizia per sport.</p>
+function introModal(){openModal(`<div class="who"><div class="av" style="background:#e0b46b">G</div><div><b>Benvenuto a Città Rovente</b><span>una città, quattro paesi, campagna, montagna, lago, mare e un’isola</span></div></div>
+  <p class="quote">Sei arrivato con il traghetto della sera, con una valigia e pochi spiccioli. Lo zio Gino ti aspetta al Bar del Molo.</p>
+  <p>Le prime missioni ti insegnano a vivere qui: mangiare, trovare casa, dormire, lavorare, comprare, guidare, parlare con la gente. Poi arrivano i lavori veri… e i debiti con il Corvo. Le missioni arrivano per telefono o dai contatti segnati sulla mappa con una lettera; l’obiettivo è sempre scritto in alto.</p>
+  <button class="btn wide" id="iGo" type="button">Si parte</button>`,{onClose:()=>{}});$('iGo').onclick=()=>{closeModal();S.intro=1;ring.t=1.5;save();};}
+function endingModal(){const st=S.st;openModal(`<h2>Città Rovente è tua</h2><p class="quote">«Il Corvo non vola più. Nessuno ti chiederà altri soldi. Resta pure sull’isola finché vuoi… ma qualcosa mi dice che tornerai in città.» Il Capitano</p>
+  <p>Hai finito la storia. La città resta aperta: compra case, elabora auto, cerca le valigette che mancano, lavora, gioca nei bar o semina la polizia per sport.</p>
   <div class="stats"><span>Soldi</span><b>$ ${fmt(S.money)}</b><span>Valigette</span><b>${S.got.length} su ${pickups.filter(p=>p.kind==='case').length}</b><span>Auto rubate</span><b>${fmt(st.cars)}</b></div>
   <button class="btn wide" id="eX" type="button">Continua a giocare</button>`);$('eX').onclick=closeModal;sfxWin();}
 /* ---------------- COMANDI: joystick, pulsanti, tastiera ---------------- */
@@ -2148,7 +2475,7 @@ document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.b;
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}IN[k]=true;b.classList.add('on');if(k==='B')IN.bPress=true;initAudio();desk(false);});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{IN[k]=false;b.classList.remove('on');});
   b.addEventListener('contextmenu',e=>e.preventDefault());});
-$('wpn').onclick=()=>{cycleWeapon();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
+$('wpn').onclick=()=>{if(MODE==='play'&&!modalOpen)weaponPicker();};$('radarW').onclick=()=>{if(MODE==='play'&&!modalOpen)mapModal();};$('obj').onclick=()=>{if(MODE==='play'&&!modalOpen&&!MS&&curM()&&curM().at!=='site')phoneRing();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
 $('pause').onclick=()=>{if(!modalOpen)pauseModal();};
 function cycleWeapon(){const list=['pugni'].concat(Object.keys(WEAP).filter(w=>w!=='pugni'&&P.ammo[w]>0));const i=list.indexOf(P.weap);P.weap=list[(i+1)%list.length];hudWeapon();sfxDoor();}
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hb',KeyF:'fire',ControlLeft:'fire',ControlRight:'fire',ShiftLeft:'walk'};
@@ -2162,15 +2489,14 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='5.0',GAME_NEWS=[
-  'Strade curve e un’autostrada a quattro corsie ad anello con svincoli, ponti e un lungo ponte sul mare fino all’Isola Smeralda; campi dalle forme irregolari; mappa ancora più grande',
-  'Traffico più educato: tiene la corsia, rallenta in curva, sorpassa in autostrada, dà la precedenza, mette le frecce e accende gli stop',
-  'Navigatore: tocchi un punto della mappa e il percorso compare sul radar, con una freccia che ti guida',
-  'Si parla con tutti: indicazioni, lavoretti di consegna, offrire da bere, minacciare, insultare. Correndo butti a terra chi urti. Scagnozzi da assumere: ti seguono, salgono in auto se ci sono posti e ti difendono',
-  'Nuoto, barche (gommone, motoscafo, moto d’acqua, barca a vela, yacht), elicotteri e aerei con decollo e atterraggio, paracadute',
-  'Minigiochi: biliardo, freccette, slot, blackjack, tiro a segno, rigori, mattoncini, allenamento e mungitura a ritmo, turno in cassa; attività in chiese, commissariati, stadio, aeroporto, campeggio e lidi',
-  'Otto armi nuove con silenziatore, mirino, caricatore esteso e verniciatura; elaborazioni dell’auto (motore, blindatura, nitro, vernice, neon) e garage di casa; vestiti e guardaroba; appartamenti in affitto, case da vendere, bollette',
-  'Ferite: perdi sangue e zoppichi; orme e tracce sulla terra, sulla sabbia e sulla neve; erba e cespugli che si muovono; un primo capitolo di vita normale prima di finire nei guai'];
+const GAME_VER='6.0',GAME_NEWS=[
+  'Storia nuova in sette capitoli e 53 missioni: le prime ti insegnano a vivere in città (mangiare, affittare casa, dormire, lavorare, lo zaino, parlare, guidare, i giochi del bar, la banca, i vestiti)',
+  'Poi il lavoro onesto per Consegne Lampo, i debiti con il Corvo, la Volpe, Nina, il Dottore, il Capitano e la resa dei conti. Le missioni arrivano per telefono o dai contatti segnati con una lettera; quelle di prova si possono saltare',
+  'Corretto il pedinamento che restava bloccato al deposito container: ora chi segui arriva sempre e, se si incastra, si sblocca da solo',
+  'Corretta la mappa, che in certi casi restava vuota; ora si apre toccando il radar',
+  'Oltre 45 armi: lanciarazzi che aggancia i mezzi, lanciagranate, lanciafiamme, minigun, mitragliatrice, balestra, taser, pistola lanciarazzi, katana, ascia, machete, molotov, bombe adesive, fumogeni, fuochi d’artificio e molte altre; armeria divisa per categorie; tocca l’arma in alto per sceglierla; alcune armi sono nascoste in giro per la mappa',
+  'Scontri a fuoco con i Gabbiani armati e un elicottero nemico da abbattere',
+  'Ambiente più vivo: ombre delle nuvole, stormi, piccioni che si alzano in volo, farfalle e lucciole, neve sui monti, fumo dai comignoli, foglie, schiuma e riflessi sull’acqua, acqua bassa turchese, grano mosso dal vento, luci rosse sui grattacieli'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;
@@ -2208,17 +2534,19 @@ function drawCar(c){const s=carSprite(c.type,c.col,c.dead),z=c.z||0,sc=1+z/320;l
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(2,-1.5,1.8,0,TAU);ctx.fill();ctx.fillStyle=pp?pp.skin:'#e2a57e';ctx.beginPath();ctx.arc(8,-5,2.2,0,TAU);ctx.arc(8,5,2.2,0,TAU);ctx.fill();}
   ctx.restore();ctx.globalAlpha=1;drawRotor(c);if(c===P.car)drawPax(c);}
 function drawParts(top){for(const p of parts){if(!inView(p.x,p.y,60))continue;const k=p.t/p.life;
-  if(top!==(p.ty==='text'||p.ty==='hsmoke')||p.ty==='fire'||p.ty==='flash')continue;
+  if(top!==(p.ty==='text'||p.ty==='hsmoke'||p.ty==='cspark'||p.ty==='leaf')||p.ty==='fire'||p.ty==='flash')continue;
   if(p.ty==='smoke'){ctx.fillStyle=`rgba(60,58,62,${(p.a0||.45)*(1-k)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.fill();}
   else if(p.ty==='water'){ctx.fillStyle=`rgba(190,230,255,${.75*(1-k)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(1+k),0,TAU);ctx.fill();}
   else if(p.ty==='blood'){ctx.fillStyle=`rgba(130,8,14,${1-k*.5})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.fill();}
   else if(p.ty==='hsmoke'){ctx.fillStyle=`rgba(90,88,92,${.4*(1-k)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.fill();}
   else if(p.ty==='ring2'){ctx.strokeStyle=`rgba(210,230,255,${.5*(1-k)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.stroke();}
   else if(p.ty==='ring'){ctx.strokeStyle=`rgba(255,200,120,${1-k})`;ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,TAU);ctx.stroke();}
+  else if(p.ty==='leaf'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r*.15);ctx.globalAlpha=Math.min(1,(1-k)*2.5);ctx.fillStyle=p.col;ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.55,0,0,TAU);ctx.fill();ctx.restore();ctx.globalAlpha=1;}
+  else if(p.ty==='cspark'){ctx.strokeStyle=p.col;ctx.globalAlpha=1-k;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.05,p.y-p.vy*.05);ctx.stroke();ctx.globalAlpha=1;}
   else if(p.ty==='spark'){ctx.strokeStyle=`rgba(255,220,120,${1-k})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);ctx.stroke();}
   else if(p.ty==='debris'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle='#2a2522';ctx.fillRect(-p.s,-p.s*.6,p.s*2,p.s*1.2);ctx.restore();}
   else if(p.ty==='text'){ctx.globalAlpha=1-k*k;ctx.font="400 26px 'Bebas Neue',Impact,sans-serif";ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.col;ctx.fillText(p.txt,p.x,p.y);ctx.globalAlpha=1;}}}
-function drawBullets(){ctx.lineCap='round';for(const b of buls){ctx.strokeStyle='rgba(255,236,160,.95)';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(b.px,b.py);ctx.lineTo(b.x,b.y);ctx.stroke();}ctx.lineCap='butt';}
+function drawBullets(){ctx.lineCap='round';for(const b of buls){ctx.strokeStyle=b.col||(b.bolt?'#8a6a49':'rgba(255,236,160,.95)');ctx.lineWidth=b.bolt?3:2.4;ctx.beginPath();ctx.moveTo(b.bolt?b.x-b.vx*.025:b.px,b.bolt?b.y-b.vy*.025:b.py);ctx.lineTo(b.x,b.y);ctx.stroke();}ctx.lineCap='butt';drawRockets();}
 function ringAt(x,y,r,col,a){ctx.strokeStyle=rgba(col,a);ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.fillStyle=rgba(col,a*.18);ctx.fill();}
 function drawGroundMarks(){const pul=.5+.5*Math.sin(gt*4);
   for(const k in SITES){const s=SITES[k];if(!inView(s.x,s.y,80))continue;
@@ -2241,7 +2569,7 @@ function drawPickups(){const b=Math.sin(gt*3)*3;
     else if(p.kind==='cash'){ctx.fillStyle='#3f9e5a';ctx.fillRect(-12,-7,24,14);ctx.fillStyle='#bff0c9';ctx.beginPath();ctx.arc(0,0,4.5,0,TAU);ctx.fill();ctx.strokeStyle='#1f5e30';ctx.lineWidth=1.5;ctx.strokeRect(-12,-7,24,14);}
     else if(p.kind==='health'){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,12,0,TAU);ctx.fill();ctx.fillStyle='#e23b3b';ctx.fillRect(-7,-2.5,14,5);ctx.fillRect(-2.5,-7,5,14);}
     else if(p.kind==='armor'){ctx.fillStyle='#3d7bd9';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,-8);ctx.lineTo(9,3);ctx.quadraticCurveTo(6,10,0,13);ctx.quadraticCurveTo(-6,10,-9,3);ctx.lineTo(-10,-8);ctx.closePath();ctx.fill();ctx.strokeStyle='#cfe3ff';ctx.lineWidth=1.5;ctx.stroke();}
-    else{ctx.fillStyle='#2a2522';ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.fill();ctx.strokeStyle='#ff7a1a';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ff9a2e';ctx.scale(.85,.85);ctx.translate(-12,-12);ctx.fill(new Path2D((p.kind==='mitra'?IC.mitra:IC.pistola).match(/d="([^"]+)"/)[1]));}
+    else{ctx.fillStyle='#2a2522';ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.fill();ctx.strokeStyle='#ff7a1a';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ff9a2e';ctx.scale(.85,.85);ctx.translate(-12,-12);ctx.fill(new Path2D((p.kind==='weap'?IC[p.w]||IC.pistola:p.kind==='mitra'?IC.mitra:IC.pistola).match(/d="([^"]+)"/)[1]));}
     ctx.restore();}}
 function drawBarriers(){for(let k=0;k<BR.length;k++){const b=BR[k],x=b.bx*T+T/2,y0=b.y*T,y1=(b.y+2)*T;if(!inView(x,(y0+y1)/2,140))continue;
   if(bridgeLocked(k)){ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x-4,y0+6,14,y1-y0);for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#f4f1ea':'#d83a3a';ctx.fillRect(x-7,y0+i*16,14,16);}
@@ -2255,7 +2583,7 @@ function drawEdgeArrow(){let best=null,bd=1e18;const f=focus();
   ctx.font="400 18px 'Bebas Neue',sans-serif";ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';const txt=Math.round(Math.sqrt(bd)/8)+' m';const tx=x-Math.cos(a)*30,ty=y-Math.sin(a)*30+6;ctx.strokeText(txt,tx,ty);ctx.fillStyle='#fff';ctx.fillText(txt,tx,ty);}
 let lastRdt=.016;
 function render(){frameNo++;ckBudget=frameNo<4?60:3;setView();
-  drawGround();drawRunway();drawSkids();drawRamps();drawGroundMarks();drawGroundProps();drawDoors();if(curI)drawInterior(curI);drawPickups();
+  drawGround();drawAmbientGround();drawRunway();drawSkids();drawRamps();drawGroundMarks();drawGroundProps();drawDoors();if(curI)drawInterior(curI);drawPickups();
   drawPrints();drawBlood();drawGrass();for(const p of peds)if(isDown(p)&&pedVis(p)&&inView(p.x,p.y,30))drawPed(p);
   if(P.ped&&!P.ped.inCar&&MODE!=='title'&&P.ped.st==='down')drawPed(P.ped);
   drawSolids();
@@ -2269,7 +2597,7 @@ function render(){frameNo++;ckBudget=frameNo<4?60:3;setView();
   for(const b of visibleBlds())if(!curI||b.int!==curI.id)drawBld(b);
   for(const c of cars)if(c.z>40&&inView(c.x,c.y,260))drawCar(c);
   if(curI)dimOutside(curI);
-  drawBarriers();drawAnimals(true);drawHeli();drawFloatMarks();drawParts(true);drawBubbles();
+  drawBarriers();drawAnimals(true);drawHeli();drawFloatMarks();drawParts(true);drawBubbles();drawAmbientTop();
   if(!curI)rainPass(lastRdt);screenFx();
   ctx.setTransform(DPR,0,0,DPR,0,0);if(MODE==='play')drawEdgeArrow();
   if(MODE!=='title'||attract)radarDraw();}
@@ -2283,11 +2611,11 @@ function update(dt){gt+=dt;
   if(MODE==='dead'&&P.car){P.car.thr=0;P.car.hb=true;P.car.steer=0;}
   if(MODE==='play'&&!P.dead){if(P.car){if(FREEZE){P.car.thr=0;P.car.hb=true;P.car.steer=0;IN.bPress=false;}else playerDrive(P.car,dt);}else playerFoot(dt);}
   if(MODE==='title'&&(!attract||attract.gone||attract.dead||!attract.ai)){attract=null;for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&!c.dead){attract=c;break;}}
-  for(const c of cars){if(c===P.car||c.dead||!c.ai)continue;const m=c.ai.mode;if(m==='traffic')aiTraffic(c,dt);else if(m==='chase')aiChase(c,dt);else if(m==='race')aiRace(c,dt);else if(m==='ems')aiEms(c,dt);else if(m==='block')aiBlock(c,dt);else if(m==='goto')aiGoto(c,dt);else if(m==='road')aiRoad(c,dt);else if(m==='park')aiPark(c,dt);else if(m==='leave')aiLeave(c,dt);}
+  for(const c of cars){if(c===P.car||c.dead||!c.ai)continue;const m=c.ai.mode;if(m==='traffic')aiTraffic(c,dt);else if(m==='chase')aiChase(c,dt);else if(m==='race')aiRace(c,dt);else if(m==='ems')aiEms(c,dt);else if(m==='block')aiBlock(c,dt);else if(m==='goto')aiGoto(c,dt);else if(m==='road')aiRoad(c,dt);else if(m==='park')aiPark(c,dt);else if(m==='leave')aiLeave(c,dt);else if(m==='heli')aiHeli(c,dt);}
   const n=dt>.025?3:2,h=dt/n;for(let s=0;s<n;s++){for(const c of cars)carStep(c,h);carPairs();}
   carPeds();for(const c of cars){carFx(c,dt);skidCar(c);rampCheck(c);carProps(c);}
   for(let i=peds.length-1;i>=0;i--){const p=peds[i];if(p)pedUpd(p,dt);}
-  lifeWorld(dt);animalsUpd(dt);bulUpd(dt);partsUpd(dt);grenUpd(dt);bloodUpd(dt);envUpd(dt);propsUpd(dt);emsUpd(dt);heliUpd(dt);
+  lifeWorld(dt);animalsUpd(dt);bulUpd(dt);partsUpd(dt);grenUpd(dt);rockUpd(dt);ambientUpd(dt);bloodUpd(dt);envUpd(dt);propsUpd(dt);emsUpd(dt);heliUpd(dt);
   mgrT-=dt;if(mgrT<=0){mgrT=.25;spawnTraffic();spawnPeds();slotsUpd();despawn();if(MODE==='play')spawnPolice();}
   if(MODE==='play'){fieldT-=dt;if(WL.lvl>0&&fieldT<=0){fieldT=.4;bfs(FD,Math.floor(WL.lx/T),Math.floor(WL.ly/T),46);}
     wantedUpd(dt);interiorUpd(dt);vitaUpd(dt);gpsUpd(dt);crewUpd2(dt);swimUpd(dt);nitroUpd(dt);moneyDay();woundUpd(dt);printsUpd(dt);storyUpd(dt);if(!P.dead&&!P.car)bumpPeds(dt);bustCheck(dt);missionUpd(dt);taxiUpd(dt);jobsUpd(dt);roadblockUpd(dt);sitesUpd();pickupsUpd();hudEnv();
@@ -2299,7 +2627,7 @@ function update(dt){gt+=dt;
 /* ---------------- SALVATAGGIO ---------------- */
 const SKEY='rovente_v1';
 function defSave(){return{v:1,need:{f:100,s:100,e:100},inv:[],bag:4,homes:null,store:{},fit:0,bank:0,day:1,money:0,unlock:0,mi:[0,0,0],got:[],ammo:{pistola:0,mitra:0},weap:'pugni',hp:100,armor:0,pos:null,
-  st:{cars:0,peds:0,fuga:0,miss:0,arr:0,osp:0,taxi:0,boom:0,km:0,time:0,feriti:0,morti:0,soccorsi:0,vig:0,salti:0,lampioni:0},set:{ctrl:'dir',mus:1,sfx:1,vib:1,radio:0,q:'hi',cycle:1,meteo:1},intro:0,done:0,lastVer:null,started:0,tod:18.2,jumps:[],mv:2};}
+  st:{cars:0,peds:0,fuga:0,miss:0,arr:0,osp:0,taxi:0,boom:0,km:0,time:0,feriti:0,morti:0,soccorsi:0,vig:0,salti:0,lampioni:0},set:{ctrl:'dir',mus:1,sfx:1,vib:1,radio:0,q:'hi',cycle:1,meteo:1},intro:0,done:0,lastVer:null,started:0,tod:18.2,jumps:[],mv:2,cmp:0};}
 const OLDMAP=[0,1,3,5,7,8];
 function loadSave(){try{const j=JSON.parse(localStorage.getItem(SKEY));if(j&&j.v===1){if(!j.mv){j.mi=(j.mi||[0,0,0]).map(v=>OLDMAP[Math.min(5,v|0)]);j.mv=2;}const d=defSave();return Object.assign(d,j,{st:Object.assign(d.st,j.st||{}),set:Object.assign(d.set,j.set||{}),ammo:Object.assign(d.ammo,j.ammo||{})});}}catch(e){}return defSave();}
 function save(){if(!S)return;S.tod=ENV.tod;S.hp=Math.round(P.hp);S.armor=Math.round(P.armor);S.ammo=Object.assign({},P.ammo);S.weap=P.weap;S.set.radio=rad.st;
@@ -2338,7 +2666,7 @@ function boot(){S=loadSave();ENV.tod=S.tod!=null?S.tod:18.2;genWorld();P.ped=new
     ema=ema*.95+ft*.05;if(ema>26&&QDPR>1){slow+=ft;if(slow>4000){QDPR=Math.max(1,QDPR-.5);resize();slow=0;}}else slow=0;
     requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
-  window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,MIS,startMission:(d,i)=>startMission(d,i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden,trees,VT,useItem,invAdd,shopModal2,homeModal,doAct,findAct,DIST,th,tv,taxiCall,gps:(x,y)=>gpsSet(x,y),GPSo:()=>GPS,ROADS,tRd,get ISL(){return ISLPORT.y}};}
+  window.__G={mkPed,fakeJump:()=>{jumpCount++;},ENV,EMS,job,RAMPS,PROPS,OVL,solids,blds,injure,HELI:()=>HELI,IN,P,S:()=>S,cars,peds,SITES,CAMP,PT,WHO,startMission:i=>startMission(i),setWanted,clearWanted,MS:()=>MS,WL,taxi,X,update,render,TG,focus,enterCar,exitCar,startPlay,BR,mkCar,explode,removeCar,mode:()=>MODE,cam,pickups,briefing,CONTACTS,INTS,DOORS,curI:()=>curI,STOPS:()=>STOPS,BENCH:()=>BENCH,slots,crime,anyCopSees,intAt,map,tInt,los,goTo,findPath,FD,copSees,HELIo:()=>HELI,playerHidden,trees,VT,useItem,invAdd,shopModal2,homeModal,doAct,findAct,DIST,th,tv,taxiCall,gps:(x,y)=>gpsSet(x,y),GPSo:()=>GPS,ROADS,tRd,hireCrew,genInterior,UT,WEAP,get ISL(){return ISLPORT.y}};}
 
 
 /* ---------------- ARREDO URBANO, SEMAFORI, RAMPE, NAVI E GRU ---------------- */
@@ -2721,15 +3049,18 @@ function explosionAt(x,y,src,pw){pw=pw||1;part({x,y,vx:0,vy:0,life:.22,t:0,ty:'f
   if(src==='P'){crime(.8,x,y);S.st.boom++;}
   const R0=150*pw;
   for(const o of cars){if(o.dead)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<R0&&d>1){const f=1-d/R0;carDamage(o,75*f,src);const a=Math.atan2(o.y-y,o.x-x);o.vx+=Math.cos(a)*320*f;o.vy+=Math.sin(a)*320*f;o.spin+=(R()-.5)*6*f;}}
-  for(const p of peds){const d=Math.hypot(p.x-x,p.y-y);if(d<140*pw){const a=Math.atan2(p.y-y,p.x-x);injure(p,d<85*pw?2:1,Math.cos(a)*300,Math.sin(a)*300,src);if(src==='P')crime(p.kind==='cop'?1:.3,x,y);}else if(d<420)scare(p,x,y);}
+  for(const p of peds){const d=Math.hypot(p.x-x,p.y-y);if(d<140*pw){const a=Math.atan2(p.y-y,p.x-x);injure(p,d<85*pw?2:1,Math.cos(a)*300,Math.sin(a)*300,src);if(src==='P'&&!p.enemy)crime(p.kind==='cop'?1:.3,x,y);}else if(d<420)scare(p,x,y);}
   for(const s of GASP){if(s.off)continue;const d=Math.hypot(s.x-x,s.y-y);if(d<120*pw&&d>4){s.off=true;s.offT=gt;setTimeout(()=>explosionAt(s.x,s.y,src,1.3),180);}}
   if(!P.car&&P.ped&&!P.dead){const d=Math.hypot(P.ped.x-x,P.ped.y-y);if(d<130*pw){hurtPlayer(70*(1-d/(130*pw)));const a=Math.atan2(P.ped.y-y,P.ped.x-x);knockPlayer(Math.cos(a)*260,Math.sin(a)*260);}}}
 let GREN=[];
 function throwGrenade(x,y,a,dist){const v=clamp(dist,120,380)/1.1;GREN.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:10,vz:260,t:1.6});sfxDoor();}
-function grenUpd(dt){for(let i=GREN.length-1;i>=0;i--){const g=GREN[i];g.t-=dt;g.vz-=700*dt;g.z+=g.vz*dt;if(g.z<=0){g.z=0;g.vz=-g.vz*.35;g.vx*=.6;g.vy*=.6;}
-    const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(map[ti(Math.floor(nx/T),Math.floor(g.y/T))]===BL)g.vx=-g.vx*.5;else g.x=nx;if(map[ti(Math.floor(g.x/T),Math.floor(ny/T))]===BL)g.vy=-g.vy*.5;else g.y=ny;
-    if(g.t<=0){GREN.splice(i,1);explosionAt(g.x,g.y,'P',.9);}}}
-function drawGren(){for(const g of GREN){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(g.x+3,g.y+4,5,0,TAU);ctx.fill();ctx.fillStyle='#3d5a2a';ctx.beginPath();ctx.arc(g.x,g.y-g.z*.3,5+g.z*.01,0,TAU);ctx.fill();if((g.t*8|0)%2){ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(g.x,g.y-g.z*.3,2,0,TAU);ctx.fill();}}}
+function grenUpd(dt){for(let i=GREN.length-1;i>=0;i--){const g=GREN[i];g.t-=dt;
+    if(!g.car){g.vz-=700*dt;g.z+=g.vz*dt;let landed=false;if(g.z<=0){g.z=0;landed=g.vz<-40;g.vz=-g.vz*.35;g.vx*=.6;g.vy*=.6;}
+      const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;let wall=false;if(map[ti(Math.floor(nx/T),Math.floor(g.y/T))]===BL){g.vx=-g.vx*.5;wall=true;}else g.x=nx;if(map[ti(Math.floor(g.x/T),Math.floor(ny/T))]===BL){g.vy=-g.vy*.5;wall=true;}else g.y=ny;
+      if(g.imp){if(wall)landed=true;for(const c of cars)if(!c.dead&&c!==P.car&&D2(c.x,c.y,g.x,g.y)<(c.t.w/2+8)**2)g.hitCar=1;for(const q of peds)if(q.st!=='dead'&&!q.hench&&D2(q.x,q.y,g.x,g.y)<12*12)g.hitCar=1;}
+      grenSpecial(g,landed);}else grenSpecial(g,false);
+    if(g.t<=0){GREN.splice(i,1);if(!grenEnd(g))explosionAt(g.x,g.y,'P',g.imp?1.05:.9);}}}
+function drawGren(){for(const g of GREN){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(g.x+3,g.y+4,5,0,TAU);ctx.fill();ctx.fillStyle=g.molo?'#6b8a3a':g.smoke?'#c9ced4':g.sticky?'#8a6a3a':g.imp?'#a8a050':'#3d5a2a';if(g.molo&&R()<.6)part({x:g.x,y:g.y-g.z*.3-5,vx:0,vy:-10,life:.15,t:0,ty:'fire',s:4,dr:1});ctx.beginPath();ctx.arc(g.x,g.y-g.z*.3,5+g.z*.01,0,TAU);ctx.fill();if((g.t*8|0)%2){ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(g.x,g.y-g.z*.3,2,0,TAU);ctx.fill();}}}
 
 /* ---------------- INTERNI DEGLI EDIFICI: si entra a piedi dalle porte ---------------- */
 const INTS=[],tInt=new Int16Array(NTILE).fill(-1),DOORS=[];
@@ -3083,7 +3414,7 @@ function animFurn(f,I){const g=ctx;
    Le persone vanno al bar, al ristorante e a fare la spesa (ed escono con le buste), tornano a casa,
    aspettano l'autobus e ci salgono, parcheggiano l'auto e vanno a piedi, riprendono l'auto parcheggiata,
    si siedono sulle panchine, chiacchierano, telefonano, si fermano a guardare un incidente e chiamano la polizia. */
-const LIFE_ST={follow:1,board2:1,fight:1,goal:1,sit:1,wait:1,board:1,chat:1,gawk:1,call:1,hands:1,work:1,inside:1,lie:1};
+const LIFE_ST={enemy:1,follow:1,board2:1,fight:1,goal:1,sit:1,wait:1,board:1,chat:1,gawk:1,call:1,hands:1,work:1,inside:1,lie:1};
 let STOPS=[],BENCH=[];const STOPT=new Map();let DOORIDX=null;
 function genLife(){STOPS=PROPS.filter(p=>p.t==='stop');BENCH=PROPS.filter(p=>p.t==='bench');
   for(const s of STOPS){const d=Math.round((((s.a%TAU)+TAU)%TAU)/(Math.PI/2))%4;s.d=d;s.n=0;const tx=Math.floor(s.x/T)+D4[d][0],ty=Math.floor(s.y/T)+D4[d][1];
@@ -3143,6 +3474,7 @@ function lifeUpd(p,dt){const g=p.goal;
   switch(p.st){
   case'follow':case'board2':if(p.hench){crewBrain(p,dt);return;}p.st='walk';return;
   case'fight':fightBrain(p,dt);return;
+  case'enemy':enemyBrain(p,dt);return;
   case'goal':{p.gT+=dt;if(!p.path||p.gT>70){lifeEnd(p);return;}
     const w=p.path[p.pi],tile=map[ti(Math.floor(p.x/T),Math.floor(p.y/T))],sp=p.sp*(tile===RD?1.45:1);
     const d=stepTo(p,w.x,w.y,sp,dt);if(p.blk>1.2){p.blk=0;p.pi++;}
@@ -3311,14 +3643,14 @@ function shopModal2(I){const sh=shopFor(I);let h=`<h2>${esc(I.name)}</h2><p clas
   $('mdc').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,id=b.dataset.id;
     if(a==='act'){acts[+id].fn();return;}
     if(a==='serv'){const v=sh.serv[+id];if(S.money<v[1]){toast('Non hai abbastanza soldi',1400);return;}addMoney(-v[1],true);sfxCash();const o=v[2];
-      if(o.sleep){closeModal();fadeDo('Dormi…',()=>{const h=((31-ENV.tod)%24)||8;passHours(h,{e:100,f:1.2,s:1.5});P.hp=100;big('BUONGIORNO','#ffd23f','Hai dormito. Energia al massimo.');});return;}
+      if(o.sleep){closeModal();S.st.sonni=(S.st.sonni||0)+1;fadeDo('Dormi…',()=>{const h=((31-ENV.tod)%24)||8;passHours(h,{e:100,f:1.2,s:1.5});P.hp=100;big('BUONGIORNO','#ffd23f','Hai dormito. Energia al massimo.');});return;}
       if(o.film){closeModal();fadeDo('Il film…',()=>{passHours(2,{e:12});toast('Bel film! Ti sei rilassato',1800);});return;}
       if(o.gym){closeModal();fadeDo('Allenamento…',()=>{passHours(1,{e:-18,f:6,s:9});S.fit=Math.min(10,(S.fit||0)+1);toast(`Forma fisica ${S.fit}/10: corri più veloce`,1800);});return;}
       S.st.serv=(S.st.serv||0)+1;needAdd(o);toast(o.ok||`${v[0]} · ${effTxt(o).replace(/<[^>]+>/g,'')}`,1700);shopModal2(I);return;}
     if(a==='buy'){const it=ITEMS[id];if(S.money<it.p){toast('Non hai abbastanza soldi',1400);return;}
       if(it.bag){if(S.bag>=it.bag){toast('Hai già uno zaino così grande',1400);return;}addMoney(-it.p,true);sfxCash();S.bag=it.bag;hudBag();toast(`${it.n}: ora porti ${it.bag} oggetti`,1800);shopModal2(I);return;}
       if(it.tool&&invHas(id)){toast('Ce l’hai già',1200);return;}if(!invAdd(id))return;addMoney(-it.p,true);sfxCash();shopModal2(I);return;}
-    if(a==='fish'){const q=S.inv.find(q=>q.id==='pesce');const n=q.n;invTake('pesce',n);addMoney(n*ITEMS.pesce.sell);sfxCash();toast(`Venduti ${n} pesci`,1500);shopModal2(I);return;}
+    if(a==='fish'){const q=S.inv.find(q=>q.id==='pesce');const n=q.n;invTake('pesce',n);addMoney(n*ITEMS.pesce.sell);S.st.vpesce=(S.st.vpesce||0)+n;sfxCash();toast(`Venduti ${n} pesci`,1500);shopModal2(I);return;}
     if(a==='job'){closeModal();const j=sh.job;fadeDo(`Turno da ${j[0].toLowerCase()}…`,()=>{passHours(4,{e:-26,f:4.5,s:5.5});addMoney(j[1]*4);S.st.turni=(S.st.turni||0)+1;toast(`Turno finito: + $ ${j[1]*4}`,2000);});return;}
     if(a==='dep'){S.bank=(S.bank||0)+S.money;addMoney(-S.money,true);shopModal2(I);return;}
     if(a==='wd'){addMoney(S.bank||0);S.bank=0;shopModal2(I);return;}});}
@@ -3329,7 +3661,7 @@ function bagModal(){let h=`<h2>Zaino ${invCount()}/${S.bag}</h2><div class="need
   h+=`</div><button class="btn wide" id="bgX" type="button">Chiudi</button>`;openModal(h);$('bgX').onclick=closeModal;
   $('mdc').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(b.dataset.a==='drop'){invTake(id);bagModal();return;}useItem(id);});}
 function useItem(id){const it=ITEMS[id];
-  if(it.f||it.s||it.e||it.hp){if(id==='libro'){closeModal();fadeDo('Leggi…',()=>{passHours(1,{e:12});invTake(id);});return;}invTake(id);needAdd(it);sfxCash&&0;toast(`${it.n}: ${effTxt(it).replace(/<[^>]+>/g,'')}`,1500);bagModal();return;}
+  if(it.f||it.s||it.e||it.hp){S.st.usati=(S.st.usati||0)+1;if(id==='libro'){closeModal();fadeDo('Leggi…',()=>{passHours(1,{e:12});invTake(id);});return;}invTake(id);needAdd(it);sfxCash&&0;toast(`${it.n}: ${effTxt(it).replace(/<[^>]+>/g,'')}`,1500);bagModal();return;}
   if(id==='giornale'){invTake(id);VT.newsT=gt+900;closeModal();toast('Il giornale parla di tre valigette: guarda il radar',2200);return;}
   if(id==='gratta'){invTake(id);const r=R(),w=r<.6?0:r<.85?5:r<.95?20:r<.99?100:1000;if(w){addMoney(w);sfxCash();}toast(w?`Hai vinto $ ${w}!`:'Niente, sarà per la prossima',1800);bagModal();return;}
   if(id==='giacca'){invTake(id);P.ped.shirt=pick(['#2f4f7f','#5c7a5a','#8c1c2c','#d8d4cc','#3e3e46','#b5873e']);closeModal();
@@ -3410,7 +3742,7 @@ function radarExtra(dot){if(gt<VT.newsT){const f=focus();const c=pickups.filter(
   for(const m of homeMarks())dot(m.x,m.y,'#5ee38a',3.5,true);}
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&P.car)IN.N=true;if((e.code==='KeyX'||e.code==='KeyG')&&!modalOpen&&MODE==='play'){doAct();e.preventDefault();}if(e.code==='KeyI'&&!modalOpen&&MODE==='play'){bagModal();}});
 function vitaStart(){if(!S.need)S.need={f:100,s:100,e:100};if(!S.inv)S.inv=[];if(!S.bag)S.bag=4;if(!S.store)S.store={};
-  if(!Array.isArray(S.homes)){S.homes=[];const st=INTS.find(I=>I.starter);if(st)S.homes.push(st.id);}
+  if(!Array.isArray(S.homes)){S.homes=[];const st=INTS.find(I=>I.starter);if(st&&S.started)S.homes.push(st.id);}
   applyLook();if(S.wp&&!GPS)gpsSet(S.wp[0],S.wp[1]);$('bX').onclick=()=>doAct();$('bN').onclick=()=>{IN.N=true;};$('bag').onclick=()=>{if(MODE==='play'&&!modalOpen)bagModal();};hudBag();hudNeeds(true);}
 
 /* ---------------- ANIMALI: mucche al pascolo, pecore in montagna, gabbiani sulla costa, anatre sul lago ---------------- */
@@ -3699,7 +4031,7 @@ function actsFor(I){const u=I.use,s=I.sub,A=[];const add=(ic,n,d,fn)=>A.push({ic
   if(u==='officina')add('🔧','Elabora l’auto','motore, blindatura, nitro, vernice, neon',tuneModal);
   if(u==='negozio'&&s==='moda')add('👕','Vestiti e accessori','maglie, pantaloni, cappelli: restano nel guardaroba',()=>clothesModal(true));
   if(u==='negozio'&&s==='scarpe')add('💈','Barbiere accanto','taglio e colore dei capelli',()=>clothesModal(true));
-  if(u==='armeria')add('🎯','Poligono di tiro','$ 10, premio $ 40',()=>{if(S.money<10)return;addMoney(-10,true);openMini(gShoot(40),r=>{if(r>0)addMoney(r);});});
+  if(u==='armeria')add('🎯','Poligono di tiro','$ 10, premio $ 40',()=>{if(S.money<10)return;addMoney(-10,true);S.st.poligono=(S.st.poligono||0)+1;openMini(gShoot(40),r=>{if(r>0)addMoney(r);});});
   if(u==='stadio'){add('⚽','Sfida ai rigori','posta $ 30',()=>playBet(gPen,'',30));add('🏟️','Guarda la partita','2 ore, $ 15',()=>{if(S.money<15)return;addMoney(-15,true);closeModal();fadeDo('La partita…',()=>{passHours(2,{e:10});const w=R()<.5;toast(w?'Ha vinto la squadra di casa! Che festa':'Pareggio, che noia',2000);});});}
   if(u==='palestra')add('🏋️','Allenamento a ritmo','$ 10: più ritmo, più forma',()=>{if(S.money<10)return;addMoney(-10,true);openMini(gRhythm('Allenamento','Tocca quando la barra è nel verde',10,(ok)=>ok>=6?'Forma fisica +1':'Poco ritmo, niente miglioramenti'),r=>{passHours(1,{e:-15,f:5,s:8});if(r>=.6){S.fit=Math.min(10,(S.fit||0)+1);toast(`Forma fisica ${S.fit}/10`,1500);}});});
   if(u==='fienile')add('🥛','Mungitura','tocca a ritmo: latte da vendere',()=>openMini(gRhythm('Mungitura','Tocca quando la barra è nel verde',8,ok=>`${ok} secchi di latte: + $ ${ok*6}`),r=>{passHours(1,{e:-8});addMoney(Math.round(r*8)*6);}));
@@ -3726,7 +4058,7 @@ SHOP.splice(4,0,{k:'coltello',n:'Coltello',d:'in mano, silenzioso',p:120,ic:IC.c
   {k:'micro',n:'Mitraglietta compatta',d:'120 colpi',p:1500,ic:IC.micro,f(){P.ammo.micro+=120;P.weap='micro';}},{k:'assalto',n:'Fucile d’assalto',d:'120 colpi, preciso e potente',p:3200,ic:IC.assalto,f(){P.ammo.assalto+=120;P.weap='assalto';}},
   {k:'cecchino',n:'Fucile di precisione',d:'12 colpi, mira lontanissimo',p:2800,ic:IC.cecchino,f(){P.ammo.cecchino+=12;P.weap='cecchino';}},{k:'doppietta',n:'Doppietta',d:'14 cartucce, devastante da vicino',p:900,ic:IC.doppietta,f(){P.ammo.doppietta+=14;P.weap='doppietta';}});
 const WMODS=[['sil','Silenziatore',700,'nessuno sente gli spari'],['scope','Mirino',500,'più preciso e mira più lontano'],['ext','Caricatore esteso',400,'munizioni +50% a ogni acquisto'],['tint','Verniciatura oro',300,'brilla quando la impugni']];
-const GUNS=['pistola','revolver','silenziata','micro','mitra','assalto','cecchino','fucile','doppietta'];
+let GUNS=['pistola','revolver','silenziata','micro','mitra','assalto','cecchino','fucile','doppietta'];
 function effW(w){const W=WEAP[w],m=(S.wmods||{})[w]||{};if(!m.sil&&!m.scope)return W;return Object.assign({},W,{quiet:W.quiet||m.sil,spr:(W.spr||0)*(m.scope?.45:1),range:(W.range||440)*(m.scope?1.4:1)});}
 function wmodsModal(){const own=GUNS.filter(w=>P.ammo[w]>0);let h=`<h2>Accessori armi</h2><p class="sub">Contanti $ ${fmt(S.money)}</p><div class="shopl">`;if(!own.length)h+='<p class="sub">Prima compra un’arma da fuoco.</p>';
   for(const w of own){const m=(S.wmods||{})[w]||{};h+=`<div class="shopr"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" style="color:${m.tint?'#d4ac0d':'#ff9a2e'}">${IC[w]}</svg></span><span class="nm"><b>${esc(WEAP[w].n)}</b><small>${WMODS.filter(q=>m[q[0]]).map(q=>q[1]).join(' · ')||'nessun accessorio'}</small></span></div>`;
@@ -3735,7 +4067,7 @@ function wmodsModal(){const own=GUNS.filter(w=>P.ammo[w]>0);let h=`<h2>Accessori
   $('mdc').querySelectorAll('button[data-w]').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;if(S.money<p){toast('Non hai abbastanza soldi',1300);return;}addMoney(-p,true);sfxCash();S.wmods=S.wmods||{};(S.wmods[b.dataset.w]=S.wmods[b.dataset.w]||{})[b.dataset.m]=1;wmodsModal();});}
 function meleeHit(W){const p=P.ped,ca=Math.cos(p.a),sa=Math.sin(p.a);P.fireT=W.rate;p.aimT=.2;sfxPunch();
   for(const q of peds){if(isDown(q)||q.kind==='crew'||q.hench||(q.inB??null)!==(p.inB??null))continue;const dx=q.x-p.x,dy=q.y-p.y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;if(u>0&&u<W.reach&&Math.abs(v)<15){
-      q.hp-=W.dmg;if(W.knock||q.hp>0){knock(q,ca*200,sa*200);if(q.hp<=40)injure(q,1,ca*120,sa*120,'P');}else injure(q,q.hp<=-30?2:1,ca*120,sa*120,'P');crime(q.kind==='cop'?1.1:.4,q.x,q.y,q.kind==='cop');return;}}
+      q.hp-=W.dmg;if(W.knock||q.hp>0){knock(q,ca*200,sa*200);if(q.hp<=40)injure(q,1,ca*120,sa*120,'P');}else injure(q,q.hp<=-30?2:1,ca*120,sa*120,'P');crime(q.kind==='cop'?1.1:q.enemy?.08:.4,q.x,q.y,q.kind==='cop');return;}}
   for(const c of cars){if(c.dead)continue;const dx=c.x-p.x,dy=c.y-p.y;if(dx*dx+dy*dy<(c.t.l/2+16)**2&&dx*ca+dy*sa>0){carDamage(c,W.melee&&W.knock?4:2,'P');sfxThump(c.x,c.y);return;}}}
 /* ---------------- officina: elaborazioni dell'auto, verniciatura, garage ---------------- */
 const PAINTS=['#d0242b','#f2c230','#16a3a3','#1b1b22','#ff7a1a','#2f4f7f','#5c7a5a','#f4f6f8','#8e44ad','#c2456b','#b5873e','#3e3e46'];
@@ -3804,17 +4136,217 @@ function drawGrass(){if(ZOOM<.5)return;const tx0=Math.max(0,Math.floor(view.x0/T
   for(const[x,y,r]of B){let sx=0,sy=0;for(const m of mv){const d2=D2(x,y,m.x,m.y),rr2=r+(m.t?m.t.l/2:10);if(d2<rr2*rr2){sx=Math.sin(gt*28)*3;sy=Math.cos(gt*23)*3;if(R()<.05)part({x:x+rnd(-r,r),y:y+rnd(-r,r),vx:rnd(-30,30),vy:rnd(-30,30),life:.6,t:0,ty:'blood',s:1.5,dr:2,leaf:1});}}
     ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.arc(x+4,y+5,r,0,TAU);ctx.fill();for(let k=0;k<5;k++){const a=k*1.26;ctx.fillStyle=k%2?'#3f7d34':'#4f9443';ctx.beginPath();ctx.arc(x+sx+Math.cos(a)*r*.45,y+sy+Math.sin(a)*r*.45,r*.62,0,TAU);ctx.fill();}}}
 
-/* ---------------- STORIA: prima una vita normale, poi i debiti, poi la Volpe e il crimine ---------------- */
-const STORY=[['Mangia o bevi qualcosa in un bar o in un ristorante',()=>(S.st.serv||0)>=1,100],['Parla con tre persone per strada',()=>(S.st.chat||0)>=3,100],
-  ['Fai un turno di lavoro (uffici, negozi, ristoranti, fabbriche…)',()=>(S.st.turni||0)>=1,150],['Compra uno zainetto in un negozio di sport',()=>S.bag>=10,100],
-  ['Dormi a casa tua (è segnata in verde sulla mappa)',()=>(S.st.sonni||0)>=1,100],['Fai una consegna per un passante o pesca un pesce',()=>(S.st.lavoretti||0)+(S.st.pesci||0)>=1,150],
-  ['Metti da parte 1.000 $ tra contanti e banca',()=>S.money+(S.bank||0)>=1000,200]];
-const storyOK=()=>(S.story||0)>=STORY.length||S.mi[0]>0||S.unlock>0;
-let storyT=0;
-function storyUpd(dt){if(MODE!=='play'||storyOK()&&S.storyMsg)return;storyT-=dt;if(storyT>0)return;storyT=1;S.story=S.story||0;
-  if(S.story<STORY.length){const g=STORY[S.story];if(g[1]()){addMoney(g[2]);sfxCp();big('OBIETTIVO','#5ee38a',`${g[0]} · + $ ${g[2]}`);S.story++;save();}}
-  if(S.story>=STORY.length&&!S.storyMsg){S.storyMsg=1;save();setTimeout(()=>{openModal(`<h2>Una lettera</h2><p class="quote">«Ti ricordi il prestito per il traghetto? Con gli interessi adesso sono 3.000 $. Il Corvo non aspetta.»</p><p>Un lavoro onesto non basta a pagare. Al Bar del Molo la Volpe cerca gente sveglia: lavori veloci, pagati bene, senza troppe domande. Da qui la tua strada cambia.</p><button class="btn wide" id="stO" type="button">Vado dalla Volpe</button>`);$('stO').onclick=closeModal;},1200);return;}
-  if(!MS&&S.story<STORY.length)setObj(`Capitolo 1 · Una vita nuova (${S.story+1}/${STORY.length}): ${STORY[S.story][0]}`);}
+/* la storia vive nelle missioni (08_missions.js) */
+function storyUpd(dt){}
+
+/* ---------------- ARSENALE COMPLETO: armi bianche, pistole, mitra, fucili, armi pesanti, da lancio ----------------
+   Lanciarazzi (con aggancio sui mezzi), lanciagranate, lanciafiamme, minigun, balestra, taser, pistola lanciarazzi,
+   molotov, bombe adesive, fumogeni e fuochi d'artificio. L'armeria le divide per categoria; toccando l'arma in alto
+   si apre l'elenco di quelle che hai. */
+Object.assign(WEAP,{
+  tirapugni:{n:'Tirapugni',melee:1,dmg:28,rate:.3,reach:20,cat:'bianche'},manganello:{n:'Manganello',melee:1,dmg:24,rate:.45,reach:26,knock:1,cat:'bianche'},
+  chiave:{n:'Chiave inglese',melee:1,dmg:32,rate:.5,reach:24,cat:'bianche'},piedeporco:{n:'Piede di porco',melee:1,dmg:38,rate:.55,reach:28,cat:'bianche'},
+  golf:{n:'Mazza da golf',melee:1,dmg:30,rate:.55,reach:32,knock:1,cat:'bianche'},machete:{n:'Machete',melee:1,dmg:52,rate:.45,reach:28,cat:'bianche'},
+  ascia:{n:'Ascia',melee:1,dmg:64,rate:.75,reach:28,cat:'bianche'},katana:{n:'Katana',melee:1,dmg:72,rate:.5,reach:34,cat:'bianche'},
+  pesante:{n:'Pistola pesante',dmg:55,rate:.45,spd:1500,spr:.03,cat:'pistole'},automatica:{n:'Pistola automatica',dmg:17,rate:.07,spd:1300,spr:.12,cat:'pistole'},
+  epoca:{n:'Pistola d’epoca',dmg:40,rate:.42,spd:1350,spr:.03,cat:'pistole'},taser:{n:'Taser',dmg:0,rate:.9,spd:900,spr:.02,life:.2,taser:1,cat:'pistole'},
+  segnali:{n:'Pistola lanciarazzi',dmg:20,rate:1,spd:700,spr:.02,life:.7,flare:1,cat:'pistole'},
+  tattico:{n:'Mitra tattico',dmg:16,rate:.07,spd:1450,spr:.07,cat:'mitra'},tamburo:{n:'Mitra a tamburo',dmg:19,rate:.08,spd:1350,spr:.1,cat:'mitra'},
+  difesa:{n:'Mitra da difesa',dmg:15,rate:.055,spd:1500,spr:.08,cat:'mitra'},
+  canne:{n:'Canne mozze',dmg:22,rate:.8,spd:1000,spr:.42,pel:10,life:.17,cat:'pompa'},autofucile:{n:'Fucile automatico',dmg:15,rate:.26,spd:1150,spr:.22,pel:7,life:.24,cat:'pompa'},
+  combat:{n:'Fucile da combattimento',dmg:18,rate:.45,spd:1200,spr:.17,pel:8,life:.3,cat:'pompa'},
+  carabina:{n:'Carabina',dmg:26,rate:.12,spd:1800,spr:.04,life:.55,cat:'fucili'},bullpup:{n:'Fucile bullpup',dmg:25,rate:.1,spd:1800,spr:.035,life:.55,cat:'fucili'},
+  battaglia:{n:'Fucile da battaglia',dmg:38,rate:.18,spd:1900,spr:.03,life:.6,cat:'fucili'},caccia:{n:'Fucile da caccia',dmg:90,rate:1,spd:2300,spr:.01,life:.8,range:700,cat:'fucili'},
+  antimat:{n:'Fucile anti-materiale',dmg:260,rate:1.8,spd:2900,spr:.003,life:1,range:1000,cat:'fucili'},
+  mitragliatrice:{n:'Mitragliatrice',dmg:22,rate:.07,spd:1600,spr:.08,life:.6,cat:'pesanti'},minigun:{n:'Minigun',dmg:16,rate:.035,spd:1600,spr:.1,life:.55,spin:1,cat:'pesanti'},
+  lanciarazzi:{n:'Lanciarazzi',rate:1.3,rocket:1,range:900,cat:'pesanti'},lanciagranate:{n:'Lanciagranate',rate:.75,gl:1,range:520,cat:'pesanti'},
+  lanciafiamme:{n:'Lanciafiamme',rate:.05,flame:1,range:150,cat:'pesanti'},balestra:{n:'Balestra',dmg:110,rate:1.1,spd:1000,spr:.01,life:.6,quiet:1,bolt:1,cat:'pesanti'},
+  fuochi:{n:'Lanciafuochi d’artificio',rate:.8,fw:1,range:600,cat:'pesanti'},
+  molotov:{n:'Molotov',rate:.9,thr:1,molo:1,cat:'lancio'},adesive:{n:'Bombe adesive',rate:.9,thr:1,sticky:1,cat:'lancio'},fumogeni:{n:'Fumogeni',rate:.9,thr:1,smoke:1,cat:'lancio'}});
+for(const[k,c]of[['coltello','bianche'],['mazza','bianche'],['pistola','pistole'],['revolver','pistole'],['silenziata','pistole'],['mitra','mitra'],['micro','mitra'],['fucile','pompa'],['doppietta','pompa'],['assalto','fucili'],['cecchino','fucili'],['granate','lancio']])WEAP[k].cat=c;
+const ICP={blade:'M3 14l11-9 3 1-9 11H5z',club:'M4 20l-1-1 11-12 3 3-11 11zM15 6l3-3 3 3-3 3z',pistol:'M3 7h16l2 1v3h-3l-1 1h-4l-1.4 1.4.9 4.6H8.6l-.9-5L5 11H3z',
+  smg:'M2 8h18l2 1v2h-4v1.5h-2.5L14 14l1 5h-3l-1-4.5-1.5-1H7v3H5v-3.5L2 11z',shot:'M1 9h17l4 1v2H11l-1 1h-2l-1.6 6H3.6L5 12.5 1 12z',rifle:'M1 8h19l3 1v2h-6l-1 2h-3l1 5h-3l-1-5H8l-2 2H3v-3l-2-1z',
+  sniper:'M1 10h22v2H12l-1 1H8l-2 5H3l1.5-5H1zM8 6h6v3H8z'};
+Object.assign(IC,{
+  tirapugni:'<path fill="currentColor" d="M4 9h16v6H4zm2 1.5v3h2v-3zm4 0v3h2v-3zm4 0v3h2v-3zM7 15h10l-2 4H9z"/>',manganello:'<path fill="currentColor" d="M3 19l2 2 13-13-2-2zM15 5l2-2 4 4-2 2zM6 14l4 4-1 1-4-4z"/>',
+  chiave:'<path fill="currentColor" d="M15 3a5 5 0 0 0-4.6 6.9L3 17.3 6.7 21l7.4-7.4A5 5 0 0 0 21 9l-3 1-2-2 1-3zM6.5 18a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>',
+  piedeporco:'<path fill="currentColor" d="M18 2l3 1-1 3-1-1-12 15-2-2L17 4z"/>',golf:'<path fill="currentColor" d="M17 2h2L8 18l2 1-1 3-6-2 1-3 2 .5z"/>',
+  machete:'<path fill="currentColor" d="M2 16l14-12c3-1 5 1 5 3L7 20l-2-1-3 2-1-1 2-3z"/>',ascia:'<path fill="currentColor" d="M13 2c4 0 8 3 8 8l-5-1-2-2zM14 7l2 2L5 21l-2-2z"/>',
+  katana:'<path fill="currentColor" d="M21 2L8 15l1 1L22 3zM7 15l2 2-1 1-1-1-3 3-1-1 3-3-1-1z"/>',
+  pesante:'<path fill="currentColor" d="'+ICP.pistol+'M14 5h5v2h-5z"/>',automatica:'<path fill="currentColor" d="'+ICP.pistol+'M9 13h3v7H9z"/>',epoca:'<path fill="currentColor" d="M2 8h15l3 1v2h-5l-2 2 1 6H10l-1-6-2-1H2z"/>',
+  taser:'<path fill="#ffd23f" d="M3 8h13l2 2v2h-6l-1.5 1.5L11 19H7.5l-1-6L5 12H3z"/><path fill="#4aa8ff" d="M18 6l4-2-3 4 3 1-5 3 2-3z"/>',
+  segnali:'<path fill="#ff7a1a" d="M3 7h12l2-1h3v5h-4l-2 1h-2l-1 1.5.8 5.5H8l-1-6-1.5-1H3z"/>',
+  tattico:'<path fill="currentColor" d="'+ICP.smg+'M18 6h3v2h-3z"/>',tamburo:'<path fill="currentColor" d="'+ICP.smg+'"/><circle cx="9" cy="15" r="3" fill="currentColor"/>',difesa:'<path fill="currentColor" d="M4 9h15l3 1v2h-5l-1 2 1 5h-3l-1-5H9v2H7v-2l-3-2z"/>',
+  canne:'<path fill="currentColor" d="M5 9h12v2H5zm0 2.5h12V13h-4l-1 1-1.6 5H8l1.5-5.5H5z"/>',autofucile:'<path fill="currentColor" d="'+ICP.shot+'M9 13h3v4H9z"/>',combat:'<path fill="currentColor" d="'+ICP.shot+'M3 7h8v2H3z"/>',
+  carabina:'<path fill="currentColor" d="'+ICP.rifle+'"/>',bullpup:'<path fill="currentColor" d="M3 8h16l3 1v2h-5v2h-4l1 5H10l-1-5H6l-3-3z"/>',battaglia:'<path fill="currentColor" d="'+ICP.rifle+'M9 4h5v3H9z"/>',
+  caccia:'<path fill="currentColor" d="M1 10h22v1.6H11l-1 1.4H8l-2.2 5.5H3L5 12.5H1z"/>',antimat:'<path fill="currentColor" d="'+ICP.sniper+'M18 12l2 6h-2l-1-5z"/>',
+  mitragliatrice:'<path fill="currentColor" d="M1 9h20l2 1v2h-8l-1 1h-3l1 5H9l-1-5H6l-2 2-3-1zM8 12l-2 7h2l2-6z"/>',
+  minigun:'<path fill="currentColor" d="M2 8h12v8H2zm12 1h9v1.6h-9zm0 2.2h9v1.6h-9zm0 2.2h9V15h-9zM5 16h4l1 4H6z"/>',
+  lanciarazzi:'<path fill="currentColor" d="M1 9h18v5H1zm18-.5l4 3-4 3zM6 14h3l1 5H7zM12 6h3v3h-3z"/>',lanciagranate:'<path fill="currentColor" d="M2 8h14l3 1v5h-3l-2 1-1 5h-3l1-5-2-1H6l-1 2H3v-3l-1-1zm14 1v4h3V9z"/><circle cx="10" cy="11" r="2.5" fill="currentColor"/>',
+  lanciafiamme:'<path fill="currentColor" d="M2 10h13v3H2zm2-4h4v4H4z"/><path fill="#ff7a1a" d="M15 9c3 0 6 1 8 2.5-2 1.5-5 2.5-8 2.5z"/>',
+  balestra:'<path fill="currentColor" d="M3 11h18v2H3zM12 3c-4 2-6 5-6 9s2 7 6 9l.5-1.5C9.5 18 8 15 8 12s1.5-6 4.5-7.5z"/><path fill="currentColor" d="M20 10l3 2-3 2z"/>',
+  fuochi:'<path fill="currentColor" d="M2 10h14v4H2zm14-1l4 3-4 3z"/><path fill="#ff3d7f" d="M19 3l1 2 2 .5-1.5 1.5.5 2-2-1-2 1 .5-2L16 5.5 18 5z"/>',
+  molotov:'<path fill="currentColor" d="M10 8h4v2c3 1 4 3 4 6v5H6v-5c0-3 1-5 4-6z"/><path fill="#ff7a1a" d="M12 1c1 2 3 3 2 6h-4c-1-2 1-4 2-6z"/>',
+  adesive:'<path fill="currentColor" d="M4 7h16v10H4z"/><path fill="#ff4a4a" d="M15 9h3v3h-3z"/><path fill="#ffd23f" d="M6 9h7v1.5H6zm0 3h7v1.5H6z"/>',
+  fumogeni:'<path fill="currentColor" d="M8 8h8v14H8z"/><path fill="#c9ced4" d="M12 1c3 0 5 2 5 4s-2 3-5 3-5-1-5-3 2-4 5-4z"/>'});
+GUNS=Object.keys(WEAP).filter(k=>WEAP[k].spd&&!WEAP[k].taser&&!WEAP[k].flare);
+/* armeria: categorie e prezzi */
+const CATS=[['bianche','🔪 Bianche'],['pistole','🔫 Pistole'],['mitra','💥 Mitra'],['pompa','🎯 A pompa'],['fucili','🎯 Fucili'],['pesanti','🚀 Pesanti'],['lancio','💣 Da lancio'],['prot','🛡️ Protezioni']];
+const PRICE={coltello:[120],mazza:[90],tirapugni:[60],manganello:[110],chiave:[70],piedeporco:[130],golf:[160],machete:[260],ascia:[320],katana:[750],
+  pistola:[400,24],revolver:[650,18],silenziata:[950,30],pesante:[900,21],automatica:[1300,60],epoca:[700,20],taser:[500,8],segnali:[350,6],
+  mitra:[1800,90],micro:[1500,120],tattico:[2200,120],tamburo:[2600,100],difesa:[2400,150],
+  fucile:[1200,18],doppietta:[900,14],canne:[800,12],autofucile:[2900,40],combat:[2400,30],
+  assalto:[3200,120],carabina:[3000,120],bullpup:[3600,140],battaglia:[4200,100],cecchino:[2800,12],caccia:[1900,15],antimat:[7500,8],
+  mitragliatrice:[6500,250],minigun:[12000,500],lanciarazzi:[8000,6],lanciagranate:[6000,12],lanciafiamme:[5000,300],balestra:[1600,12],fuochi:[400,10],
+  granate:[900,5],molotov:[500,5],adesive:[1400,4],fumogeni:[300,4]};
+function buyWeapon(k){const pr=PRICE[k],W=WEAP[k];if(S.money<pr[0]){toast('Non hai abbastanza soldi',1300);return false;}addMoney(-pr[0],true);sfxCash();
+  if(W.melee){P.ammo[k]=1;}else{let n=pr[1];if(S.wmods&&S.wmods[k]&&S.wmods[k].ext)n=Math.round(n*1.5);P.ammo[k]=(P.ammo[k]||0)+n;}P.weap=k;hudWeapon();save();return true;}
+function shopModal(cat){cat=cat||shopModal.cat||'pistole';shopModal.cat=cat;let h=`<h2>Armeria</h2><p class="sub">Paghi in contanti, nessuna domanda. Hai <b style="color:var(--gold)">$ ${fmt(S.money)}</b>.</p>
+  <div class="seg" id="wCat" style="flex-wrap:wrap;margin-bottom:8px">${CATS.map(c=>`<button type="button" data-c="${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</button>`).join('')}</div><div class="list">`;
+  if(cat==='prot'){h+=SHOP.filter(s=>s.k==='armor'||s.k==='med').map(s=>`<button class="opt" type="button" data-p="${s.k}" ${S.money<s.p?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22">${s.ic}</svg></span><span><b>${s.n}</b><span>${s.d}</span></span><span class="pr">$ ${fmt(s.p)}</span></button>`).join('');}
+  else for(const k in WEAP){const W=WEAP[k];if(W.cat!==cat||!PRICE[k])continue;const pr=PRICE[k],have=P.ammo[k]>0;
+    h+=`<button class="opt" type="button" data-k="${k}" ${S.money<pr[0]?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" style="color:#ff9a2e">${IC[k]||IC.pistola}</svg></span><span><b>${esc(W.n)}</b><span>${W.melee?(have?'ce l’hai già':'arma da mano'):`${pr[1]} colpi${have?` · ne hai ${P.ammo[k]}`:''}`}${wDesc(W)}</span></span><span class="pr">$ ${fmt(pr[0])}</span></button>`;}
+  h+=`</div><div class="row"><button class="btn sec" id="shM" type="button">Accessori armi</button><button class="btn sec" id="shX" type="button">Esci</button></div>`;
+  openModal(h);$('shM').onclick=wmodsModal;$('shX').onclick=closeModal;
+  $('wCat').querySelectorAll('button').forEach(b=>b.onclick=()=>shopModal(b.dataset.c));
+  $('mdc').querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(WEAP[k].melee&&P.ammo[k]>0){P.weap=k;hudWeapon();closeModal();return;}if(buyWeapon(k))shopModal(cat);});
+  $('mdc').querySelectorAll('.opt[data-p]').forEach(b=>b.onclick=()=>{const s=SHOP.find(q=>q.k===b.dataset.p);if(S.money<s.p)return;addMoney(-s.p,true);s.f();sfxCash();hudBars&&hudBars();save();shopModal('prot');});}
+function wDesc(W){return W.rocket?' · esplode, aggancia i mezzi':W.gl?' · granate a impatto':W.flame?' · brucia tutto, corto raggio':W.taser?' · stordisce senza uccidere':W.flare?' · incendia':W.molo?' · fiamme a terra':W.sticky?' · si attacca alle auto':W.smoke?' · nube che ti nasconde':W.fw?' · per far festa':W.quiet?' · silenziosa':W.spin?' · deve girare prima di sparare':W.pel?' · rosa di pallini':W.range>=700?' · tiro lunghissimo':'';}
+/* selezione rapida: tocca l'arma in alto */
+function weaponPicker(){const own=['pugni'].concat(Object.keys(WEAP).filter(w=>w!=='pugni'&&P.ammo[w]>0));
+  let h=`<h2>Le tue armi</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px">`;
+  for(const w of own){const W=WEAP[w];h+=`<button class="opt" type="button" data-w="${w}" style="flex-direction:column;align-items:center;gap:2px;padding:8px 4px;${w===P.weap?'border-color:var(--gold)':''}"><svg viewBox="0 0 24 24" width="26" height="26" style="color:${(S.wmods||{})[w]&&S.wmods[w].tint?'#d4ac0d':'#ff9a2e'}">${w==='pugni'?IC.fist:IC[w]||IC.pistola}</svg><b style="font-size:14px;text-align:center">${esc(W.n)}</b><span style="font-size:12px;opacity:.7">${W.melee||w==='pugni'?'—':P.ammo[w]}</span></button>`;}
+  h+=`</div><button class="btn wide" id="wpX" type="button" style="margin-top:8px">Chiudi</button>`;openModal(h);$('wpX').onclick=closeModal;
+  $('mdc').querySelectorAll('button[data-w]').forEach(b=>b.onclick=()=>{P.weap=b.dataset.w;hudWeapon();sfxDoor();closeModal();});}
+/* ---------------- proiettili speciali ---------------- */
+const ROCK=[],FIRES=[],SMOKES=[];
+function fireSpecial(w,W,a,tg){const p=P.ped,x=p.x+Math.cos(a)*16,y=p.y+Math.sin(a)*16;
+  if(W.rocket||W.fw){let lock=null;if(W.rocket){let bd=1e18;for(const c of cars){if(c.dead||c===P.car||c.drv==='P')continue;const dx=c.x-p.x,dy=c.y-p.y;let d=dx*dx+dy*dy;if(d>900*900)continue;if(Math.abs(angDiff(Math.atan2(dy,dx),a))>.5)continue;if(c.target||c.t.fly&&c.z>20)d*=.2;if(d<bd){bd=d;lock=c;}}}
+    ROCK.push({x,y,vx:Math.cos(a)*620,vy:Math.sin(a)*620,a,life:W.fw?.9:2.2,lock,fw:W.fw,own:'P'});part({x,y,vx:0,vy:0,life:.08,t:0,ty:'flash',s:26});sfxBoom(x,y);shakeCam(3);
+    for(let k=0;k<6;k++)part({x:p.x-Math.cos(a)*14,y:p.y-Math.sin(a)*14,vx:-Math.cos(a)*rnd(60,160)+rnd(-30,30),vy:-Math.sin(a)*rnd(60,160)+rnd(-30,30),life:rnd(.6,1.2),t:0,ty:'smoke',s:8,g:20,dr:2});
+    if(W.rocket)crime(.6,x,y);return;}
+  if(W.gl){const d=tg?Math.hypot(tg.x-p.x,tg.y-p.y):320;GREN.push({x,y,vx:Math.cos(a)*clamp(d,120,520)*1.25,vy:Math.sin(a)*clamp(d,120,520)*1.25,z:12,vz:150,t:3,imp:1});sfxShot(.8,x,y);part({x,y,vx:0,vy:0,life:.06,t:0,ty:'flash',s:18});crime(.4,x,y);return;}
+  if(W.flame){const ca=Math.cos(a),sa=Math.sin(a);for(let k=0;k<3;k++){const aa=a+rnd(-.18,.18),v=rnd(260,380);part({x:x+ca*4,y:y+sa*4,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,life:rnd(.3,.45),t:0,ty:'fire',s:rnd(7,12),dr:3.5});}
+    if(R()<.3)sfxShot(.25,x,y);flameHit(p.x,p.y,a,150);if(R()<.04){const d=rnd(80,140);fireAt(p.x+ca*d,p.y+sa*d,26,4);}crime(.08,x,y);return;}
+  if(W.taser||W.flare){const b={x,y,px:x,py:y,vx:Math.cos(a)*W.spd,vy:Math.sin(a)*W.spd,life:W.life,dmg:W.dmg,own:'P',inB:p.inB,stun:W.taser?1:0,fx:W.flare?(bx,by)=>fireAt(bx,by,22,5):null,col:W.taser?'#7fd0ff':'#ff7a1a'};buls.push(b);
+    if(W.taser)sfxPing(x,y);else{sfxShot(.6,x,y);crime(.3,x,y);}return;}
+  if(W.molo||W.sticky||W.smoke){const d=tg?Math.hypot(tg.x-p.x,tg.y-p.y):260,v=clamp(d,120,380)/1.1;GREN.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:10,vz:260,t:W.sticky?3.2:2.2,molo:W.molo,sticky:W.sticky,smoke:W.smoke});sfxDoor();return;}}
+function flameHit(x,y,a,rg){const ca=Math.cos(a),sa=Math.sin(a);
+  for(const q of peds){if(q.hench||q.st==='dead')continue;const dx=q.x-x,dy=q.y-y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;if(u>0&&u<rg&&Math.abs(v)<18+u*.25){q.burnT=gt+2.5;if(R()<.12)injure(q,q.st==='hurt'?2:1,ca*60,sa*60,'P');else if(q.st!=='hurt')scare(q,x,y);if(!q.enemy)crime(q.kind==='cop'?.4:.15,q.x,q.y,q.kind==='cop');}}
+  for(const c of cars){if(c.dead||c===P.car)continue;const dx=c.x-x,dy=c.y-y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;if(u>0&&u<rg+c.t.l/2&&Math.abs(v)<20+u*.25+c.t.w/2){carDamage(c,1.2,'P');if(R()<.01&&c.fire<=0){c.fire=3;}}}}
+function fireAt(x,y,r,t){if(tile(Math.floor(x/T),Math.floor(y/T))===WA)return;FIRES.push({x,y,r,t,t0:t});if(FIRES.length>30)FIRES.shift();}
+function smokeAt(x,y){SMOKES.push({x,y,t:14});if(SMOKES.length>8)SMOKES.shift();}
+function inSmoke(x,y){for(const s of SMOKES)if(s.t>1&&D2(s.x,s.y,x,y)<120*120)return true;return false;}
+function rockUpd(dt){for(let i=ROCK.length-1;i>=0;i--){const r=ROCK[i];r.life-=dt;
+    if(r.lock&&!r.lock.dead&&!r.lock.gone){const ta=Math.atan2(r.lock.y-r.y,r.lock.x-r.x);r.a+=clamp(angDiff(ta,r.a),-2.6*dt,2.6*dt);}
+    const sp=Math.min(980,Math.hypot(r.vx,r.vy)+700*dt);r.vx=Math.cos(r.a)*sp;r.vy=Math.sin(r.a)*sp;
+    let hit=null;const n=Math.ceil(sp*dt/12);for(let k=0;k<n&&!hit;k++){r.x+=r.vx*dt/n;r.y+=r.vy*dt/n;const tx=Math.floor(r.x/T),ty=Math.floor(r.y/T);if(!inMap(tx,ty)||map[ti(tx,ty)]===BL){hit='w';break;}
+      for(const c of cars){if(c.dead||c===P.car)continue;if(D2(c.x,c.y,r.x,r.y)<(c.t.fly?42:c.t.w/2+10)**2){hit=c;break;}}
+      if(!hit&&!r.fw)for(const q of peds){if(q.st==='dead'||q.hench)continue;if(D2(q.x,q.y,r.x,r.y)<14*14){hit=q;break;}}}
+    if(R()<.9)part({x:r.x-Math.cos(r.a)*10,y:r.y-Math.sin(r.a)*10,vx:rnd(-12,12),vy:rnd(-12,12),life:rnd(.7,1.4),t:0,ty:'smoke',s:6,g:18,dr:1.2,a0:.4});
+    if(R()<.6)part({x:r.x-Math.cos(r.a)*9,y:r.y-Math.sin(r.a)*9,vx:-r.vx*.1,vy:-r.vy*.1,life:.12,t:0,ty:'fire',s:6,dr:2});
+    if(hit||r.life<=0){ROCK.splice(i,1);if(r.fw){fwBurst(r.x,r.y);continue;}if(hit&&hit!=='w'&&hit.t&&hit.t.hp){carDamage(hit,hit.t.fly?110:200,'P');if(hit.hp<=0&&!hit.dead)explode(hit);}explosionAt(r.x,r.y,'P',1.25);}}
+  for(let i=FIRES.length-1;i>=0;i--){const f=FIRES[i];f.t-=dt;if(f.t<=0){FIRES.splice(i,1);continue;}const k=Math.min(1,f.t/1.2);
+    if(inView(f.x,f.y,80)&&R()<dt*f.r*.9)part({x:f.x+rnd(-f.r,f.r)*.8,y:f.y+rnd(-f.r,f.r)*.8,vx:rnd(-10,10),vy:rnd(-30,-5),life:rnd(.3,.6),t:0,ty:'fire',s:rnd(6,11)*k,dr:1});
+    if(R()<dt*3)part({x:f.x+rnd(-f.r,f.r)*.5,y:f.y,vx:rnd(-8,8),vy:-20,life:1.4,t:0,ty:'smoke',s:8,g:16,dr:.6,a0:.3});
+    for(const q of peds){if(q.st==='dead'||q.hench)continue;if(D2(q.x,q.y,f.x,f.y)<f.r*f.r){q.burnT=gt+2;if(R()<dt*1.2)injure(q,q.st==='hurt'?2:1,0,0,'P');else if(q.st!=='hurt'&&!q.enemy)scare(q,f.x,f.y);}}
+    for(const c of cars)if(!c.dead&&D2(c.x,c.y,f.x,f.y)<(f.r+c.t.w/2)**2){carDamage(c,dt*14,'P');}
+    if(!P.car&&P.ped&&!P.dead&&D2(P.ped.x,P.ped.y,f.x,f.y)<f.r*f.r)hurtPlayer(dt*16);}
+  for(let i=SMOKES.length-1;i>=0;i--){const s=SMOKES[i];s.t-=dt;if(s.t<=0){SMOKES.splice(i,1);continue;}if(inView(s.x,s.y,140)&&R()<dt*16)part({x:s.x+rnd(-70,70),y:s.y+rnd(-70,70),vx:rnd(-14,14),vy:rnd(-14,14),life:rnd(2,3.4),t:0,ty:'hsmoke',s:rnd(22,38),g:10,dr:.4});}
+  // chi brucia corre via
+  for(const q of peds)if(q.burnT>gt&&!isDown(q)&&R()<dt*12)part({x:q.x+rnd(-4,4),y:q.y+rnd(-4,4),vx:0,vy:-20,life:.35,t:0,ty:'fire',s:6,dr:1});}
+function fwBurst(x,y){const cols=['#ff3d7f','#ffd23f','#5ee38a','#4aa8ff','#c77dff','#ff7a1a'],c=pick(cols);for(let k=0;k<46;k++){const a=k/46*TAU+rnd(-.05,.05),v=rnd(140,300);part({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.8,1.3),t:0,ty:'cspark',col:R()<.2?pick(cols):c,dr:1.6});}
+  part({x,y,vx:0,vy:0,life:.2,t:0,ty:'flash',s:70});sfxPing(x,y);setTimeout(()=>sfxBoom&&sfxShot(.4,x,y),120);}
+function drawRockets(){for(const r of ROCK){ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.a);ctx.fillStyle=r.fw?'#ff3d7f':'#4a5a3a';ctx.fillRect(-9,-2.6,16,5.2);ctx.fillStyle=r.fw?'#ffd23f':'#c9ced4';ctx.beginPath();ctx.moveTo(7,-2.6);ctx.lineTo(12,0);ctx.lineTo(7,2.6);ctx.fill();ctx.fillStyle='#2b2b2b';ctx.fillRect(-10,-4,3,8);ctx.restore();}
+  for(const g of GREN){if(!g.car)continue;g.x=g.car.x+g.ox;g.y=g.car.y+g.oy;}}
+/* granate speciali: impatto, molotov, adesive, fumogeni */
+function grenSpecial(g,landed){if(g.imp&&(landed||g.hitCar)){g.t=0;return;}
+  if(g.molo&&landed){g.t=0;g.fire=1;return;}
+  if(g.sticky&&!g.car){for(const c of cars){if(c.dead||c===P.car)continue;if(D2(c.x,c.y,g.x,g.y)<(c.t.l/2+6)**2){g.car=c;g.ox=g.x-c.x;g.oy=g.y-c.y;g.vx=g.vy=0;g.z=0;sfxPing(g.x,g.y);break;}}}
+  if(g.car){g.x=g.car.x+g.ox;g.y=g.car.y+g.oy;g.vx=g.vy=0;g.z=0;g.vz=0;}}
+function grenEnd(g){if(g.fire){fireAt(g.x,g.y,55,7);sfxBoom(g.x,g.y);part({x:g.x,y:g.y,vx:0,vy:0,life:.2,t:0,ty:'flash',s:60});crime(.5,g.x,g.y);return true;}
+  if(g.smoke){smokeAt(g.x,g.y);sfxDoor();return true;}return false;}
+/* armi nascoste in giro per la mappa */
+function genWeaponPickups(rg){for(const[w,d]of[['automatica',0],['taser',1],['golf',2],['lanciagranate',3],['lanciafiamme',3],['molotov',4],['tattico',5],['ascia',D_CAMP],['katana',D_NEV],['minigun',D_MONTI],['balestra',D_BOSCO],['fuochi',D_MARINA],['antimat',D_COLLI],['machete',D_COSTA],['lanciarazzi',D_ISL],['carabina',D_BORGO],['canne',D_VALF],['adesive',D_ISOLA]]){
+  const D=DIST[d],p=randTile(d,D.ext?[G,DT,SD,PZ]:[SW,PZ,DK],rg,800);if(p)pickups.push({kind:'weap',w,x:(p.x+.5)*T,y:(p.y+.5)*T,d});}}
+
+/* ---------------- AMBIENTE VIVO ----------------
+   Ombre delle nuvole che scorrono col vento, stormi in volo, piccioni nelle piazze che si alzano quando passi,
+   farfalle di giorno e lucciole di notte in campagna, neve in montagna, fumo dai comignoli, foglie che cadono,
+   schiuma e riflessi sull'acqua, onde di vento sui campi di grano. */
+const AMB={birds:[],pig:[],bugs:[],flakes:[],birdT:8,pigT:0,bugT:0,leafT:0,smkT:0,snow:0};
+const CLOUD=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),rg=mulberry(991);
+  for(let k=0;k<16;k++){const x=70+rg()*116,y=70+rg()*116,r=38+rg()*52,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(20,24,34,.42)');gr.addColorStop(.6,'rgba(20,24,34,.22)');gr.addColorStop(1,'rgba(20,24,34,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}return c;})();
+const WIND={x:22,y:9};
+function dayK(){return Math.max(0,1-ENV.dark*1.4);}
+/* ---------------- aggiornamento ---------------- */
+function ambientUpd(dt){if(MODE==='title'&&!attract)return;const f=focus(),day=dayK(),ins=!!curI;
+  // stormi che attraversano il cielo
+  AMB.birdT-=dt;if(AMB.birdT<=0&&day>.3&&ENV.rain<.4&&!ins){AMB.birdT=rnd(14,30);const a=R()*TAU,n=rndi(5,10),sx=f.x-Math.cos(a)*900,sy=f.y-Math.sin(a)*700,sp=rnd(110,160);
+    for(let k=0;k<n;k++){const row=Math.ceil(k/2),side=k%2?1:-1;AMB.birds.push({x:sx-Math.cos(a)*row*26+Math.cos(a+Math.PI/2)*side*row*20,y:sy-Math.sin(a)*row*26+Math.sin(a+Math.PI/2)*side*row*20,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:rnd(150,230),ph:R()*6,t:14});}}
+  for(let i=AMB.birds.length-1;i>=0;i--){const b=AMB.birds[i];b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.ph+=dt*9;if(b.t<=0)AMB.birds.splice(i,1);}
+  // piccioni nelle piazze
+  AMB.pigT-=dt;if(AMB.pigT<=0){AMB.pigT=.5;if(day>.3&&!ins&&AMB.pig.length<14){for(let k=0;k<6;k++){const x=rnd(view.x0-150,view.x1+150),y=rnd(view.y0-150,view.y1+150);if(D2(x,y,f.x,f.y)<240*240)continue;
+        const t=tile(Math.floor(x/T),Math.floor(y/T));if(t!==PZ&&!(t===SW&&R()<.15))continue;const n=rndi(2,5);for(let j=0;j<n;j++)AMB.pig.push({x:x+rnd(-26,26),y:y+rnd(-26,26),a:R()*TAU,st:0,t:rnd(0,3),z:0,vx:0,vy:0,col:pick(['#8b8f98','#9aa0a8','#6e727b','#b9b2a6'])});break;}}
+    for(let i=AMB.pig.length-1;i>=0;i--){const p=AMB.pig[i];if(D2(p.x,p.y,f.x,f.y)>1400*1400)AMB.pig.splice(i,1);}}
+  for(let i=AMB.pig.length-1;i>=0;i--){const p=AMB.pig[i];
+    if(p.st===0){p.t-=dt;if(p.t<=0){p.t=rnd(.6,2.2);p.a+=rnd(-1.4,1.4);p.walk=rnd(.2,.7);}if(p.walk>0){p.walk-=dt;const nx=p.x+Math.cos(p.a)*22*dt,ny=p.y+Math.sin(p.a)*22*dt,t=tile(Math.floor(nx/T),Math.floor(ny/T));if(t===PZ||t===SW){p.x=nx;p.y=ny;}else p.a+=Math.PI;}
+      let scared=false;const pd=P.car||P.ped;if(pd&&D2(pd.x,pd.y,p.x,p.y)<(P.car?130:70)**2)scared=true;
+      if(!scared)for(const c of cars)if(cspd(c)>60&&D2(c.x,c.y,p.x,p.y)<90*90){scared=true;break;}
+      if(scared){for(const q of AMB.pig)if(q.st===0&&D2(q.x,q.y,p.x,p.y)<90*90){q.st=1;const a=Math.atan2(q.y-(pd?pd.y:q.y-1),q.x-(pd?pd.x:q.x))+rnd(-.6,.6);q.vx=Math.cos(a)*rnd(150,220);q.vy=Math.sin(a)*rnd(150,220);q.a=a;q.t=2.6;}if(R()<.5)sfxPing&&0;}}
+    else{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z=Math.min(160,p.z+dt*90);if(p.t<=0)AMB.pig.splice(i,1);}}
+  // farfalle di giorno, lucciole di notte, in campagna e nei parchi
+  AMB.bugT-=dt;if(AMB.bugT<=0){AMB.bugT=.4;const night=ENV.dark>.55,want=ins||ENV.rain>.3?0:night?26:day>.6?10:0;
+    for(let i=AMB.bugs.length-1;i>=0;i--){const b=AMB.bugs[i];if(b.night!==night||!inView(b.x,b.y,300))AMB.bugs.splice(i,1);}
+    for(let k=0;k<4&&AMB.bugs.length<want;k++){const x=rnd(view.x0,view.x1),y=rnd(view.y0,view.y1),t=tile(Math.floor(x/T),Math.floor(y/T));if(t!==G&&t!==FL&&t!==TR&&t!==VN)continue;
+      AMB.bugs.push({x,y,a:R()*TAU,night,ph:R()*6,col:night?null:pick(['#fff6e0','#ffd23f','#ff8fb3','#8fd3ff','#f4a14a'])});}}
+  for(const b of AMB.bugs){b.a+=rnd(-3,3)*dt;const sp=b.night?14:38;b.x+=Math.cos(b.a)*sp*dt;b.y+=Math.sin(b.a)*sp*dt;b.ph+=dt*(b.night?2:16);}
+  // neve: sui monti, sopra una certa quota
+  const tx=Math.floor(f.x/T),ty=Math.floor(f.y/T);let snowy=0;if(inMap(tx,ty)&&!ins){const h=th[ti(tx,ty)];snowy=clamp((h-150)/80,0,1);if(tile(tx,ty)===NV||tile(tx+6,ty)===NV||tile(tx-6,ty)===NV)snowy=Math.max(snowy,.7);}
+  AMB.snow+=(snowy*(S&&S.set&&S.set.meteo===0?0:1)-AMB.snow)*Math.min(1,dt*.6);
+  // fumo dai comignoli (sera, mattino, montagna) e foglie che cadono
+  AMB.smkT-=dt;if(AMB.smkT<=0&&!ins){AMB.smkT=.35;const cold=ENV.tod<9||ENV.tod>17||snowy>.2;if(cold)for(const b of visibleBlds()){if(b.st!=='house'||(b.id%3)!==0)continue;const cx=b.x0+(b.x1-b.x0)*.72,cy=b.y0+(b.y1-b.y0)*.3;if(!inView(cx,cy,40))continue;
+        part({x:cx+rnd(-2,2),y:cy,vx:WIND.x*.6+rnd(-4,4),vy:-14+WIND.y*.3,life:rnd(2.2,3.4),t:0,ty:'hsmoke',s:4,g:9,dr:.25});}}
+  AMB.leafT-=dt;if(AMB.leafT<=0&&!ins){AMB.leafT=rnd(.25,.6);const cx0=Math.floor(view.x0/CW),cy0=Math.floor(view.y0/CW),cx=cx0+rndi(0,Math.max(0,Math.floor((view.x1-view.x0)/CW))),cy=cy0+rndi(0,Math.max(0,Math.floor((view.y1-view.y0)/CW)));
+    if(cx>=0&&cy>=0&&cx<CXN&&cy<CYN){const L=treeIdx[cy*CXN+cx];if(L&&L.length){const tr=trees[pick(L)];if(tr&&inView(tr.x,tr.y,20))part({x:tr.x+rnd(-tr.r,tr.r)*.6,y:tr.y+rnd(-tr.r,tr.r)*.6,vx:WIND.x+rnd(-10,10),vy:WIND.y+rnd(4,14),life:rnd(2.5,4),t:0,ty:'leaf',s:3,r:R()*6,col:pick(['#c98a2a','#8aa83a','#b5562a','#d6b24a','#6b8a2a']),dr:.3});}}}}
+/* ---------------- disegno: suolo (sotto le persone) ---------------- */
+function drawAmbientGround(){if(curI)return;const day=dayK(),x0=Math.max(0,Math.floor(view.x0/T)),x1=Math.min(MW-1,Math.floor(view.x1/T)),y0=Math.max(0,Math.floor(view.y0/T)),y1=Math.min(MH-1,Math.floor(view.y1/T));
+  if((x1-x0)*(y1-y0)>1400)return;const g=ctx;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*MW+x,t=map[i],X=x*T,Y=y*T;
+    if(t===WA&&!tRd[i]){
+      // schiuma che va e viene lungo le rive
+      for(let d=0;d<4;d++){const n=tile(x+D4[d][0],y+D4[d][1]);if(n===WA||n===BL&&false)continue;if(n===RD&&tBr[ti(x+D4[d][0],y+D4[d][1])]>=0)continue;
+        const w=5+3*Math.sin(gt*1.6+x*.7+y*.9),a=.18+.14*Math.sin(gt*1.6+x*.7+y*.9+1);g.fillStyle=`rgba(235,248,255,${a})`;
+        if(d===0)g.fillRect(X+T-w,Y,w,T);else if(d===2)g.fillRect(X,Y,w,T);else if(d===1)g.fillRect(X,Y+T-w,T,w);else g.fillRect(X,Y,T,w);}
+      // riflessi del sole
+      if(day>.2){const h=hsh(x,y,77);for(let k=0;k<2;k++){const s=Math.sin(gt*(1.3+h)+h*40+k*2.1);if(s>.86){const px=X+hsh(x,y,78+k)*T,py=Y+hsh(x,y,80+k)*T,r=(s-.86)*30;g.fillStyle=`rgba(255,255,240,${(s-.86)*6*day})`;g.fillRect(px-r,py-.8,r*2,1.6);g.fillRect(px-.8,py-r*.6,1.6,r*1.2);}}}}
+    else if(t===FL){const a=.075*Math.max(0,Math.sin((X+Y*.45)/170-gt*1.5));if(a>.005){g.fillStyle=`rgba(255,248,205,${a})`;g.fillRect(X,Y,T,T);}}}
+  // piccioni a terra (in volo vengono disegnati sopra)
+  for(const p of AMB.pig){if(p.st!==0||!inView(p.x,p.y,20))continue;g.save();g.translate(p.x,p.y);g.rotate(p.a);const bob=p.walk>0?Math.sin(gt*20)*1.2:0;
+    g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(1,2,5,3,0,0,TAU);g.fill();g.fillStyle=p.col;g.beginPath();g.ellipse(0,0,5,3.2,0,0,TAU);g.fill();g.fillStyle='#5d636b';g.beginPath();g.arc(4.5+bob,0,2,0,TAU);g.fill();g.fillStyle='#4a8a6a';g.fillRect(2.5,-1,1.5,2);g.restore();}}
+/* ---------------- disegno: cielo (sopra tutto) ---------------- */
+function drawAmbientTop(){const day=dayK(),g=ctx;
+  if(!curI){
+    // ombre delle nuvole
+    const ca=.9*day*(1-ENV.rain*.6);if(ca>.03&&S&&S.set&&S.set.q!=='lo'){const C=1700,ox=gt*WIND.x,oy=gt*WIND.y;const cx0=Math.floor((view.x0-ox-1400)/C),cx1=Math.floor((view.x1-ox+200)/C),cy0=Math.floor((view.y0-oy-1400)/C),cy1=Math.floor((view.y1-oy+200)/C);
+      g.globalAlpha=ca;for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){if(hsh(cx,cy,41)>.5)continue;const s=900+hsh(cx,cy,42)*900,x=cx*C+hsh(cx,cy,43)*C*.5+ox,y=cy*C+hsh(cx,cy,44)*C*.5+oy;
+        if(x+s<view.x0||y+s<view.y0||x>view.x1||y>view.y1)continue;g.drawImage(CLOUD,x,y,s,s*.8);}g.globalAlpha=1;}
+    // piccioni e stormi in volo, con l'ombra a terra
+    for(const p of AMB.pig){if(p.st!==1||!inView(p.x,p.y,60))continue;const fl=Math.sin(gt*30)*3,sc=1+p.z/200;g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(p.x+p.z*.3,p.y+p.z*.4,4,2.5,0,0,TAU);g.fill();
+      g.save();g.translate(p.x,p.y-p.z*.1);g.rotate(p.a);g.scale(sc,sc);g.fillStyle=p.col;g.beginPath();g.ellipse(0,0,5,3,0,0,TAU);g.fill();g.beginPath();g.moveTo(-1,0);g.lineTo(-3,-7-fl);g.lineTo(2,-1);g.moveTo(-1,0);g.lineTo(-3,7+fl);g.lineTo(2,1);g.fill();g.restore();}
+    for(const b of AMB.birds){if(!inView(b.x,b.y,80))continue;const fl=Math.sin(b.ph)*4;g.fillStyle=`rgba(0,0,0,${.12*day})`;g.beginPath();g.ellipse(b.x+b.z*.3,b.y+b.z*.4,5,2,0,0,TAU);g.fill();
+      g.save();g.translate(b.x,b.y-b.z*.1);g.rotate(Math.atan2(b.vy,b.vx));g.strokeStyle='#2b2d33';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-6,-8-fl);g.quadraticCurveTo(-1,-3,2,0);g.quadraticCurveTo(-1,3,-6,8+fl);g.stroke();g.lineCap='butt';g.restore();}
+    // farfalle e lucciole
+    for(const b of AMB.bugs){if(!inView(b.x,b.y,20))continue;if(b.night){const a=.5+.5*Math.sin(b.ph);if(a<.15)continue;g.globalCompositeOperation='lighter';g.globalAlpha=a*Math.min(1,ENV.dark*1.4);g.drawImage(GLOW.gold,b.x-7,b.y-7,14,14);g.fillStyle='#fffbd0';g.fillRect(b.x-1,b.y-1,2,2);g.globalAlpha=1;g.globalCompositeOperation='source-over';}
+      else{const w=Math.abs(Math.sin(b.ph))*4+1;g.fillStyle=b.col;g.save();g.translate(b.x,b.y);g.rotate(b.a);g.beginPath();g.ellipse(0,-w*.6,2.6,w*.6,0,0,TAU);g.ellipse(0,w*.6,2.6,w*.6,0,0,TAU);g.fill();g.fillStyle='#2b2b2b';g.fillRect(-2,-.6,4,1.2);g.restore();}}}
+  // luci rosse lampeggianti sui palazzi alti (di notte o col brutto tempo)
+  if(!curI&&(ENV.dark>.25||ENV.rain>.4)&&(gt*1.2%1)<.55){g.globalCompositeOperation='lighter';g.globalAlpha=.85;for(const b of visibleBlds()){if(b.h<110||b.round)continue;const s=CAMH/(CAMH-b.h);
+      for(const[px,py]of[[b.x0+6,b.y0+6],[b.x1-6,b.y1-6]]){const x=cam.x+(px-cam.x)*s,y=cam.y+(py-cam.y)*s;g.drawImage(GLOW.red,x-9,y-9,18,18);g.fillStyle='#ffd0d0';g.fillRect(x-1.2,y-1.2,2.4,2.4);}}
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';}
+  // neve (in coordinate dello schermo)
+  if(AMB.snow>.03&&!curI){ctx.setTransform(DPR,0,0,DPR,0,0);const n=Math.floor(160*AMB.snow);while(AMB.flakes.length<160)AMB.flakes.push({x:Math.random(),y:Math.random(),v:rnd(.04,.12),s:rnd(1,2.6),p:R()*6});
+    g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const d=AMB.flakes[i];d.y+=d.v*lastRdt;d.x+=(Math.sin(gt+d.p)*.02+.01)*lastRdt;if(d.y>1){d.y-=1;d.x=Math.random();}if(d.x>1)d.x-=1;g.fillRect(d.x*W,d.y*H,d.s,d.s);}
+    g.fillStyle=`rgba(225,235,250,${.08*AMB.snow})`;g.fillRect(0,0,W,H);setView(true);}}
 
 /* avvio: dopo che tutti i moduli sono stati caricati */
 boot();

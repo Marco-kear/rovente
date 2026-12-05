@@ -58,7 +58,7 @@ const WANT_N=[0,1,2,3,4,5];
 const isCop=c=>c.type==='police'||c.type==='blindato';
 function playerHidden(){return!P.car&&P.ped&&P.ped.inB!=null;}
 /* la polizia ti vede solo da vicino e con la visuale libera (dentro un edificio non ti vede) */
-function copSees(x,y,r){if(!inView(x,y,700)&&D2(x,y,cam.x,cam.y)>r*r*4)return false;const f=focus();const d=Math.hypot(f.x-x,f.y-y);if(playerHidden())return d<700&&intAt(x,y)===INTS[P.ped.inB]||d<40;if(d>r)return false;if(intAt(x,y))return false;return d<110||los(x,y,f.x,f.y);}
+function copSees(x,y,r){if(!inView(x,y,700)&&D2(x,y,cam.x,cam.y)>r*r*4)return false;const f=focus();if(SMOKES.length&&inSmoke(f.x,f.y)&&Math.hypot(f.x-x,f.y-y)>60)return false;const d=Math.hypot(f.x-x,f.y-y);if(playerHidden())return d<700&&intAt(x,y)===INTS[P.ped.inB]||d<40;if(d>r)return false;if(intAt(x,y))return false;return d<110||los(x,y,f.x,f.y);}
 function anyCopSees(){for(const c of cars)if(isCop(c)&&c.drv&&!c.dead&&c.drv!=='P'&&copSees(c.x,c.y,c.ai&&c.ai.mode==='chase'?560:440))return true;
   for(const p of peds)if(p.kind==='cop'&&!isDown(p)&&copSees(p.x,p.y,380))return true;
   if(HELI&&!HELI.leave&&!playerHidden()){const f=focus();if(D2(HELI.x,HELI.y,f.x,f.y)<330*330)return true;}return false;}

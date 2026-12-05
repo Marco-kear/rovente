@@ -12,6 +12,7 @@ function drawTile(g,x,y){
     g.strokeStyle='rgba(150,210,240,.2)';g.lineWidth=2;
     for(let k=0;k<3;k++){const px=X+rg()*T,py=Y+rg()*T;g.beginPath();g.arc(px,py,6+rg()*7,Math.PI*1.15,Math.PI*1.85);g.stroke();}
     if(t===WA){for(let d=0;d<4;d++){const nx=x+D4[d][0],ny=y+D4[d][1];if(!inMap(nx,ny))continue;const n=map[ti(nx,ny)];if(n===WA||isBridgeWater(ti(nx,ny)))continue;
+      if(n===SD||n===G||n===FL){g.fillStyle='rgba(80,190,200,.32)';edgeStrip(g,X,Y,d,26);g.fillStyle='rgba(150,226,226,.35)';edgeStrip(g,X,Y,d,11);g.fillStyle='rgba(225,245,250,.45)';edgeStrip(g,X,Y,d,3);continue;}
       g.fillStyle='rgba(8,28,44,.5)';edgeStrip(g,X,Y,d,9);g.fillStyle='rgba(200,236,250,.4)';edgeStrip(g,X,Y,d,2,9);}return;}
   }
   if(t===RD){const br=isBridgeWater(i);
@@ -59,6 +60,9 @@ function drawTile(g,x,y){
     g.strokeStyle='rgba(50,30,15,.25)';g.lineWidth=3;g.beginPath();g.moveTo(X,Y+20+rg()*20);g.lineTo(X+T,Y+20+rg()*20);g.stroke();
     for(let d=0;d<4;d++){const n=tile(x+D4[d][0],y+D4[d][1]);if(n===SW||n===RD){g.fillStyle='#d6d1c4';edgeStrip(g,X,Y,d,3);g.fillStyle='#e9762b';for(let k=0;k<4;k++)(d%2?g.fillRect(X+k*16+2,d===1?Y+T-3:Y,8,3):g.fillRect(d===0?X+T-3:X,Y+k*16+2,3,8));}}return;}
   if(t===SD){g.fillStyle='#e3cc92';g.fillRect(X,Y,T,T);for(let k=0;k<16;k++){g.fillStyle=rg()<.5?'rgba(160,120,60,.18)':'rgba(255,250,220,.3)';g.fillRect(X+rg()*T,Y+rg()*T,2,2);}
+    for(let d=0;d<4;d++)if(tile(x+D4[d][0],y+D4[d][1])===WA){g.fillStyle='rgba(150,110,50,.2)';edgeStrip(g,X,Y,d,22);g.fillStyle='rgba(150,110,50,.15)';edgeStrip(g,X,Y,d,11);
+      for(let k=0;k<3;k++){g.fillStyle=pickr(rg,['#f6efe4','#f2c9c0','#e8dccb']);g.beginPath();g.arc(X+8+rg()*48,Y+8+rg()*48,1.6,0,TAU);g.fill();}}
+    if(rg()<.05){g.fillStyle='rgba(120,90,40,.25)';g.beginPath();g.ellipse(X+20+rg()*24,Y+20+rg()*24,9,6,rg()*3,0,TAU);g.fill();g.fillStyle='rgba(255,250,230,.5)';g.beginPath();g.ellipse(X+20+rg()*24,Y+20+rg()*24,5,3,rg()*3,0,TAU);g.fill();}
     for(let d=0;d<4;d++)if(tile(x+D4[d][0],y+D4[d][1])===WA){g.fillStyle='rgba(255,255,255,.55)';g.beginPath();for(let k=0;k<=8;k++){const o=4-Math.sin(k+x+y)*3,q=k*8;
       if(d===0)g.lineTo(X+T-o,Y+q);else if(d===2)g.lineTo(X+o,Y+q);else if(d===1)g.lineTo(X+q,Y+T-o);else g.lineTo(X+q,Y+o);}
       if(d===0){g.lineTo(X+T,Y+T);g.lineTo(X+T,Y);}else if(d===2){g.lineTo(X,Y+T);g.lineTo(X,Y);}else if(d===1){g.lineTo(X+T,Y+T);g.lineTo(X,Y+T);}else{g.lineTo(X+T,Y);g.lineTo(X,Y);}g.fill();}

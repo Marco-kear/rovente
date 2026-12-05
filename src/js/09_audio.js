@@ -18,9 +18,9 @@ function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}
   radioInit();}
 let amb=null;
 function sfxVol(x,y,base){if(!AC||!S.set.sfx)return 0;const d=Math.hypot(x-cam.x,y-cam.y);return base*clamp(1-d/1400,0,1);}
-function noise(v,dur,ft,f0,f1,q){if(!AC||v<=.003)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ft;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q||1;
+function noise(v,dur,ft,f0,f1,q){if(!AC||!(v>.003))return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ft;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q||1;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(SG);s.start(t,Math.random()*.5);s.stop(t+dur+.05);}
-function tone(v,f0,f1,dur,type,delay){if(!AC||v<=.003)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+function tone(v,f0,f1,dur,type,delay){if(!AC||!(v>.003))return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(SG);o.start(t);o.stop(t+dur+.05);}
 function sfxCrash(imp,x,y){const v=sfxVol(x,y,Math.min(.55,imp/700));noise(v,.28,'bandpass',900,250,.8);tone(v*.6,120,50,.2,'triangle');}
 function sfxShot(k,x,y){const v=sfxVol(x,y,.32*k);noise(v,.09,'highpass',1800,600);tone(v*.8,160,60,.08,'square');}

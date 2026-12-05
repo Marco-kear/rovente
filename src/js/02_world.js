@@ -254,7 +254,7 @@ function genWorld(){
     const w=d<6&&randTile(d,[SW],rg);if(w)pickups.push({kind:d===0?'pistola':'mitra',x:(w.x+.5)*T,y:(w.y+.5)*T,d});
     const w2=randTile(d,[SW,DK],rg);if(w2)pickups.push({kind:'pistola',x:(w2.x+.5)*T,y:(w2.y+.5)*T,d});}
   for(let y=Y0+2;y<Y1-2;y++)for(let x=140;x<142;x++){const i=ti(x,y);map[i]=SD;tdis[i]=2;}
-  genExtras();
+  genExtras();genWeaponPickups(rg);
   pickups.forEach((p,i)=>{p.i=i;p.t=0;});
   // alberi coperti da altro (laghetto, piazzole): via
   const keep=trees.filter(t=>map[ti(t.tx,t.ty)]===TR);trees.length=0;tTr.fill(-1);
