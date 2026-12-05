@@ -28,8 +28,8 @@ function carStep(c,dt){if(c.t.fly){flyStep(c,dt);return;}const t=c.t,ca=Math.cos
   let vf=c.vx*ca+c.vy*sa,vr=-c.vx*sa+c.vy*ca;
   const tt=map[ti(Math.floor(c.x/T),Math.floor(c.y/T))],rough=ROUGH[tt]&&!t.off&&!tRd[ti(Math.floor(c.x/T),Math.floor(c.y/T))],wet=(ENV.rain>.3?.8:1)*(tt===NV?.55:1);
   if(c.dead||!c.drv){vf*=Math.exp(-(c.dead?3.5:2.4)*dt);vr*=Math.exp(-6*dt);c.steer=0;c.hb=false;}
-  else{const thr=c.thr,top=t.top*(c.topK||1)*(rough?.7:1);
-    if(thr>0){if(vf<0)vf+=Math.min(-vf,650*thr*dt);else if(vf<top)vf+=t.acc*thr*dt*(1-vf/top*.5);}
+  else{const thr=c.thr,top=t.top*(c.topK||1)*(rough?.7:1)*(c.mod?1+c.mod.eng*.08:1)*(c.nT>0?1.25:1);
+    if(thr>0){if(vf<0)vf+=Math.min(-vf,650*thr*dt);else if(vf<top)vf+=t.acc*(c.mod?1+c.mod.eng*.12:1)*thr*dt*(1-vf/top*.5);}
     else if(thr<0){if(vf>5)vf-=Math.min(vf,640*-thr*dt);else if(vf>-top*.38)vf+=t.acc*.75*thr*dt;}
     else vf-=Math.sign(vf)*Math.min(Math.abs(vf),70*dt);
     vf-=vf*(rough?.6:.1)*dt;
@@ -76,7 +76,7 @@ function carPair(a,b){if((a.z>0)!==(b.z>0)||a.crush!=null||b.crush!=null)return;
     if(a.drv==='P'||b.drv==='P'){shakeCam(imp*.03);vib(imp>200?60:25);const pa=a.drv==='P',va=a.vx*nx+a.vy*ny,vb=-(b.vx*nx+b.vy*ny),pAgg=pa?va>vb*.8:vb>va*.8;carHitByPlayer(pa?b:a,imp,pAgg);}}}
 function carHitByPlayer(o,imp,agg){if(agg)o.lastHit='P';if(o.type==='police'&&imp>55&&agg)crime(.7,o.x,o.y,true);
   if(o.ai&&o.ai.mode==='traffic'){o.ai.panic=3;if(gt-(o.ai.hornT||0)>2){o.ai.hornT=gt;sfxHorn(o.x,o.y);}}}
-function carDamage(c,d,src){if(c.dead||d<=0)return;c.hp-=d;if(src)c.lastHit=src;
+function carDamage(c,d,src){if(c.dead||d<=0)return;c.hp-=d*(c.mod&&c.mod.arm?1-c.mod.arm*.3:1);if(src)c.lastHit=src;
   if(c.hp<=0&&c.fire<=0){c.hp=0;c.fire=3+R()*1.4;if(c.drv&&c.drv!=='P')ejectDriver(c,true);if(c.drv==='P'){toast("L'auto va a fuoco! Scendi subito!",2500);}}}
 function explode(c){c.dead=true;c.fire=0;c.hp=0;c.thr=0;c.burn=24+R()*8;c.wreckT=gt;
   const src=c.lastHit==='P'||c.drv==='P'?'P':null;

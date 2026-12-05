@@ -8,7 +8,7 @@ function drawCar(c){const s=carSprite(c.type,c.col,c.dead),z=c.z||0,sc=1+z/320;l
   if(c.crush!=null){const k=Math.min(1,(gt-c.crush)/2);kx=1-k*.62;ky=1-k*.35;}
   if(c.sink){const k=Math.min(1,(gt-c.sink)/1.5);ctx.globalAlpha=1-k;kx=ky=1-k*.3;}
   ctx.save();ctx.translate(c.x+4+z*.25,c.y+6+z*.35);ctx.rotate(c.a);ctx.fillStyle=`rgba(0,0,0,${.3-Math.min(.15,z/1000)})`;rr(ctx,-c.t.l/2*kx,-c.t.w/2*ky,c.t.l*kx,c.t.w*ky,c.t.bike?5:6);ctx.fill();ctx.restore();
-  ctx.save();ctx.translate(c.x,c.y-z*.15);ctx.rotate(c.a);ctx.scale(sc*kx,sc*ky);ctx.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h);
+  drawNeon(c);ctx.save();ctx.translate(c.x,c.y-z*.15);ctx.rotate(c.a);ctx.scale(sc*kx,sc*ky);ctx.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h);
   if(c.drv&&!c.dead&&!c.t.bike&&!c.t.boat&&!c.t.fly){const hl=c.t.l/2,hw=c.t.w/2,br=c.thr<-.15||c.hb&&Math.abs(c.vf||0)>3;if(br||NA>.3){ctx.fillStyle=br?'#ff2a2a':'rgba(200,30,30,.75)';ctx.fillRect(-hl+.3,-hw+2,2.6,4.5);ctx.fillRect(-hl+.3,hw-6.5,2.6,4.5);}
     if(c.blinkT>gt&&c.blinkS&&((gt*3.4)|0)%2){ctx.fillStyle='#ffb020';const sy=c.blinkS>0?hw-2.5:-hw+2.5;ctx.beginPath();ctx.arc(hl-3,sy,2.3,0,TAU);ctx.arc(-hl+3,sy,2.3,0,TAU);ctx.fill();}}
   if(c.t.bike&&c.drv){const pp=c.drv==='P'?P.ped:null;ctx.fillStyle=pp?pp.shirt:(c.rc||(c.rc=pick(SHIRTS)));ctx.beginPath();ctx.ellipse(-2,0,6,8,0,0,TAU);ctx.fill();ctx.fillStyle=pp?'#1a1a1a':(c.hc||(c.hc=pick(['#d83a3a','#f4f4f4','#1a1a1a','#2f7fbf'])));ctx.beginPath();ctx.arc(1,0,4.8,0,TAU);ctx.fill();
@@ -63,7 +63,7 @@ function drawEdgeArrow(){let best=null,bd=1e18;const f=focus();
 let lastRdt=.016;
 function render(){frameNo++;ckBudget=frameNo<4?60:3;setView();
   drawGround();drawRunway();drawSkids();drawRamps();drawGroundMarks();drawGroundProps();drawDoors();if(curI)drawInterior(curI);drawPickups();
-  drawBlood();for(const p of peds)if(isDown(p)&&pedVis(p)&&inView(p.x,p.y,30))drawPed(p);
+  drawPrints();drawBlood();drawGrass();for(const p of peds)if(isDown(p)&&pedVis(p)&&inView(p.x,p.y,30))drawPed(p);
   if(P.ped&&!P.ped.inCar&&MODE!=='title'&&P.ped.st==='down')drawPed(P.ped);
   drawSolids();
   for(const c of cars)if(!(c.z>0)&&inView(c.x,c.y,60))drawCar(c);
@@ -97,7 +97,7 @@ function update(dt){gt+=dt;
   lifeWorld(dt);animalsUpd(dt);bulUpd(dt);partsUpd(dt);grenUpd(dt);bloodUpd(dt);envUpd(dt);propsUpd(dt);emsUpd(dt);heliUpd(dt);
   mgrT-=dt;if(mgrT<=0){mgrT=.25;spawnTraffic();spawnPeds();slotsUpd();despawn();if(MODE==='play')spawnPolice();}
   if(MODE==='play'){fieldT-=dt;if(WL.lvl>0&&fieldT<=0){fieldT=.4;bfs(FD,Math.floor(WL.lx/T),Math.floor(WL.ly/T),46);}
-    wantedUpd(dt);interiorUpd(dt);vitaUpd(dt);gpsUpd(dt);crewUpd2(dt);swimUpd(dt);if(!P.dead&&!P.car)bumpPeds(dt);bustCheck(dt);missionUpd(dt);taxiUpd(dt);jobsUpd(dt);roadblockUpd(dt);sitesUpd();pickupsUpd();hudEnv();
+    wantedUpd(dt);interiorUpd(dt);vitaUpd(dt);gpsUpd(dt);crewUpd2(dt);swimUpd(dt);nitroUpd(dt);moneyDay();woundUpd(dt);printsUpd(dt);storyUpd(dt);if(!P.dead&&!P.car)bumpPeds(dt);bustCheck(dt);missionUpd(dt);taxiUpd(dt);jobsUpd(dt);roadblockUpd(dt);sitesUpd();pickupsUpd();hudEnv();
     S.st.time+=dt;if(P.car)S.st.km+=cspd(P.car)*dt/8000;
     saveT-=dt;if(saveT<=0){saveT=15;save();}}
   if(P.car){P.ped.x=P.car.x;P.ped.y=P.car.y;}
@@ -123,7 +123,7 @@ function startPlay(){initAudio();$('title').hidden=true;$('hud').hidden=false;MO
   for(let i=cars.length-1;i>=0;i--)removeCar(cars[i]);peds.length=0;
   vitaStart();const p=P.ped;p.inB=null;let pos=S.pos,ok=false;if(pos){const tx=Math.floor(pos[0]/T),ty=Math.floor(pos[1]/T);ok=inMap(tx,ty)&&!solidCar(tx,ty)&&map[ti(tx,ty)]!==TR&&map[ti(tx,ty)]!==BL&&map[ti(tx,ty)]!==WA;}
   if(ok){p.x=pos[0];p.y=pos[1];}else{const s=SITES.volpe;p.x=s.x+T*1.2;p.y=s.y+T*2.2;}
-  P.hp=S.hp||100;P.armor=S.armor||0;P.ammo={pistola:S.ammo.pistola|0,mitra:S.ammo.mitra|0,fucile:S.ammo.fucile|0,granate:S.ammo.granate|0};ENV.tod=S.tod!=null?S.tod:18.2;P.weap=S.weap&&(S.weap==='pugni'||P.ammo[S.weap]>0)?S.weap:'pugni';
+  P.hp=S.hp||100;P.armor=S.armor||0;P.ammo=Object.assign({pistola:0,mitra:0,fucile:0,granate:0,coltello:0,mazza:0,revolver:0,silenziata:0,micro:0,assalto:0,cecchino:0,doppietta:0},S.ammo);for(const k in P.ammo)P.ammo[k]|=0;ENV.tod=S.tod!=null?S.tod:18.2;P.weap=S.weap&&(S.weap==='pugni'||P.ammo[S.weap]>0)?S.weap:'pugni';
   cam.x=p.x;cam.y=p.y;ZOOM=Z0;rad.st=S.set.radio|0;S.started=1;
   hudMoney();hudStars();hudWeapon();updButtons();setObj('');
   if(!S.intro)introModal();else{const from=S.lastVer;if(from&&from!==GAME_VER)modalNews();}

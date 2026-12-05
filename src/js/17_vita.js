@@ -32,9 +32,9 @@ const VT={warn:{},act:null,fishT:0,fish:null,newsT:0,sitP:null};
 const invCount=()=>S.inv.reduce((a,q)=>a+q.n,0),invHas=id=>S.inv.some(q=>q.id===id&&q.n>0);
 function invAdd(id,n){n=n||1;if(invCount()+n>S.bag){toast('Lo zaino è pieno',1500);return false;}const q=S.inv.find(q=>q.id===id);if(q)q.n+=n;else S.inv.push({id,n});hudBag();return true;}
 function invTake(id,n){const q=S.inv.find(q=>q.id===id);if(!q||q.n<(n||1))return false;q.n-=n||1;if(q.n<=0)S.inv.splice(S.inv.indexOf(q),1);hudBag();return true;}
-function needAdd(o){const N=S.need;if(o.f)N.f=clamp(N.f+o.f,0,100);if(o.s)N.s=clamp(N.s+o.s,0,100);if(o.e)N.e=clamp(N.e+o.e,0,100);if(o.hp)P.hp=Math.min(100,P.hp+o.hp);hudNeeds(true);}
-function homeMarks(){const out=[];for(const k of S.homes||[]){const I=INTS[k];if(I&&I.doors[0])out.push({x:I.doors[0].ox,y:I.doors[0].oy});}return out;}
-const owns=I=>!!(S.homes&&S.homes.includes(I.id));
+function needAdd(o){const N=S.need;if(o.f)N.f=clamp(N.f+o.f,0,100);if(o.s)N.s=clamp(N.s+o.s,0,100);if(o.e)N.e=clamp(N.e+o.e,0,100);if(o.hp){P.hp=Math.min(100,P.hp+o.hp);P.bleed=0;}hudNeeds(true);}
+function homeMarks(){const out=[];for(const k of(S.homes||[]).concat(S.rent?[S.rent.id]:[])){const I=INTS[k];if(I&&I.doors[0])out.push({x:I.doors[0].ox,y:I.doors[0].oy});}return out;}
+const owns=I=>!!(S.homes&&S.homes.includes(I.id)||S.rent&&S.rent.id===I.id);
 /* tempo che passa (dormire, lavorare, film) */
 function passHours(h,o){o=o||{};const N=S.need;ENV.tod+=h;let days=0;while(ENV.tod>=24){ENV.tod-=24;days++;}S.day=(S.day||1)+days;
   N.f=clamp(N.f-h*(o.f??3.2),0,100);N.s=clamp(N.s-h*(o.s??4.5),0,100);if(o.e!=null)N.e=clamp(N.e+o.e,0,100);
@@ -52,13 +52,15 @@ function shopModal2(I){const sh=shopFor(I);let h=`<h2>${esc(I.name)}</h2><p clas
   if(sh.fish&&invHas('pesce')){const q=S.inv.find(q=>q.id==='pesce');h+=`<div class="shopr"><span class="ic">🐟</span><span class="nm"><b>Vendi il pesce</b><small>${q.n} pesci, $ ${ITEMS.pesce.sell} l’uno</small></span><button class="btn" type="button" data-a="fish">Vendi</button></div>`;}
   if(sh.job)h+=`<div class="shopr"><span class="ic">💼</span><span class="nm"><b>Lavora un turno (4 ore)</b><small>${sh.job[0]}: $ ${sh.job[1]*4} · stanca e mette fame</small></span><button class="btn" type="button" data-a="job">Lavora</button></div>`;
   if(I.use==='banca')h+=`<div class="shopr"><span class="ic">🏦</span><span class="nm"><b>Conto in banca: $ ${fmt(S.bank||0)}</b><small>I soldi in banca non li perdi se ti arrestano o finisci all’ospedale</small></span><button class="btn" type="button" data-a="dep">Versa tutto</button><button class="btn sec" type="button" data-a="wd">Preleva</button></div>`;
+  const acts=actsFor(I);acts.forEach((a,k)=>{h+=`<div class="shopr"><span class="ic">${a.ic}</span><span class="nm"><b>${esc(a.n)}</b><small>${esc(a.d)}</small></span><button class="btn" type="button" data-a="act" data-id="${k}">Vai</button></div>`;});
   h+=`</div><button class="btn wide" id="shX" type="button">Esci</button>`;openModal(h);$('shX').onclick=closeModal;
   $('mdc').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,id=b.dataset.id;
+    if(a==='act'){acts[+id].fn();return;}
     if(a==='serv'){const v=sh.serv[+id];if(S.money<v[1]){toast('Non hai abbastanza soldi',1400);return;}addMoney(-v[1],true);sfxCash();const o=v[2];
       if(o.sleep){closeModal();fadeDo('Dormi…',()=>{const h=((31-ENV.tod)%24)||8;passHours(h,{e:100,f:1.2,s:1.5});P.hp=100;big('BUONGIORNO','#ffd23f','Hai dormito. Energia al massimo.');});return;}
       if(o.film){closeModal();fadeDo('Il film…',()=>{passHours(2,{e:12});toast('Bel film! Ti sei rilassato',1800);});return;}
       if(o.gym){closeModal();fadeDo('Allenamento…',()=>{passHours(1,{e:-18,f:6,s:9});S.fit=Math.min(10,(S.fit||0)+1);toast(`Forma fisica ${S.fit}/10: corri più veloce`,1800);});return;}
-      needAdd(o);toast(o.ok||`${v[0]} · ${effTxt(o).replace(/<[^>]+>/g,'')}`,1700);shopModal2(I);return;}
+      S.st.serv=(S.st.serv||0)+1;needAdd(o);toast(o.ok||`${v[0]} · ${effTxt(o).replace(/<[^>]+>/g,'')}`,1700);shopModal2(I);return;}
     if(a==='buy'){const it=ITEMS[id];if(S.money<it.p){toast('Non hai abbastanza soldi',1400);return;}
       if(it.bag){if(S.bag>=it.bag){toast('Hai già uno zaino così grande',1400);return;}addMoney(-it.p,true);sfxCash();S.bag=it.bag;hudBag();toast(`${it.n}: ora porti ${it.bag} oggetti`,1800);shopModal2(I);return;}
       if(it.tool&&invHas(id)){toast('Ce l’hai già',1200);return;}if(!invAdd(id))return;addMoney(-it.p,true);sfxCash();shopModal2(I);return;}
@@ -98,12 +100,13 @@ function homeModal(I){const mine=owns(I);
       <div class="row"><button class="btn sec" id="hN" type="button">No</button><button class="btn" id="hY" type="button">Compra · $ ${fmt(I.price)}</button></div>`);
     $('hN').onclick=closeModal;$('hY').onclick=()=>{if(S.money<I.price){toast('Non hai abbastanza soldi',1500);return;}addMoney(-I.price,true);sfxCash();S.homes.push(I.id);closeModal();big('CASA TUA','#5ee38a',I.name);save();};return;}
   const st=S.store[I.id]||(S.store[I.id]=[]);
-  let h=`<h2>🏠 ${esc(I.name)}</h2><div class="row"><button class="btn" id="hS" type="button">🛏️ Dormi fino al mattino</button><button class="btn sec" id="hR" type="button">Riposa 2 ore</button></div><h2 style="margin-top:12px">Deposito</h2><div class="shopl">`;
+  let h=`<h2>🏠 ${esc(I.name)}</h2><div class="row"><button class="btn" id="hS" type="button">🛏️ Dormi fino al mattino</button><button class="btn sec" id="hR" type="button">Riposa 2 ore</button></div><div class="row"><button class="btn sec" id="hW" type="button">👕 Guardaroba</button><button class="btn sec" id="hG" type="button">🚗 ${S.garage&&S.garage[I.id]?'Prendi l’auto':'Metti l’auto in garage'}</button>${S.homes.includes(I.id)?`<button class="btn sec" id="hV" type="button">Vendi $ ${fmt(Math.round((I.price||4000)*.8))}</button>`:''}</div><h2 style="margin-top:12px">Deposito</h2><div class="shopl">`;
   if(!st.length&&!S.inv.length)h+='<p class="sub">Il deposito è vuoto.</p>';
   for(const q of st)h+=`<div class="shopr"><span class="ic">${ITEMS[q.id].ic}</span><span class="nm"><b>${esc(ITEMS[q.id].n)} × ${q.n}</b><small>in casa</small></span><button class="btn" type="button" data-a="take" data-id="${q.id}">Prendi</button></div>`;
   for(const q of S.inv)h+=`<div class="shopr"><span class="ic">${ITEMS[q.id].ic}</span><span class="nm"><b>${esc(ITEMS[q.id].n)} × ${q.n}</b><small>nello zaino</small></span><button class="btn sec" type="button" data-a="put" data-id="${q.id}">Lascia</button></div>`;
   h+=`</div><button class="btn wide" id="hX" type="button">Chiudi</button>`;openModal(h);$('hX').onclick=closeModal;
-  $('hS').onclick=()=>{closeModal();fadeDo('Dormi…',()=>{const h2=((31-ENV.tod)%24)||8;passHours(h2,{e:100,f:1.2,s:1.5});P.hp=100;big('BUONGIORNO','#ffd23f',`Giorno ${S.day}. Energia al massimo.`);});};
+  $('hS').onclick=()=>{closeModal();S.st.sonni=(S.st.sonni||0)+1;fadeDo('Dormi…',()=>{const h2=((31-ENV.tod)%24)||8;passHours(h2,{e:100,f:1.2,s:1.5});P.hp=100;big('BUONGIORNO','#ffd23f',`Giorno ${S.day}. Energia al massimo.`);});};
+  $('hW').onclick=()=>clothesModal(false);$('hG').onclick=()=>{if(S.garage&&S.garage[I.id])garageTake(I);else{garageStore(I);homeModal(I);}};if($('hV'))$('hV').onclick=()=>{const v=Math.round((I.price||4000)*.8);S.homes=S.homes.filter(k=>k!==I.id);addMoney(v);sfxCash();closeModal();toast(`Casa venduta: + $ ${fmt(v)}`,2000);save();};
   $('hR').onclick=()=>{closeModal();fadeDo('Riposi…',()=>{passHours(2,{e:30});P.hp=Math.min(100,P.hp+20);});};
   $('mdc').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const id=b.dataset.id;
     if(b.dataset.a==='take'){const q=st.find(q=>q.id===id);if(!invAdd(id,1))return;q.n--;if(q.n<=0)st.splice(st.indexOf(q),1);}
@@ -116,7 +119,7 @@ function findAct(){const p=P.ped;if(!p||P.car||P.dead||MODE!=='play')return null
   let tq=null,tb=30*30;for(const q of peds){if(q.kind!=='civ'||isDown(q)||q.st==='flee'||q.st==='fight'||(q.inB??null)!==(p.inB??null)||q.staff&&q.inB!=null&&I_near(q))continue;const d=D2(q.x,q.y,p.x,p.y);if(d<tb){tb=d;tq=q;}}
   if(p.inB!=null){const I=INTS[p.inB];if(I.home&&!I.starter&&!owns(I))return{k:'buyhome',t:'VENDESI',I};if(I.home&&owns(I))return{k:'home',t:'CASA',I};
     if(I.cassa&&D2(p.x,p.y,I.cassa.x,I.cassa.y)<34*34){if(I.use==='armeria')return{k:'gun',t:'ARMERIA',I};const sh=shopFor(I);if(sh.serv.length||sh.stock.length||sh.job||I.use==='banca')return{k:'shop',t:I.use==='banca'?'BANCA':'COMPRA',I};}
-    if(tq)return{k:'talk',t:'PARLA',p:tq};return null;}
+    if(tq)return{k:'talk',t:'PARLA',p:tq};if(I.use==='casa'&&!I.home)return{k:'rent',t:S.rent&&S.rent.id===I.id?'CASA':'AFFITTA',I};if(actsFor(I).length||I.use==='banca')return{k:'shop',t:'ATTIVITÀ',I};return null;}
   if(tq)return{k:'talk',t:'PARLA',p:tq};
   for(const s of solids)if(s.k==='fount'&&D2(s.x,s.y,p.x,p.y)<(s.r+26)**2)return{k:'drink',t:'BEVI'};
   if(invHas('canna')){const w=nearWater(p.x,p.y);if(w)return{k:'fish',t:'PESCA',w};}
@@ -125,6 +128,7 @@ function findAct(){const p=P.ped;if(!p||P.car||P.dead||MODE!=='play')return null
   return null;}
 function doAct(){const a=VT.act;if(!a||modalOpen)return;const p=P.ped;
   if(a.k==='talk'){if(a.p.hench)crewModal(a.p);else talkModal(a.p);return;}
+  if(a.k==='rent'){rentModal(a.I);return;}
   if(a.k==='shop')shopModal2(a.I);else if(a.k==='gun')shopModal();else if(a.k==='home'||a.k==='buyhome')homeModal(a.I);
   else if(a.k==='drink'){needAdd({s:100});toast('Acqua fresca della fontana',1300);}
   else if(a.k==='fish'){VT.fish={t:rnd(3.5,8),x:a.w.x,y:a.w.y,bite:0};p.a=Math.atan2(a.w.y-p.y,a.w.x-p.x);toast('Aspetta che abbocchi…',1500);}
@@ -144,13 +148,13 @@ function vitaUpd(dt){if(MODE!=='play'||!S.need)return;const N=S.need,p=P.ped,hot
   if(VT.fish){const f=VT.fish;if(p.moving||P.car){VT.fish=null;}else{f.t-=dt;if(f.t<=0&&!f.bite){f.bite=1.6;vib(30);sfxCp();}else if(f.bite>0){f.bite-=dt;if(f.bite<=0){VT.fish=null;toast('Ha abboccato ed è scappato…',1400);}}}}
   // ombrello e torcia
   if(p){p.umb=ENV.rain>.25&&invHas('ombrello')&&p.inB==null?p.umb||'#2f4f7f':null;}
-  vitaT-=dt;if(vitaT<=0){vitaT=.2;const a=findAct();VT.act=a;const b=$('bX');if(b){b.hidden=!a;if(a)$('bXt').textContent=a.t;}hudNeeds();}}
-function speedMul(){return(invHas('scarpe')?1.18:1)*(S.need&&S.need.e<=0?.62:1)*(1+(S.fit||0)*.015);}
+  vitaT-=dt;if(vitaT<=0){vitaT=.2;$('bN').hidden=!(P.car&&P.car.mod&&P.car.mod.nitro);const a=findAct();VT.act=a;const b=$('bX');if(b){b.hidden=!a;if(a)$('bXt').textContent=a.t;}hudNeeds();}}
+function speedMul(){return(P.hp<35?.72:1)*(invHas('scarpe')?1.18:1)*(S.need&&S.need.e<=0?.62:1)*(1+(S.fit||0)*.015);}
 function drawVita(){const f=VT.fish;if(f){const p=P.ped;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x+Math.cos(p.a)*16,p.y+Math.sin(p.a)*16);ctx.lineTo(f.x,f.y+(f.bite>0?Math.sin(gt*30)*3:0));ctx.stroke();
     ctx.fillStyle='#e23b3b';ctx.beginPath();ctx.arc(f.x,f.y+(f.bite>0?Math.sin(gt*30)*3:Math.sin(gt*2)*1.2),3.5,0,TAU);ctx.fill();if(f.bite>0){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(f.x,f.y,6+((gt*20)%10),0,TAU);ctx.stroke();}}}
 function radarExtra(dot){if(gt<VT.newsT){const f=focus();const c=pickups.filter(q=>q.kind==='case'&&!S.got.includes(q.id)).sort((a,b)=>D2(a.x,a.y,f.x,f.y)-D2(b.x,b.y,f.x,f.y)).slice(0,3);for(const q of c)dot(q.x,q.y,'#c9a227',4,true);}
   for(const m of homeMarks())dot(m.x,m.y,'#5ee38a',3.5,true);}
-addEventListener('keydown',e=>{if((e.code==='KeyX'||e.code==='KeyG')&&!modalOpen&&MODE==='play'){doAct();e.preventDefault();}if(e.code==='KeyI'&&!modalOpen&&MODE==='play'){bagModal();}});
+addEventListener('keydown',e=>{if(e.code==='KeyN'&&P.car)IN.N=true;if((e.code==='KeyX'||e.code==='KeyG')&&!modalOpen&&MODE==='play'){doAct();e.preventDefault();}if(e.code==='KeyI'&&!modalOpen&&MODE==='play'){bagModal();}});
 function vitaStart(){if(!S.need)S.need={f:100,s:100,e:100};if(!S.inv)S.inv=[];if(!S.bag)S.bag=4;if(!S.store)S.store={};
   if(!Array.isArray(S.homes)){S.homes=[];const st=INTS.find(I=>I.starter);if(st)S.homes.push(st.id);}
-  if(S.wp&&!GPS)gpsSet(S.wp[0],S.wp[1]);$('bX').onclick=()=>doAct();$('bag').onclick=()=>{if(MODE==='play'&&!modalOpen)bagModal();};hudBag();hudNeeds(true);}
+  applyLook();if(S.wp&&!GPS)gpsSet(S.wp[0],S.wp[1]);$('bX').onclick=()=>doAct();$('bN').onclick=()=>{IN.N=true;};$('bag').onclick=()=>{if(MODE==='play'&&!modalOpen)bagModal();};hudBag();hudNeeds(true);}

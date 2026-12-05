@@ -10,7 +10,20 @@ Nome, città, personaggi, storia, grafica e musica sono originali. Nelle imposta
 - **iPhone e iPad:** aprilo in Safari, tocca *Condividi* e poi *Aggiungi alla schermata Home*. Si apre a schermo intero e funziona anche offline. Si gioca meglio col telefono in orizzontale.
 - **Android:** https://marco-kear.github.io/rovente/android/ (download diretto dell'APK, sempre in orizzontale). In alternativa aprilo in Chrome e scegli *Installa app* dal menu.
 
-## Cosa c'è nel gioco (versione 4.0)
+## Novità della versione 5.0
+
+- **Strade vere**: fuori dalle città le strade sono curve; un'autostrada a quattro corsie con lo spartitraffico fa il giro della mappa, con svincoli e un lungo ponte sul mare fino all'**Isola Smeralda** (Porto Smeraldo, spiagge, pista d'atterraggio, porticciolo). Campi dalle forme irregolari, case sparse lungo le statali. Mappa di 640 × 800 caselle.
+- **Traffico**: le auto tengono la propria corsia, rallentano in curva, sorpassano in autostrada e rientrano, agli incroci danno la precedenza e passano un flusso alla volta, mettono le frecce e accendono gli stop.
+- **Navigatore**: nella mappa tocchi un punto e il percorso stradale compare sul radar e sulla mappa, con una freccia viola e la distanza.
+- **Persone**: con tutti si può parlare (nome, mestiere, umore): chiedere la strada (imposta il navigatore), un lavoretto di consegna, offrire da bere (a volte ti danno una dritta), minacciare, insultare. Correndo butti a terra chi urti. I tipi tosti si assumono come **scagnozzi**: ti seguono, salgono in auto finché ci sono posti, sparano a chi ti attacca, si pagano ogni giorno.
+- **Acqua e cielo**: si nuota (consumando energia). Barche: gommone, motoscafo, moto d'acqua, barca a vela, yacht, ormeggiate ai porti, al lago, all'isola e lungo la costa. Elicotteri e aerei all'aeroporto, sull'isola e su alcune piazzole; paracadute se scendi in volo.
+- **Minigiochi e attività**: biliardo, freccette, slot machine e blackjack nei bar (e negli hotel), poligono di tiro in armeria, rigori e partita allo stadio, cabinato a mattoncini nei negozi di giocattoli, allenamento a ritmo in palestra, mungitura nei fienili, turno alla cassa del supermercato, candela e confessione in chiesa, multa al commissariato, voli per l'isola dall'aeroporto, notte in tenda al campeggio, ombrellone ai lidi.
+- **Armi e personalizzazioni**: coltello, mazza, revolver, pistola silenziata, mitraglietta compatta, fucile d'assalto, fucile di precisione e doppietta, oltre a quelle di prima; accessori (silenziatore, mirino, caricatore esteso, verniciatura oro). In officina: motore a tre livelli, blindatura, nitro (tasto N o pulsante NITRO), riparazione, verniciatura (che fa perdere le stelle se non ti vedono), neon sotto l'auto. Garage nelle case.
+- **Case e vestiti**: appartamenti in affitto nei condomini (affitto settimanale automatico, sfratto se non paghi), case da vendere all'80 %, bollette giornaliere. Vestiti, cappelli e capelli nei negozi di abbigliamento; quello che compri resta nel guardaroba di casa.
+- **Realismo**: chi viene colpito perde sangue e, sotto un terzo di salute, zoppica; orme sulla sabbia, sulla neve, sulla terra e sull'erba, tracce di pneumatici fuori strada; ciuffi d'erba e cespugli che ondeggiano col vento e si piegano quando passi.
+- **Storia**: per chi inizia, un primo capitolo di vita normale (mangiare, parlare con la gente, lavorare, comprare uno zainetto, dormire a casa, un lavoretto, risparmiare), poi una lettera sui debiti porta dalla Volpe e verso il crimine.
+
+## Cosa c'era già (versione 4.0)
 
 - **La città**, sei quartieri tutti aperti da subito. A nord del canale, divisi dal fiume:
   - **il Porto**: magazzini, container con la gru a portale, navi ormeggiate, il faro, il rottamaio con la pressa;
@@ -46,7 +59,7 @@ Nome, città, personaggi, storia, grafica e musica sono originali. Nelle imposta
 ## Comandi
 
 - **Touch:** joystick a sinistra (compare dove appoggi il pollice). In auto, nella modalità *Direzione* punti il joystick dove vuoi andare; nella modalità *Volante* il joystick sterza e a destra compaiono GAS, RETRO e FRENO. A destra ENTRA/ESCI e SPARA (a piedi) o FRENO A MANO (in auto). Si cambia nelle Impostazioni.
-- **Tastiera:** WASD o frecce, Spazio freno a mano, E o Invio per entrare e uscire, F o Ctrl per sparare, X per l'azione (compra, dormi, bevi, pesca, ripara), I per lo zaino, Q cambia arma, R cambia stazione, M mappa (si ingrandisce con + e − e si trascina), P o Esc pausa.
+- **Tastiera:** WASD o frecce, Spazio freno a mano (in volo: scendi/atterra), E o Invio per entrare e uscire, F o Ctrl per sparare, X per l'azione (parla, compra, dormi, bevi, pesca, gioca, ripara), I per lo zaino, N per il nitro, Q cambia arma, R cambia stazione, M mappa (si ingrandisce con + e − e si trascina), P o Esc pausa.
 
 La partita si salva da sola nel browser del dispositivo.
 
@@ -54,7 +67,7 @@ La partita si salva da sola nel browser del dispositivo.
 
 | Percorso | Contenuto |
 |---|---|
-| `src/` | sorgenti: `page.html`, `style.css` e il codice in `src/js/` (città, entroterra, disegno, auto e persone, traffico e polizia, giocatore, missioni, audio, interfaccia, luci, soccorsi, interni e arredi, vita delle persone, bisogni e oggetti, animali, avvio) |
+| `src/` | sorgenti: `page.html`, `style.css` e il codice in `src/js/` (città, entroterra, strade curve, disegno, auto e persone, traffico e polizia, giocatore, missioni, audio, interfaccia, luci, soccorsi, interni e arredi, vita delle persone, bisogni e oggetti, animali, navigatore, persone e scagnozzi, barche ed aerei, minigiochi, armi e personalizzazioni, natura, storia, avvio) |
 | `build.py` | unisce i sorgenti in `index.html` |
 | `index.html` | il gioco: un unico file HTML con canvas e JavaScript |
 | `pwa/` | crea la versione web installabile: caratteri in locale, icona, manifest e service worker |

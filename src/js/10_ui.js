@@ -12,7 +12,7 @@ let hudCache={};
 function hudMoney(delta){const el=$('money');el.textContent='$ '+fmt(S.money);if(delta){el.className='num '+(delta>0?'up':'down');clearTimeout(hudMoney.t);hudMoney.t=setTimeout(()=>el.className='num',700);}}
 function hudBars(){const h=Math.round(P.hp),a=Math.round(P.armor);if(hudCache.h!==h){hudCache.h=h;$('hpb').firstChild.style.transform=`scaleX(${h/100})`;}
   if(hudCache.a!==a){hudCache.a=a;$('arb').hidden=a<=0;$('arb').firstChild.style.transform=`scaleX(${a/100})`;}}
-function hudWeapon(){const w=P.weap;$('wpnI').innerHTML=w==='pugni'?IC.fist:IC[w];$('wpnN').textContent=w==='pugni'?'Pugni':`${WEAP[w].n} · ${P.ammo[w]}`;updButtons();}
+function hudWeapon(){const w=P.weap;$('wpnI').innerHTML=w==='pugni'?IC.fist:IC[w];$('wpnN').textContent=w==='pugni'?'Pugni':WEAP[w].melee?WEAP[w].n:`${WEAP[w].n} · ${P.ammo[w]}`;updButtons();}
 function hudStars(flash){const el=$('stars');let h='';for(let i=0;i<5;i++){const on=i<WL.lvl;h+=`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${on?'#ffd23f':'rgba(255,255,255,.14)'}" stroke="${on?'#7a4b00':'rgba(0,0,0,.4)'}" stroke-width="1.2"/></svg>`;}
   el.innerHTML=h;el.classList.toggle('flash',!!flash&&WL.lvl>0);if(typeof hudSearch==='function')hudSearch();}
 function hudSearch(){const el=$('srch');const on=WL.lvl>0&&WL.unseen>1;el.hidden=!on;}
@@ -66,8 +66,8 @@ const SHOP=[{k:'pistola',n:'Pistola',d:'24 colpi',p:400,ic:IC.pistola,f(){P.ammo
   {k:'med',n:'Kit medico',d:'salute al massimo',p:250,ic:'<path fill="currentColor" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',f(){P.hp=100;}}];
 function shopModal(){const draw=()=>{openModal(`<h2>Armeria</h2><p class="sub">Paghi in contanti, nessuna domanda. Hai <b style="color:var(--gold)">$ ${fmt(S.money)}</b>.</p>
   <div class="list">${SHOP.map((s,i)=>`<button class="opt" type="button" data-i="${i}" ${S.money<s.p?'disabled':''}><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22">${s.ic}</svg></span><span><b>${s.n}</b><span>${s.d}</span></span><span class="pr">$ ${fmt(s.p)}</span></button>`).join('')}</div>
-  <button class="btn sec wide" id="shX" type="button" style="margin-top:8px">Esci</button>`);
-  $('mdc').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const s=SHOP[+b.dataset.i];if(S.money<s.p)return;addMoney(-s.p,true);s.f();sfxCash();hudWeapon();save();draw();});$('shX').onclick=closeModal;};draw();}
+  <div class="row"><button class="btn sec" id="shM" type="button">Accessori armi</button><button class="btn sec" id="shX" type="button">Esci</button></div>`);$('shM').onclick=wmodsModal;
+  $('mdc').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const s=SHOP[+b.dataset.i];if(S.money<s.p)return;addMoney(-s.p,true);const before=P.ammo[s.k]||0;s.f();if(S.wmods&&S.wmods[s.k]&&S.wmods[s.k].ext&&P.ammo[s.k]>before)P.ammo[s.k]+=Math.round((P.ammo[s.k]-before)*.5);sfxCash();hudWeapon();save();draw();});$('shX').onclick=closeModal;};draw();}
 function pauseModal(){if(MODE!=='play')return;sfxDoor();
   openModal(`<h2>Pausa</h2><div class="list">
   <button class="btn wide" id="pR" type="button">Riprendi</button>
@@ -130,14 +130,15 @@ function helpModal(back){const touch=!document.body.classList.contains('desk');
   openModal(`<h2>Comandi</h2>${touch?`<div class="keys"><kbd>Joystick</kbd><span>a sinistra: cammini; in auto punti la direzione (o sterzi, in modalità Volante)</span>
   <kbd>ENTRA / ESCI</kbd><span>sali sull'auto più vicina, anche se c'è qualcuno al volante</span><kbd>SPARA / PUGNO</kbd><span>a piedi; mira da sola sul bersaglio più vicino</span>
   <kbd>FRENO</kbd><span>in auto: freno a mano per le derapate</span><kbd>Arma e radio</kbd><span>toccale in alto a sinistra per cambiarle</span></div>`:''}
-  <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>X</kbd><span>azione: compra, dormi, bevi, pesca</span><kbd>I</kbd><span>zaino</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
+  <div class="keys"><kbd>WASD / frecce</kbd><span>muoversi e guidare</span><kbd>Spazio</kbd><span>freno a mano</span><kbd>E / Invio</kbd><span>entra, esci</span><kbd>F / Ctrl</kbd><span>spara</span><kbd>Q</kbd><span>cambia arma</span><kbd>R</kbd><span>cambia stazione radio</span><kbd>X</kbd><span>azione: parla, compra, dormi, bevi, pesca, gioca</span><kbd>N</kbd><span>nitro (se montato)</span><kbd>I</kbd><span>zaino</span><kbd>M</kbd><span>mappa</span><kbd>P / Esc</kbd><span>pausa</span></div>
   <p class="sub"><b>Polizia.</b> Gli agenti ti vedono solo se hanno la visuale libera. Quando ti perdono di vista le stelle lampeggiano e vanno a cercarti dove ti hanno visto l'ultima volta: gira dietro agli edifici o entra in un locale e resta nascosto qualche secondo, e le stelle spariscono. Un reato senza testimoni resta impunito; se un passante ti vede, chiama la polizia (e se lo fermi prima, niente stelle). La carrozzeria ripara l'auto e ti toglie la polizia di dosso.</p>
   <p class="sub"><b>Vita di tutti i giorni.</b> Sotto la salute ci sono fame, sete ed energia: scendono col tempo, e se fame o sete arrivano a zero perdi salute. Mangi e bevi nei bar, nei ristoranti e nei negozi (o con quello che hai nello zaino), alle fontane bevi gratis, dormi a casa tua o in hotel. Quando puoi fare qualcosa compare un pulsante verde in basso. Lo zaino (in alto a sinistra) tiene gli oggetti: zaini più grandi nei negozi di sport. Hai già una casa vicino al Bar del Molo; le altre case con il cartello VENDESI si possono comprare. Nei locali puoi anche lavorare a turni, in banca versare i soldi, con la canna pescare vicino all'acqua e col telefono chiamare un taxi.</p>
+  <p class="sub"><b>Volare e navigare.</b> Elicottero: il joystick (o le frecce) lo sposta e sale da solo; tieni premuto SCENDI (o Spazio) per atterrare. Aereo: accelera sulla pista finché decolla, il joystick sterza; ATTERRA lo fa scendere: tocca terra piano e su un terreno piatto. Se scendi in volo apri il paracadute. Le barche si guidano come le auto; in acqua nuoti, ma consumi energia.</p>
   <p class="sub"><b>Edifici.</b> A piedi puoi entrare da ogni porta: bar e ristoranti (salute), supermercati e negozi, ospedale (cure), hotel (dormi fino al mattino e la polizia ti perde), armeria, banca, uffici, case. Fermati sul cerchio verde davanti al bancone per comprare; con un'arma in mano puoi tentare una rapina.</p>
   <button class="btn wide" id="hX" type="button">Ho capito</button>`);$('hX').onclick=()=>{closeModal();if(back)back();};}
 function introModal(){openModal(`<div class="who"><div class="av" style="background:#ff9a2e">V</div><div><b>Benvenuto a Città Rovente</b><span>una città, tre paesi, campagna, montagna, lago e mare</span></div></div>
   <p class="quote">Sei arrivato con il traghetto della sera, senza un soldo. Qui chi ha un'auto veloce e pochi scrupoli fa strada.</p>
-  <p>Raggiungi il cerchio arancione con la <b>V</b>, davanti al Bar del Molo: la Volpe ha un lavoro per te. Segui la freccia sul bordo dello schermo e il radar. Tieni d'occhio fame, sete ed energia sotto la salute: hai una piccola casa vicino al bar, segnata in verde sulla mappa.</p>
+  <p>Prima rimettiti in piedi: in alto trovi gli obiettivi di tutti i giorni (mangiare, parlare con la gente, lavorare, dormire a casa, risparmiare). Poi la Volpe, al Bar del Molo, avrà un lavoro per te. Tieni d'occhio fame, sete ed energia sotto la salute: hai una piccola casa vicino al bar, segnata in verde sulla mappa.</p>
   <button class="btn wide" id="iGo" type="button">Si parte</button>`,{onClose:()=>{}});$('iGo').onclick=()=>{closeModal();S.intro=1;save();};}
 function endingModal(){const st=S.st;openModal(`<h2>Città Rovente è tua</h2><p class="quote">«Ha fatto un bel lavoro. La barca è sua, se la vuole. Ma qualcosa mi dice che resterà.» Il Dottore</p>
   <p>Hai finito tutti i lavori. La città resta aperta: cerca le valigette che mancano, fai corse in taxi o semina la polizia per sport.</p>
@@ -157,7 +158,7 @@ document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.b;
   b.addEventListener('contextmenu',e=>e.preventDefault());});
 $('wpn').onclick=()=>{cycleWeapon();};$('radio').onclick=()=>{radioNext();toast(rad.st<STATIONS.length?STATIONS[rad.st].n:'Radio spenta',1200);};
 $('pause').onclick=()=>{if(!modalOpen)pauseModal();};
-function cycleWeapon(){const list=['pugni'].concat(['pistola','mitra','fucile','granate'].filter(w=>P.ammo[w]>0));const i=list.indexOf(P.weap);P.weap=list[(i+1)%list.length];hudWeapon();sfxDoor();}
+function cycleWeapon(){const list=['pugni'].concat(Object.keys(WEAP).filter(w=>w!=='pugni'&&P.ammo[w]>0));const i=list.indexOf(P.weap);P.weap=list[(i+1)%list.length];hudWeapon();sfxDoor();}
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hb',KeyF:'fire',ControlLeft:'fire',ControlRight:'fire',ShiftLeft:'walk'};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=KEYMAP[e.code];
   if(modalOpen){if(e.code==='Escape'){e.preventDefault();closeModal();}return;}
@@ -169,13 +170,15 @@ addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){IN.keys[k]=false;if(k=
 addEventListener('blur',()=>{IN.keys={};IN.A=IN.B=IN.C=IN.D=false;joyReset();});
 function desk(on){if(document.body.classList.contains('desk')!==on)document.body.classList.toggle('desk',on);}
 /* ---------------- AGGIORNAMENTI: all'apertura, se c'è una versione nuova, la propone ---------------- */
-const GAME_VER='4.0',GAME_NEWS=[
-  'Mappa dieci volte più grande: oltre i ponti ci sono campagna con cascine e campi, i paesi di Borgoalto, Valfiorita e Nevalta, i Monti della Brina con neve, boschi e seggiovie, il Lago Specchio col campeggio, i Colli del Sole con le pale eoliche e un castello, la costa con spiagge, scogliere, un faro e Marina Chiara con la ruota panoramica',
-  'Vita di tutti i giorni: fame, sete ed energia; si mangia e si beve nei locali o dallo zaino, si dorme a casa propria o in hotel',
-  'Zaino e oggetti: cibo, bevande, bende, torcia, canna da pesca, ombrello, scarpe da corsa, giacca per non farsi riconoscere, telefono per chiamare il taxi, giornale, gratta e vinci e zaini più capienti',
-  'Case da comprare (cartello VENDESI) con letto e deposito; lavori a turni in uffici, negozi, ristoranti, fabbriche e cascine; conto in banca; pesca',
-  'Interni ridisegnati: finestre, quadri, tappeti, pavimenti diversi e arredi dettagliati per ogni tipo di locale; ogni edificio ha un nome e un aspetto tutto suo',
-  'Animali: mucche al pascolo, pecore in montagna, gabbiani sulla costa e anatre sul lago; trattori e camper sulle strade di campagna'];
+const GAME_VER='5.0',GAME_NEWS=[
+  'Strade curve e un’autostrada a quattro corsie ad anello con svincoli, ponti e un lungo ponte sul mare fino all’Isola Smeralda; campi dalle forme irregolari; mappa ancora più grande',
+  'Traffico più educato: tiene la corsia, rallenta in curva, sorpassa in autostrada, dà la precedenza, mette le frecce e accende gli stop',
+  'Navigatore: tocchi un punto della mappa e il percorso compare sul radar, con una freccia che ti guida',
+  'Si parla con tutti: indicazioni, lavoretti di consegna, offrire da bere, minacciare, insultare. Correndo butti a terra chi urti. Scagnozzi da assumere: ti seguono, salgono in auto se ci sono posti e ti difendono',
+  'Nuoto, barche (gommone, motoscafo, moto d’acqua, barca a vela, yacht), elicotteri e aerei con decollo e atterraggio, paracadute',
+  'Minigiochi: biliardo, freccette, slot, blackjack, tiro a segno, rigori, mattoncini, allenamento e mungitura a ritmo, turno in cassa; attività in chiese, commissariati, stadio, aeroporto, campeggio e lidi',
+  'Otto armi nuove con silenziatore, mirino, caricatore esteso e verniciatura; elaborazioni dell’auto (motore, blindatura, nitro, vernice, neon) e garage di casa; vestiti e guardaroba; appartamenti in affitto, case da vendere, bollette',
+  'Ferite: perdi sangue e zoppichi; orme e tracce sulla terra, sulla sabbia e sulla neve; erba e cespugli che si muovono; un primo capitolo di vita normale prima di finire nei guai'];
 const SITE='https://marco-kear.github.io/rovente/';
 function verN(v){const p=String(v).split('.').map(Number);return(p[0]||0)*1e6+(p[1]||0)*1e3+(p[2]||0);}
 let updInfo=null,updLast=0;

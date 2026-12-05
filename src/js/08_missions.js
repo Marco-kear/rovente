@@ -63,7 +63,7 @@ function nextStep(){MS.si++;if(MS.si>=MS.m.steps.length){missionPass();return;}c
 function missionUpd(dt){TG.length=0;
   if(MS&&MODE==='play'){const s=MS.m.steps[MS.si];objHint='';const r=STEP[s.t].upd(s,MS.st,dt);
     if(MS){if(r===1)nextStep();else if(typeof r==='string')missionFail(r);else setObj((objHint?objHint:s.msg)||'',!!objHint);}}
-  if(!MS)for(let d=0;d<=Math.min(2,S.unlock);d++){if(S.mi[d]<MIS[d].length){const c=SITES[CBYD[d]];TG.push({x:c.x,y:c.y,kind:'contact',col:CONTACTS[CBYD[d]].col,lab:CONTACTS[CBYD[d]].ini,radarOnly:false,side:true});}}}
+  if(!MS)for(let d=0;d<=Math.min(2,S.unlock);d++){if(d===0&&!storyOK())continue;if(S.mi[d]<MIS[d].length){const c=SITES[CBYD[d]];TG.push({x:c.x,y:c.y,kind:'contact',col:CONTACTS[CBYD[d]].col,lab:CONTACTS[CBYD[d]].ini,radarOnly:false,side:true});}}}
 function missionCleanup(){if(!MS)return;for(const c of cars)if(c.mis===MS){c.mis=null;c.target=false;if(c.ai&&c.ai.mode==='race')policeCalm(c);if(c.parked&&c!==P.car&&!inView(c.x,c.y,50))c.keep=false;}
   for(const p of peds)if(p.mis===MS)p.mis=null;FREEZE=0;}
 function missionPass(){const m=MS.m,d=MS.d;missionCleanup();MS=null;siteIn=siteInside();setObj('');showTimer(null);P.pkg=false;
@@ -207,7 +207,7 @@ function taxiUpd(dt){const inTaxi=P.car&&P.car.type==='taxi'&&MODE==='play';
 function taxiLost(msg){if(taxi.ped&&!taxi.ped.gone){taxi.ped.kind='civ';taxi.ped.st='flee';taxi.ped.t=2;taxi.ped.fx=taxi.ped.x;taxi.ped.fy=taxi.ped.y+1;}taxi.ped=null;taxi.st='idle';taxi.cool=4;if(!MS){showTimer(null);setObj('');}if(msg)toast(msg,2000);}
 /* ---------------- LUOGHI: contatti, carrozzeria, armeria ---------------- */
 let siteIn=null;
-function siteInside(){const f=focus();for(const k in SITES){const s=SITES[k];if(s.k==='contact'&&s.d>S.unlock)continue;if(s.k!=='contact'&&s.k!=='paint'&&s.k!=='gun')continue;if(D2(f.x,f.y,s.x,s.y)<s.r*s.r)return s;}return null;}
+function siteInside(){const f=focus();for(const k in SITES){const s=SITES[k];if(s.k==='contact'&&(s.d>S.unlock||s.d===0&&!storyOK()))continue;if(s.k!=='contact'&&s.k!=='paint'&&s.k!=='gun')continue;if(D2(f.x,f.y,s.x,s.y)<s.r*s.r)return s;}return null;}
 function sitesUpd(){const inside=siteInside();if(inside!==siteIn){siteIn=inside;if(inside)enterSite(inside);}}
 function enterSite(s){
   if(s.k==='contact'){const c=CONTACTS[s.key];if(MS){toast(c.n+': «Prima finisci quello che stai facendo.»',2200);return;}
